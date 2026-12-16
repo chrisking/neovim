@@ -47,9 +47,10 @@ Chris checks the fork's issues; there are no push notifications. Use the labels:
 - Update foundry/STATUS.md at every step change, and log every session in foundry/BUDGET.md.
 
 ## When to open a needs-chris issue
-Missing access or a tool outside the allow list; API spend at 50%, 80% or 100% of the
-monthly cap (pause at 100%); any wish to change a test; a design choice that blocks a
-merge; the same failure after 3 fix attempts or 4 hours with no new passing test.
+Missing access or a tool outside the allow list; any wish to change a test; a design
+choice that blocks a merge; the same failure after 3 fix attempts or 4 hours with no new
+passing test. (No API-spend alerts or cap: Chris prefers throughput. Still log every
+session in foundry/BUDGET.md.)
 
 ## Commands
 - Build: make CMAKE_BUILD_TYPE=RelWithDebInfo
