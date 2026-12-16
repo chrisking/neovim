@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Open a labelled issue on the fork, or comment on the pinned status issue.
+#   notify ask     "Title" [body-file]   label needs-chris
+#   notify blocker "Title" [body-file]   labels needs-chris, blocker
+#   notify merge   "Title" [body-file]   labels needs-chris, merge-ready
+#   notify fyi     "Text"  [body-file]   comment on the status issue
+# Config in ~/.config/foundry/github.env: FOUNDRY_REPO, STATUS_ISSUE
+set -euo pipefail
+source "${HOME}/.config/foundry/github.env"
+kind="${1:?kind}"; title="${2:?title}"; bodyfile="${3:-}"
+body=""; [[ -n "$bodyfile" ]] && body="$(cat "$bodyfile")"
+marker="<!-- foundry-agent -->"
+footer="---
+_Posted by the Foundry agent on $(hostname), $(date -Is). Reply with \`/approve\`, \`/reject <why>\`, or a comment._ $marker"
+
+case "$kind" in
+  ask)     labels="foundry,needs-chris" ;;
+  blocker) labels="foundry,needs-chris,blocker" ;;
+  merge)   labels="foundry,needs-chris,merge-ready" ;;
+  fyi)
+    gh issue comment "$STATUS_ISSUE" --repo "$FOUNDRY_REPO" \
+      --body "**FYI:** $title${body:+
+
+$body}
+
+_Foundry agent, $(date -Is)_ $marker"
+    exit 0 ;;
+  *) echo "unknown kind: $kind" >&2; exit 2 ;;
+esac
+
+gh issue create --repo "$FOUNDRY_REPO" --label "$labels" \
+  --title "[$kind] $title" --body "$body
+
+$footer"

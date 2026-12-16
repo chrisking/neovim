@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# One-time: create the labels and the pinned status issue, then print STATUS_ISSUE.
+set -euo pipefail
+source "${HOME}/.config/foundry/github.env"
+r="$FOUNDRY_REPO"
+gh label create foundry      --repo "$r" --color 5319e7 --description "Opened by the Foundry agent" --force
+gh label create needs-chris  --repo "$r" --color d93f0b --description "Agent needs an answer from Chris" --force
+gh label create blocker      --repo "$r" --color b60205 --description "Agent work on this task has stopped" --force
+gh label create merge-ready  --repo "$r" --color 0e8a16 --description "Evidence pack ready for review" --force
+url="$(gh issue create --repo "$r" --label foundry --title "Foundry status" \
+  --body "Daily digests and FYI notes from the Foundry agent land here as comments. <!-- foundry-agent -->")"
+n="${url##*/}"
+gh issue pin "$n" --repo "$r"
+echo "STATUS_ISSUE=$n"

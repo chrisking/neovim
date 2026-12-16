@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Merge gate: run before any pull request into rust-port.
+# Runs every suite even if an earlier one fails, keeps full logs, and exits
+# non-zero if anything failed. Compare the counts with foundry/BASELINE.md.
+set -euo pipefail
+base="${1:-origin/rust-port}"
+if [[ "$base" == origin/* ]]; then
+  git fetch origin "${base#origin/}"
+fi
+
+if git diff --name-only "$base"...HEAD | grep -q '^test/'; then
+  case "$(git rev-parse --abbrev-ref HEAD)" in
+    oracle/*) echo "test/ changed on an oracle branch: needs Chris's /approve";;
+    *) echo "FAIL: test/ changed on a non-oracle branch"; git diff --stat "$base"...HEAD -- test/; exit 1;;
+  esac
+fi
+
+# A broken build makes every later result meaningless, so stop here.
+make CMAKE_BUILD_TYPE=RelWithDebInfo
+
+logdir="build/gate-logs/$(date +%Y%m%dT%H%M%S)"
+mkdir -p "$logdir"
+declare -A result
+order=()
+
+run() {
+  local name="$1"; shift
+  order+=("$name")
+  echo "=== $name: $*"
+  if "$@" 2>&1 | tee "$logdir/$name.log"; then
+    result[$name]=PASS
+  else
+    result[$name]=FAIL
+  fi
+}
+
+if [[ -f rust/Cargo.toml ]]; then
+  run clippy  bash -c 'cd rust && cargo clippy --workspace -- -D warnings'
+  run nextest bash -c 'cd rust && cargo nextest run --workspace'
+fi
+run functionaltest make functionaltest
+run unittest       make unittest
+run oldtest        make oldtest
+
+echo
+echo "=== Gate summary (logs in $logdir)"
+failed=0
+for name in "${order[@]}"; do
+  printf '%-15s %s\n' "$name" "${result[$name]}"
+  [[ "${result[$name]}" == FAIL ]] && failed=1
+done
+if (( failed )); then
+  echo "Gate FAILED. Check each failure against foundry/BASELINE.md: known baseline"
+  echo "failures and flakes must be listed by name in the evidence pack, not waved through."
+  exit 1
+fi
+echo "Gate passed. Compare counts with foundry/BASELINE.md before opening the PR."

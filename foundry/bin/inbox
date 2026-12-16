@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# List open needs-chris issues and Chris's latest reply on each.
+# The agent posts as Chris too, so its own posts carry a marker and are skipped.
+# Only comments whose author is the repo owner count; the fork is public, so
+# anyone else's "/approve" must be ignored.
+set -euo pipefail
+source "${HOME}/.config/foundry/github.env"
+owner="${FOUNDRY_OWNER:-${FOUNDRY_REPO%%/*}}"
+[[ "$owner" =~ ^[A-Za-z0-9-]+$ ]] || { echo "bad owner login: $owner" >&2; exit 2; }
+
+gh issue list --repo "$FOUNDRY_REPO" --label needs-chris --state open \
+  --json number,title --jq '.[] | "\(.number)\t\(.title)"' |
+while IFS=$'\t' read -r n t; do
+  url="repos/$FOUNDRY_REPO/issues/$n/comments?per_page=100"
+  # One base64 line per qualifying comment (bodies are multi-line); keep the last.
+  last="$(gh api --paginate "$url" --jq ".[]
+      | select(.user.login == \"$owner\")
+      | select(.body | contains(\"<!-- foundry-agent -->\") | not)
+      | \"\(.created_at): \(.body)\" | @base64" | tail -n 1)"
+  others="$(gh api --paginate "$url" --jq ".[] | select(.user.login != \"$owner\") | .id" | wc -l)"
+  if [[ -n "$last" ]]; then reply="$(printf '%s' "$last" | base64 -d)"; else reply="(no reply yet)"; fi
+  printf '#%s %s\n  Chris: %s\n' "$n" "$t" "$reply"
+  if (( others > 0 )); then printf '  (%s comment(s) from other users ignored)\n' "$others"; fi
+  printf '\n'
+done
