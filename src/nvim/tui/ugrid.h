@@ -23,4 +23,4 @@ typedef struct {
     } \
   } while (0)
 
-#include "tui/ugrid.h.generated.h"
+#include "tui/ugrid.rs.h"  // ugrid.c is fully ported: rust/mods/tui_ugrid

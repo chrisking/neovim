@@ -12,3 +12,6 @@ fn   xmalloc|xfree
 # sha256
 type context_sha256_T
 var  SHA256_(BUFFER|SUM)_SIZE
+# tui/ugrid
+type UGrid|UCell
+fn   xmalloc|xcalloc|xfree
