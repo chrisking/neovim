@@ -21,11 +21,21 @@ Notes:
 - unittest: one skip, `test/unit/eval/typval_spec.lua:2383` (marked in the spec itself).
 - oldtest prints Executed/Skipped/Failed only. "Pass" here is Executed minus Skipped minus Failed.
 
+## Known flakes (found after the baseline, 2026-12-17)
+
+The two baseline runs showed no flakes, but later gate runs did. Both tests are flaky in
+**pure C**. Measured with 40 interleaved isolated runs on the pure-C reference `18fe74e2cb`:
+
+| Test | Pure-C failure rate | First seen |
+|---|---|---|
+| `test/functional/options/autoread_spec.lua:250` "autoread file watcher bumps 'busy' on each watched buffer while a reload is pending" | 3/40 | gcov build, then gate on port/infra |
+| `test/functional/ui/diff_spec.lua:1751` "diff mode overlapped diff blocks will be merged" | 13/40 | gate on foundry/assess (no code changes) |
+
 ## Rule for the gate
 
-Any failure in `foundry/bin/gate` is a regression from this baseline, because the baseline
-has **zero** failures and **zero** flakes. Gaining a skip also counts as a regression unless
-it is explained.
+Any failure in `foundry/bin/gate` other than a known flake above is a regression. A known
+flake that fails is listed by name in the evidence pack, with its pure-C rate. It is never
+waved through silently. Gaining a skip also counts as a regression unless it is explained.
 
 ## Skips caused by tools missing on this host
 

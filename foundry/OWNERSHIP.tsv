@@ -1,5 +1,5 @@
 module	wave	tier	loc	line_pct	side	status	branch	notes
-math	0	B	112	86.2	C	oracle-review	oracle/math	#6; xctz has no callers
+math	0	B	112	86.2	Rust	proven	port/math	evidence: foundry/evidence/math.md; graduates when merged
 api/private/validate	1	A	100	100.0	C	assessed	-	
 sha256	1	A	346	97.8	C	assessed	-	
 tui/ugrid	1	A	90	93.9	C	assessed	-	
