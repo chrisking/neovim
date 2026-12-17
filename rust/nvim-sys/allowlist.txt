@@ -7,3 +7,5 @@ fn   abort
 # api/private/validate
 type Error|Array|Object|ObjectType|ErrorType|String
 fn   api_set_error|api_typename
+# base64
+fn   xmalloc|xfree

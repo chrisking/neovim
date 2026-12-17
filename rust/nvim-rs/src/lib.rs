@@ -8,4 +8,5 @@
 
 // Ported modules (one `use <crate> as _;` per mods/<m> crate):
 use nvim_mod_api_private_validate as _;
+use nvim_mod_base64 as _;
 use nvim_mod_math as _;

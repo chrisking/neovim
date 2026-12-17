@@ -16,3 +16,4 @@ workspace = true
 [dependencies]
 nvim-mod-math = { path = "../mods/math" }
 nvim-mod-api-private-validate = { path = "../mods/api_private_validate" }
+nvim-mod-base64 = { path = "../mods/base64" }
