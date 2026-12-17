@@ -4,3 +4,5 @@
 #include <stdlib.h>
 
 #include "nvim/vim_defs.h"
+#include "nvim/event/defs.h"
+#include "nvim/memory.h"

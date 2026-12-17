@@ -7,4 +7,5 @@
 //! end the process, and never unwind into C.
 
 // Ported modules (one `use <crate> as _;` per mods/<m> crate):
+use nvim_mod_event_multiqueue as _;
 use nvim_mod_math as _;
