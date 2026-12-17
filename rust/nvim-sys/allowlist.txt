@@ -9,3 +9,6 @@ type Error|Array|Object|ObjectType|ErrorType|String
 fn   api_set_error|api_typename
 # base64
 fn   xmalloc|xfree
+# sha256
+type context_sha256_T
+var  SHA256_(BUFFER|SUM)_SIZE
