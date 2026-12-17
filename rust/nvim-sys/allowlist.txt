@@ -4,3 +4,7 @@
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
 fn   abort
+# garray
+type garray_T
+fn   xmalloc|xmallocz|xrealloc|xfree|xstrdup|logmsg|emsg|gettext|sort_strings|path_equal
+var  e_resulting_text_too_long|LOGLVL_WRN|kPathCmpLiteral
