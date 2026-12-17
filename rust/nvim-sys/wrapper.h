@@ -9,3 +9,10 @@
 #include "nvim/memory.h"
 #include "nvim/sha256.h"
 #include "nvim/tui/ugrid.h"
+#include <libintl.h>
+#include "nvim/errors.h"
+#include "nvim/garray_defs.h"
+#include "nvim/log.h"
+#include "nvim/message.h"
+#include "nvim/path.h"
+#include "nvim/strings.h"

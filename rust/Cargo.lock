@@ -127,6 +127,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-garray"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
 version = "0.0.0"
 dependencies = [
@@ -153,6 +160,7 @@ version = "0.0.0"
 dependencies = [
  "nvim-mod-api-private-validate",
  "nvim-mod-base64",
+ "nvim-mod-garray",
  "nvim-mod-math",
  "nvim-mod-sha256",
  "nvim-mod-tui-ugrid",
