@@ -4,7 +4,25 @@
 //! prototypes through build/include/math.rs.h (cbindgen).
 
 use core::ffi::{c_int, c_uint};
-use nvim_sys::{FAIL, OK};
+use nvim_sys::{FAIL, FP_INFINITE, FP_NAN, FP_NORMAL, FP_SUBNORMAL, FP_ZERO, OK};
+
+/// Classify a double like `fpclassify()`, from its IEEE 754 bits.
+///
+/// Pure (C: `FUNC_ATTR_CONST`). Returns libc's `FP_*` values, taken from the C
+/// headers through bindgen so they always match the platform.
+#[unsafe(no_mangle)]
+pub extern "C" fn xfpclassify(d: f64) -> c_int {
+    let bits = d.to_bits();
+    let exponent = (bits >> 52) & 0x7ff;
+    let mantissa = bits & 0x000f_ffff_ffff_ffff;
+    match (exponent, mantissa) {
+        (0x000, 0) => FP_ZERO,
+        (0x000, _) => FP_SUBNORMAL,
+        (0x7ff, 0) => FP_INFINITE,
+        (0x7ff, _) => FP_NAN,
+        _ => FP_NORMAL,
+    }
+}
 
 /// Count trailing zeroes at the end of bit field. Returns 64 for 0.
 ///
