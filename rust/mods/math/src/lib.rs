@@ -6,6 +6,17 @@
 use core::ffi::{c_int, c_uint};
 use nvim_sys::{FAIL, OK};
 
+/// Count trailing zeroes at the end of bit field. Returns 64 for 0.
+///
+/// No C code calls this; it is kept because it is part of the original API and
+/// the unit tests reach it through FFI.
+#[unsafe(no_mangle)]
+pub extern "C" fn xctz(x: u64) -> c_int {
+    // trailing_zeros() is 64 for 0, which is the C special case. The value is at
+    // most 64, so the cast is lossless.
+    x.trailing_zeros() as c_int
+}
+
 /// Count number of set bits in bit field.
 #[unsafe(no_mangle)]
 pub extern "C" fn xpopcount(x: u64) -> c_uint {
