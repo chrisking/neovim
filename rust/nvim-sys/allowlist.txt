@@ -4,3 +4,6 @@
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
 fn   abort
+# hashtab
+type hashtab_T|hashitem_T|hash_T
+fn   xfree|xcalloc|siemsg|gettext

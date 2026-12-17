@@ -15,3 +15,4 @@ workspace = true
 # Every mods/<m> crate is listed here; foundry/bin/new-module adds the line.
 [dependencies]
 nvim-mod-math = { path = "../mods/math" }
+nvim-mod-hashtab = { path = "../mods/hashtab" }

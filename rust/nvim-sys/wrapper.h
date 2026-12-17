@@ -4,3 +4,7 @@
 #include <stdlib.h>
 
 #include "nvim/vim_defs.h"
+#include <libintl.h>
+#include "nvim/hashtab_defs.h"
+#include "nvim/memory.h"
+#include "nvim/message.h"
