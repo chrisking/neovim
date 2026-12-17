@@ -1,0 +1,5 @@
+# Frozen: data symbols that src/nvim/hashtab.c exported (base afbfe931f4), from
+# `nm -S build/bin/nvim` of the C build: name, size in bytes, nm class.
+# foundry/bin/abi-check checks that the Rust build still exports each one, with the
+# same size, as writable data (class B or D). Never edit.
+hash_removed 1 B
