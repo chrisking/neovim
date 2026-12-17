@@ -74,22 +74,3 @@ int xctz(uint64_t x)
   return count;
 #endif
 }
-
-/// Count number of set bits in bit field.
-unsigned xpopcount(uint64_t x)
-{
-  // Use compiler builtin if possible.
-#ifdef __NetBSD__
-  return popcount64(x);
-#elif defined(__clang__) || defined(__GNUC__)
-  return (unsigned)__builtin_popcountll(x);
-#else
-  unsigned count = 0;
-  for (; x != 0; x >>= 1) {
-    if (x & 1) {
-      count++;
-    }
-  }
-  return count;
-#endif
-}

@@ -3,8 +3,14 @@
 //! Every function here keeps its C name and signature. C callers see the
 //! prototypes through build/include/math.rs.h (cbindgen).
 
-use core::ffi::c_int;
+use core::ffi::{c_int, c_uint};
 use nvim_sys::{FAIL, OK};
+
+/// Count number of set bits in bit field.
+#[unsafe(no_mangle)]
+pub extern "C" fn xpopcount(x: u64) -> c_uint {
+    x.count_ones()
+}
 
 /// For overflow detection, add a digit safely to an int value.
 ///
