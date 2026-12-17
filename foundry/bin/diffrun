@@ -29,6 +29,7 @@ if [[ ! -x "$refbuild/bin/nvim" ]]; then
     exit 2
   fi
   mkdir -p "$(dirname "$refbuild")"
+  [[ -f "$root/build-ref/.gitignore" ]] || echo "*" > "$root/build-ref/.gitignore"
   cmake -S "$refsrc" -B "$refbuild" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DDEPS_PREFIX="$root/.deps/usr" > "$refbuild.configure.log" 2>&1
   cmake --build "$refbuild" > "$refbuild.build.log" 2>&1
