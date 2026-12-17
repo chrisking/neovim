@@ -307,4 +307,43 @@ mod tests {
     fn byte_order_mark_is_returned_unchanged() {
         assert_eq!(shape(0xfeff, &mut 0, 0x0628, 0, 0x0628, combine_on), 0xfeff);
     }
+
+    /// Randomized: over Arabic letters, presentation forms, the BOM and extreme
+    /// ints, shaping never panics; a character outside the table comes back
+    /// unchanged; a shaped one lands in a presentation-forms block; and the
+    /// composing char is cleared exactly when LAM + ALEF combine.
+    #[test]
+    fn random_contexts_shape_sanely() {
+        let mut x: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = move || {
+            x ^= x >> 12;
+            x ^= x << 25;
+            x ^= x >> 27;
+            x.wrapping_mul(0x2545_f491_4f6c_dd1d)
+        };
+        let mut pick = move || -> c_int {
+            let r = next();
+            match r % 6 {
+                0..=2 => 0x0600 + ((r >> 8) % 0x100) as c_int,
+                3 => 0xfb50 + ((r >> 8) % 0x4b0) as c_int,
+                4 => [0, -1, 0xfeff, 0x0644, c_int::MAX, c_int::MIN][(r >> 8) as usize % 6],
+                _ => (r >> 8) as c_int,
+            }
+        };
+        for _ in 0..200_000 {
+            let (c, c1, prev, prev1, next_c) = (pick(), pick(), pick(), pick(), pick());
+            let mut c1_out = c1;
+            let r = shape(c, &mut c1_out, prev, prev1, next_c, combine_on);
+            let laa = combine_on(c, c1);
+            assert_eq!(c1_out == 0, laa || c1 == 0, "c1 for {c:#x} {c1:#x}");
+            if !laa && find_achar(c).is_none() {
+                assert_eq!(r, c);
+            } else if r != c {
+                assert!(
+                    (0xfb50..=0xfdff).contains(&r) || (0xfe70..=0xfeff).contains(&r),
+                    "{c:#x} -> {r:#x}"
+                );
+            }
+        }
+    }
 }
