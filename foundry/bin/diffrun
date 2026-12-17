@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Differential run: execute session scripts in a pure-C reference nvim and in the
+# current (hybrid C + Rust) nvim, then diff everything each session records.
+#
+#   foundry/bin/diffrun [--ref <commit>] <script.vim|dir>...
+#
+# The reference is built once per commit in build-ref/<sha>/ from a worktree at
+# ../neovim-ref-<sha> (default: the merge base with origin/rust-port, i.e. before
+# this branch's port). Each script runs headless with -u NONE -i NONE and
+# $DIFFRUN_OUT set; it records results by appending lines to that file (see
+# foundry/diffrun/README.md). Messages (:messages, v:errmsg) and the exit code are
+# recorded automatically. Exit status 1 if any session differs.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+ref=""
+if [[ "${1:-}" == "--ref" ]]; then ref="$2"; shift 2; fi
+(( $# )) || { echo "usage: $0 [--ref <commit>] <script.vim|dir>..." >&2; exit 2; }
+[[ -n "$ref" ]] || ref="$(git merge-base HEAD origin/rust-port)"
+sha="$(git rev-parse --short=10 "$ref")"
+refsrc="$root/../neovim-ref-$sha"
+refbuild="$root/build-ref/$sha"
+
+if [[ ! -x "$refbuild/bin/nvim" ]]; then
+  echo "diffrun: building pure-C reference nvim at $sha (once)"
+  [[ -d "$refsrc" ]] || git worktree add -q --detach "$refsrc" "$sha"
+  if [[ -d "$refsrc/rust" ]]; then
+    echo "diffrun: reference $sha already contains rust/; pick a pre-port commit with --ref" >&2
+    exit 2
+  fi
+  mkdir -p "$(dirname "$refbuild")"
+  cmake -S "$refsrc" -B "$refbuild" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DDEPS_PREFIX="$root/.deps/usr" > "$refbuild.configure.log" 2>&1
+  cmake --build "$refbuild" > "$refbuild.build.log" 2>&1
+fi
+[[ -x build/bin/nvim ]] || { echo "diffrun: build the current tree first (make)" >&2; exit 2; }
+
+scripts=()
+for a in "$@"; do
+  if [[ -d "$a" ]]; then while IFS= read -r f; do scripts+=("$f"); done < <(find "$a" -name '*.vim' | sort)
+  else scripts+=("$a"); fi
+done
+
+run_one() {  # <nvim> <runtime> <script> <outdir>
+  local nvim="$1" rt="$2" script="$3" out="$4"
+  mkdir -p "$out/cwd"
+  : > "$out/results"
+  ( cd "$out/cwd" && DIFFRUN_OUT="$out/results" VIMRUNTIME="$rt" HOME="$out/cwd" \
+      XDG_CONFIG_HOME="$out/cwd" XDG_DATA_HOME="$out/cwd" XDG_STATE_HOME="$out/cwd" \
+      timeout 60 "$nvim" --headless -u NONE -i NONE -n \
+        --cmd 'set shortmess+=I' \
+        -S "$script" \
+        +'call writefile(["-- messages --"] + split(execute("messages"), "\n") + ["-- v:errmsg --", v:errmsg], $DIFFRUN_OUT, "a")' \
+        +'qa!' > "$out/stdout" 2> "$out/stderr" ) || true
+  echo "exit=$?" >> "$out/results"
+}
+
+tmp="$(mktemp -d)"
+fail=0
+for s in "${scripts[@]}"; do
+  s="$(realpath "$s")"
+  name="$(basename "$s" .vim)"
+  run_one "$refbuild/bin/nvim" "$refsrc/runtime" "$s" "$tmp/$name/ref"
+  run_one "$root/build/bin/nvim" "$root/runtime" "$s" "$tmp/$name/new"
+  n="$(grep -vc '^-- \|^exit=' "$tmp/$name/new/results" || true)"
+  if diff -u "$tmp/$name/ref/results" "$tmp/$name/new/results" > "$tmp/$name/diff"; then
+    echo "same    $name ($n recorded lines)"
+  else
+    echo "DIFFERS $name"; sed 's/^/        /' "$tmp/$name/diff"; fail=1
+  fi
+done
+echo "diffrun: reference $sha vs $(git rev-parse --short=10 HEAD); details in $tmp"
+exit "$fail"
