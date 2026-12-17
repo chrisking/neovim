@@ -5,4 +5,4 @@
 #include "nvim/pos_defs.h"  // IWYU pragma: keep
 #include "xdiff/xdiff.h"  // IWYU pragma: keep
 
-#include "linematch.h.generated.h"
+#include "linematch.rs.h"  // linematch.c is fully ported: rust/mods/linematch
