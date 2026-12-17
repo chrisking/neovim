@@ -93,14 +93,3 @@ unsigned xpopcount(uint64_t x)
   return count;
 #endif
 }
-
-/// For overflow detection, add a digit safely to an int value.
-int vim_append_digit_int(int *value, int digit)
-{
-  int x = *value;
-  if (x > ((INT_MAX - digit) / 10)) {
-    return FAIL;
-  }
-  *value = x * 10 + digit;
-  return OK;
-}
