@@ -23,18 +23,19 @@ identical to the pure-C reference 18fe74e2cb (except ugrid, which is TUI-only):
 | event/multiqueue | port/multiqueue | multiqueue/order.vim, same |
 | hashtab | port/hashtab | hashtab/order.vim, same |
 
-`lua/base64` is blocked on design issue #19 (Lua errors cannot unwind through Rust
-frames).
+`lua/base64` stays C as a **C boundary** (#19, option 1): it is only Lua glue and now
+calls the Rust base64. RULES.md §4 records the rule.
+
+**One combined PR (#20, option 1):** branch `port/wave1` merges the nine port branches,
+each module still its own commit, with nine evidence packs and one gate on the merged tree.
 
 Next: the wave 2 mutation pool (8 slots) is still running, so the machine isn't quiet.
-When it finishes, run foundry/bin/gate on each port branch in the order above, then
-open one PR per module with its evidence pack. The port branches touch the same
-wiring files (allowlist, wrapper.h, nvim-rs), so each later branch merges rust-port
-in after the previous PR is merged.
+When it finishes, run foundry/bin/gate on `port/wave1`, fill
+in the evidence packs and open the PR.
 
 In flight:
 - Wave 2 mutation reports (os/fs, os/shell, os/env, channel, msgpack_rpc/channel, ...).
 - An ASAN mutation slot for memory-class survivors.
 
 ## Open questions for Chris
-- #19: Lua errors vs Rust frames (blocks lua/base64). Recommended: keep the Lua glue in C.
+- None open (#19 and #20 approved 2026-12-17).

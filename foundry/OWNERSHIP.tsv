@@ -6,7 +6,7 @@ tui/ugrid	1	A	90	93.9	C	ported	port/ugrid	awaiting gate (wave 2 mutation pool ru
 base64	1	A	203	100.0	C	ported	port/base64	awaiting gate (wave 2 mutation pool running)
 arabic	1	A	344	95.5	C	ported	port/arabic	awaiting gate (wave 2 mutation pool running)
 event/multiqueue	1	A	291	95.5	C	ported	port/multiqueue	awaiting gate (wave 2 mutation pool running)
-lua/base64	1	A	69	100.0	C	blocked	-	design issue #19
+lua/base64	1	A	69	100.0	C-boundary	c-boundary	-	Lua glue stays C (#19); calls Rust base64
 linematch	1	A	404	99.4	C	ported	port/linematch	awaiting gate (wave 2 mutation pool running)
 hashtab	1	A	457	96.6	C	ported	port/hashtab	awaiting gate (wave 2 mutation pool running)
 garray	1	A	220	94.0	C	ported	port/garray	awaiting gate (wave 2 mutation pool running)
