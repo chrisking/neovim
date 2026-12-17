@@ -24,3 +24,6 @@ var  p_arshape|p_tbidi
 # linematch
 type mmfile_t|linenr_T
 fn   xmalloc
+# event/multiqueue
+type Event|PutCallback|MultiQueue|argv_callback
+fn   xmalloc|xfree
