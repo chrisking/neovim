@@ -30,6 +30,12 @@ pub extern "C" fn xisinf(d: f64) -> c_int {
     c_int::from(xfpclassify(d) == FP_INFINITE)
 }
 
+/// 1 if `d` is any NaN, else 0. Pure (C: `FUNC_ATTR_CONST`).
+#[unsafe(no_mangle)]
+pub extern "C" fn xisnan(d: f64) -> c_int {
+    c_int::from(xfpclassify(d) == FP_NAN)
+}
+
 /// Count trailing zeroes at the end of bit field. Returns 64 for 0.
 ///
 /// No C code calls this; it is kept because it is part of the original API and

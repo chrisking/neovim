@@ -13,9 +13,3 @@
 #include "nvim/vim_defs.h"
 
 #include "math.c.generated.h"
-
-int xisnan(double d)
-  FUNC_ATTR_CONST
-{
-  return FP_NAN == xfpclassify(d);
-}
