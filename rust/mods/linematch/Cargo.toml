@@ -1,0 +1,19 @@
+[package]
+name = "nvim-mod-linematch"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "linematch"
+
+[lib]
+name = "nvim_mod_linematch"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }

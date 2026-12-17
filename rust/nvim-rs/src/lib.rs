@@ -11,6 +11,7 @@ use nvim_mod_api_private_validate as _;
 use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
 use nvim_mod_garray as _;
+use nvim_mod_linematch as _;
 use nvim_mod_math as _;
 use nvim_mod_sha256 as _;
 use nvim_mod_tui_ugrid as _;

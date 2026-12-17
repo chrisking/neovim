@@ -141,6 +141,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-linematch"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
 version = "0.0.0"
 dependencies = [
@@ -169,6 +176,7 @@ dependencies = [
  "nvim-mod-arabic",
  "nvim-mod-base64",
  "nvim-mod-garray",
+ "nvim-mod-linematch",
  "nvim-mod-math",
  "nvim-mod-sha256",
  "nvim-mod-tui-ugrid",

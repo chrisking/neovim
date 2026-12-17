@@ -17,3 +17,5 @@
 #include "nvim/path.h"
 #include "nvim/strings.h"
 #include "nvim/option_vars.h"
+#include "nvim/pos_defs.h"
+#include "xdiff/xdiff.h"
