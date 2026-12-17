@@ -35,8 +35,13 @@ run() {
 }
 
 if [[ -f rust/Cargo.toml ]]; then
-  run clippy  bash -c 'cd rust && cargo clippy --workspace -- -D warnings'
-  run nextest bash -c 'cd rust && cargo nextest run --workspace'
+  # nvim-sys's build script reads build/compile_commands.json; share the CMake target dir.
+  export NVIM_BUILD_DIR="$PWD/build" CARGO_TARGET_DIR="$PWD/build/rust"
+  run rustfmt      bash -c 'cd rust && cargo fmt --all --check'
+  run clippy       bash -c 'cd rust && cargo clippy --workspace --all-targets --locked -- -D warnings'
+  run nextest      bash -c 'cd rust && cargo nextest run --workspace --locked --no-tests=pass'
+  run abi-check    foundry/bin/abi-check
+  run count-unsafe foundry/bin/count-unsafe
 fi
 run functionaltest make functionaltest
 run unittest       make unittest

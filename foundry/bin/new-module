@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Scaffold rust/mods/<crate> for a C module and freeze its original prototypes.
+#   foundry/bin/new-module <c_module>      e.g. math, eval/typval
+# Run on a port/ branch after a normal build, BEFORE deleting any C function:
+# abi.h is copied from the C generator's output for the untouched .c file.
+set -euo pipefail
+cmod="${1:?c module, e.g. math or eval/typval}"
+crate_dir_name="${cmod//\//_}"
+crate="nvim-mod-${crate_dir_name//_/-}"
+lib="nvim_mod_${crate_dir_name}"
+root="$(git rev-parse --show-toplevel)"
+dir="$root/rust/mods/$crate_dir_name"
+gen="$root/build/include/$cmod.h.generated.h"
+
+[[ -f "$root/src/nvim/$cmod.c" ]] || { echo "no src/nvim/$cmod.c" >&2; exit 1; }
+[[ -e "$dir" ]] && { echo "$dir already exists" >&2; exit 1; }
+[[ -f "$gen" ]] || { echo "missing $gen: build first (make)" >&2; exit 1; }
+if ! git -C "$root" diff --quiet HEAD -- "src/nvim/$cmod.c"; then
+  echo "src/nvim/$cmod.c has local changes; abi.h must come from the untouched file" >&2; exit 1
+fi
+
+mkdir -p "$dir/src"
+{
+  echo "// Frozen copy of build/include/$cmod.h.generated.h from before the port"
+  echo "// (base $(git -C "$root" rev-parse --short HEAD)). foundry/bin/abi-check compiles it against"
+  echo "// the cbindgen prototypes: any ABI difference is a compile error. Never edit."
+  cat "$gen"
+} > "$dir/abi.h"
+
+cat > "$dir/Cargo.toml" <<TOML
+[package]
+name = "$crate"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "$cmod"
+
+[lib]
+name = "$lib"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
+TOML
+
+cat > "$dir/src/lib.rs" <<RS
+//! Rust port of \`src/nvim/$cmod.c\`. See foundry/RULES.md.
+//!
+//! Every function here keeps its C name and signature. C callers see the
+//! prototypes through build/include/$cmod.rs.h (cbindgen).
+RS
+
+# Link the crate into the staticlib.
+cat >> "$root/rust/nvim-rs/Cargo.toml" <<TOML
+$crate = { path = "../mods/$crate_dir_name" }
+TOML
+echo "use $lib as _;" >> "$root/rust/nvim-rs/src/lib.rs"
+
+hdr="$root/src/nvim/$cmod.h"
+if [[ -f "$hdr" ]] && ! grep -q "$(basename "$cmod").rs.h" "$hdr"; then
+  echo "NOTE: add  #include \"$cmod.rs.h\"  to src/nvim/$cmod.h (next to $(basename "$cmod").h.generated.h)"
+fi
+echo "created $dir ($crate). Port functions into src/lib.rs; delete each from the .c in the same commit."

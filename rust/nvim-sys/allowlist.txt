@@ -1,0 +1,6 @@
+# bindgen allowlist, one item per line: <kind> <regex>
+# kind: fn (C functions Rust calls), type, var (globals and #define constants)
+# Keep it tight: everything allowed here becomes reachable from Rust.
+var  OK|FAIL|NOTDONE
+var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
+fn   abort

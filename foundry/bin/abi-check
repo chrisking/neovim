@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# For every rust/mods/<m> crate:
+#  1. each function in build/include/<m>.rs.h must also be in the frozen abi.h
+#     (no new exported functions, no renames);
+#  2. compile nvim/<m>.h (which pulls in the cbindgen prototypes) followed by abi.h
+#     with the real C flags. Conflicting redeclarations are a compile error, so
+#     any difference in types, constness or arity fails.
+# Run from the repo root after a build.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+shopt -s nullglob
+mods=(rust/mods/*/Cargo.toml)
+if (( ${#mods[@]} == 0 )); then echo "abi-check: no ported modules"; exit 0; fi
+
+mapfile -t cflags < <(python3 -I - build/compile_commands.json <<'PY'
+import json, shlex, sys
+for e in json.load(open(sys.argv[1])):
+    if e["file"].endswith("src/nvim/main.c"):
+        args = e.get("arguments") or shlex.split(e["command"])
+        out, i = [], 0
+        while i < len(args):
+            a = args[i]
+            if a in ("-I", "-isystem"):
+                out += [a, args[i + 1]]; i += 1
+            elif a.startswith(("-I", "-D", "-std=")):
+                out.append(a)
+            i += 1
+        print("\n".join(out)); break
+PY
+)
+
+fail=0
+for manifest in "${mods[@]}"; do
+  dir="$(dirname "$manifest")"
+  cmod="$(sed -n 's/^c_module *= *"\(.*\)"/\1/p' "$manifest")"
+  rsh="build/include/$cmod.rs.h"
+  [[ -f "$rsh" ]] || { echo "FAIL $cmod: $rsh missing (build first)"; fail=1; continue; }
+  fns() { grep -oE '^[A-Za-z_][A-Za-z0-9_ *]*[ *]([A-Za-z_][A-Za-z0-9_]*)\(' "$1" \
+            | sed -E 's/.*[ *]([A-Za-z_][A-Za-z0-9_]*)\($/\1/' | sort -u; }
+  extra="$(comm -23 <(fns "$rsh") <(fns "$dir/abi.h"))"
+  if [[ -n "$extra" ]]; then
+    echo "FAIL $cmod: exported from Rust but not in the original C: $extra"; fail=1
+  fi
+  tu="$(mktemp --suffix=.c)"
+  printf '#include "nvim/%s.h"\n#include "%s"\n' "$cmod" "$root/$dir/abi.h" > "$tu"
+  if out="$(cc -fsyntax-only -Werror=incompatible-pointer-types "${cflags[@]}" "$tu" 2>&1)"; then
+    n="$(fns "$rsh" | wc -l)"
+    echo "ok   $cmod: $n Rust function(s) match the original C prototypes"
+  else
+    echo "FAIL $cmod: prototypes differ from the original C"; echo "$out" | sed 's/^/     /'; fail=1
+  fi
+  rm -f "$tu"
+done
+exit "$fail"
