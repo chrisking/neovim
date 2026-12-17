@@ -8,7 +8,7 @@ Applies N mutants, one at a time, to src/nvim/<c_module>.c in a separate worktre
 into functions that the existing tests call (foundry/assess/coverage-functions.tsv):
 a mutant in code no test runs survives by definition, and coverage already reports that.
 
-Each mutant: rebuild, then unittest, oldtest, functionaltest in that order. A suite
+Each mutant: rebuild, then unittest, functionaltest, oldtest in that order. A suite
 stops at its first real failure (known flakes from foundry/FLAKES.tsv don't count).
 Result per mutant: killed-by-<suite>, survived, no-compile (replaced by another
 mutant), or timeout (counts as killed). Writes foundry/assess/mutants/<module>.md.
@@ -135,8 +135,8 @@ def run_suite(name):
         l = ANSI.sub("", raw)
         if time.time() - t0 > TIMEOUT[name]:
             verdict = "timeout"; break
-        name = failed_test_name(l)
-        if name and name not in known:
+        tname = failed_test_name(l)
+        if tname and tname not in known:
             verdict = "fail"; break
         if re.match(r"^\s*Failed:\s+[1-9]", l):  # oldtest summary
             verdict = "fail"; break
@@ -161,7 +161,7 @@ for (i, a, b, kind, new) in cands:
         continue  # no-compile: try the next candidate
     used += 1
     status = "survived"
-    for suite in ("unittest", "oldtest", "functionaltest"):
+    for suite in ("unittest", "functionaltest", "oldtest"):  # fastest killers first
         v = run_suite(suite)
         if v != "pass":
             status = f"killed-by-{suite}" + (" (timeout)" if v == "timeout" else "")
