@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Count unsafe code in hand-written Rust (rust/mods, rust/nvim-rs) and check that
+# every unsafe block has a // SAFETY: comment on the line(s) right above it.
+# Generated bindings (nvim-sys OUT_DIR) are not counted. Prints a table for the
+# evidence pack; exits 1 if any block lacks its SAFETY comment.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+python3 -I - "$root" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+dirs = [os.path.join(root, "rust/mods"), os.path.join(root, "rust/nvim-rs/src")]
+rows, missing = [], []
+for base in dirs:
+    for dp, _, fs in os.walk(base):
+        for f in sorted(fs):
+            if not f.endswith(".rs"):
+                continue
+            p = os.path.join(dp, f)
+            lines = open(p, encoding="utf-8").read().splitlines()
+            blocks = fns = 0
+            for i, l in enumerate(lines):
+                code = l.split("//", 1)[0]
+                if re.search(r"\bunsafe\s+fn\b", code) or re.search(r"\bunsafe\s+extern\b.*\bfn\b", code):
+                    fns += 1
+                if re.search(r"\bunsafe\s*\{", code):
+                    blocks += 1
+                    j = i - 1
+                    while j >= 0 and lines[j].strip().startswith("//") and "SAFETY:" not in lines[j]:
+                        j -= 1
+                    if j < 0 or "SAFETY:" not in lines[j] and "SAFETY:" not in l:
+                        missing.append(f"{os.path.relpath(p, root)}:{i + 1}")
+            if blocks or fns:
+                rows.append((os.path.relpath(p, root), blocks, fns))
+print(f"{'file':60} {'unsafe{}':>9} {'unsafe fn':>9}")
+for r in rows:
+    print(f"{r[0]:60} {r[1]:9} {r[2]:9}")
+print(f"{'TOTAL':60} {sum(r[1] for r in rows):9} {sum(r[2] for r in rows):9}")
+if missing:
+    print("unsafe blocks without a // SAFETY: comment:")
+    print("\n".join("  " + m for m in missing))
+    sys.exit(1)
+PY

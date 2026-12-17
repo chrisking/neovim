@@ -1,0 +1,30 @@
+# Neovim C -> Rust port (Foundry). See foundry/RULES.md.
+#
+#   nvim-sys     bindgen bindings to the C side (types, globals, C functions Rust calls)
+#   mods/<m>     one crate per ported C module; cbindgen emits build/include/<m>.rs.h
+#   nvim-rs      the single staticlib linked into nvim_bin; pulls in every mods/<m> crate
+[workspace]
+resolver = "3"
+# mods/<m> crates join automatically: they are path dependencies of nvim-rs.
+members = ["nvim-sys", "nvim-rs"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_unsafe_on_extern = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+
+# No unwinding across the C boundary, ever (RULES.md 4).
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = 1

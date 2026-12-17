@@ -1,0 +1,84 @@
+//! Runs bindgen over wrapper.h with the same flags CMake uses for C.
+//!
+//! Needs NVIM_BUILD_DIR (the CMake binary dir, set by rust/cmake/NvimRust.cmake)
+//! so it can read compile_commands.json and see the generated headers.
+use std::{env, fs, path::PathBuf};
+
+fn main() {
+    let build_dir = PathBuf::from(env::var("NVIM_BUILD_DIR").expect(
+        "NVIM_BUILD_DIR is not set: build through CMake (make), \
+         or export NVIM_BUILD_DIR=<repo>/build after a normal build",
+    ));
+    let cc_json = build_dir.join("compile_commands.json");
+    println!("cargo::rerun-if-env-changed=NVIM_BUILD_DIR");
+    println!("cargo::rerun-if-changed={}", cc_json.display());
+    println!("cargo::rerun-if-changed=wrapper.h");
+    println!("cargo::rerun-if-changed=allowlist.txt");
+
+    let clang_args = c_flags(&cc_json);
+    let mut b = bindgen::Builder::default()
+        .header("wrapper.h")
+        .clang_args(&clang_args)
+        .rust_edition(bindgen::RustEdition::Edition2024)
+        // C enums become a module of integer consts per enum, never Rust enums: C may
+        // hold any value in an enum, and an out-of-range Rust enum is UB. This also
+        // keeps glibc's FP_* (an anonymous enum plus same-named macros) unambiguous.
+        .default_enum_style(bindgen::EnumVariation::ModuleConsts)
+        .use_core()
+        .layout_tests(true)
+        .default_macro_constant_type(bindgen::MacroTypeVariation::Signed)
+        .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()));
+    for line in fs::read_to_string("allowlist.txt").unwrap().lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (kind, pat) = line
+            .split_once(char::is_whitespace)
+            .expect("<kind> <regex>");
+        let pat = pat.trim();
+        b = match kind {
+            "fn" => b.allowlist_function(pat),
+            "type" => b.allowlist_type(pat),
+            "var" => b.allowlist_var(pat),
+            k => panic!("allowlist.txt: unknown kind {k:?}"),
+        };
+    }
+    let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("bindings.rs");
+    b.generate()
+        .expect("bindgen failed")
+        .write_to_file(out)
+        .unwrap();
+}
+
+/// The -I/-isystem/-D/-std flags CMake compiles src/nvim/main.c with.
+fn c_flags(cc_json: &PathBuf) -> Vec<String> {
+    let text = fs::read_to_string(cc_json)
+        .unwrap_or_else(|e| panic!("reading {}: {e}", cc_json.display()));
+    // compile_commands.json is an array of {"directory","command","file",...}.
+    // A full JSON parser is overkill: find main.c's entry and take its command.
+    let entry = text
+        .split("\n{")
+        .find(|e| e.contains("src/nvim/main.c\""))
+        .expect("no entry for src/nvim/main.c in compile_commands.json");
+    let cmd = entry
+        .split("\"command\": \"")
+        .nth(1)
+        .and_then(|s| s.split("\",\n").next())
+        .expect("no \"command\" in the main.c entry");
+    let words: Vec<&str> = cmd.split_whitespace().collect();
+    let mut flags = Vec::new();
+    let mut i = 0;
+    while i < words.len() {
+        let w = words[i];
+        if w == "-isystem" || w == "-I" {
+            flags.push(w.to_string());
+            flags.push(words[i + 1].to_string());
+            i += 1;
+        } else if w.starts_with("-I") || w.starts_with("-D") || w.starts_with("-std=") {
+            flags.push(w.replace("\\\"", "\""));
+        }
+        i += 1;
+    }
+    flags
+}

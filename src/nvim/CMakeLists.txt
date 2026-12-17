@@ -743,6 +743,9 @@ list(APPEND NVIM_GENERATED_FOR_SOURCES
   "${PROJECT_BINARY_DIR}/cmake.config/auto/pathdef.h"
 )
 
+# Rust port (Foundry): cbindgen headers, cargo build, link. See foundry/RULES.md.
+include(${PROJECT_SOURCE_DIR}/rust/cmake/NvimRust.cmake)
+
 # NVIM_GENERATED_FOR_SOURCES and NVIM_GENERATED_FOR_HEADERS must be mutually exclusive.
 foreach(hfile ${NVIM_GENERATED_FOR_HEADERS})
   list(FIND NVIM_GENERATED_FOR_SOURCES ${hfile} hfile_idx)

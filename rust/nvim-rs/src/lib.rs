@@ -1,0 +1,9 @@
+//! The one static library linked into `nvim_bin`.
+//!
+//! It holds no code of its own. Each ported module lives in `rust/mods/<m>`, and
+//! this crate links it in so its `#[no_mangle]` functions end up in
+//! `libnvim_rs.a`. `foundry/bin/new-module` keeps the list below in sync with
+//! `Cargo.toml`. Panics abort (workspace profiles): they print the location and
+//! end the process, and never unwind into C.
+
+// Ported modules (one `use <crate> as _;` per mods/<m> crate):
