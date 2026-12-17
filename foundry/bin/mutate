@@ -20,12 +20,41 @@ ap.add_argument("module")
 ap.add_argument("-n", type=int, default=20)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--base", default="HEAD", help="commit to mutate (default HEAD)")
+ap.add_argument("--shard", default="1/1",
+                help="i/k: run only every k-th candidate starting at i (split a module across slots); "
+                     "the report goes to <module>.shard<i>of<k>.md, combine with --merge")
+ap.add_argument("--merge", action="store_true", help="combine shard reports into <module>.md and exit")
 ap.add_argument("--slot", type=int, default=0,
                 help="worker slot: each slot has its own worktree/build, so slots can run in parallel")
 args = ap.parse_args()
 
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                       text=True, check=True).stdout.strip()
+MUT_DIR = os.path.join(ROOT, "foundry/assess/mutants")
+MOD_FILE = args.module.replace("/", "_")
+if args.merge:
+    import glob
+    rows, head = [], None
+    for f in sorted(glob.glob(os.path.join(MUT_DIR, MOD_FILE + ".shard*of*.md"))):
+        for l in open(f):
+            if l.startswith("Base "):
+                head = l.split(",")[0]
+            if re.match(r"^\| \d+ \|", l):
+                rows.append(l.split("|", 2)[2])
+    if not rows:
+        sys.exit(f"no shard reports for {args.module}")
+    killed = sum(1 for r in rows if r.strip().startswith("killed"))
+    with open(os.path.join(MUT_DIR, MOD_FILE + ".md"), "w") as o:
+        o.write(f"# Mutation smoke test: `{args.module}`\n\n{head}, {len(rows)} mutants in tested "
+                f"functions (from shards): **{killed} killed, {len(rows) - killed} survived**.\n\n")
+        o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
+        for n, r in enumerate(rows, 1):
+            o.write(f"| {n} |{r}")
+    for f in glob.glob(os.path.join(MUT_DIR, MOD_FILE + ".shard*of*.md")):
+        os.remove(f)
+    print(f"mutate {args.module}: {killed}/{len(rows)} killed (merged)")
+    sys.exit(0)
+
 WT = os.path.join(os.path.dirname(ROOT), "neovim-mutate" + (f"-{args.slot}" if args.slot else ""))
 B = os.path.join(WT, "build")
 SRC_REL = f"src/nvim/{args.module}.c"
@@ -112,6 +141,8 @@ for i, l in enumerate(lines):
 
 rng = random.Random(args.seed)
 rng.shuffle(cands)
+shard_i, shard_k = map(int, args.shard.split("/"))
+cands = cands[shard_i - 1::shard_k]
 
 # Known flakes (FLAKES.tsv: spec, full test name), compared by exact name.
 known = set()
@@ -228,9 +259,9 @@ for (i, a, b, kind, new) in cands:
 build()
 
 killed = sum(1 for r in results if r[0].startswith("killed"))
-out_dir = os.path.join(ROOT, "foundry/assess/mutants")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, args.module.replace("/", "_") + ".md"), "w") as o:
+os.makedirs(MUT_DIR, exist_ok=True)
+suffix = f".shard{shard_i}of{shard_k}" if shard_k > 1 else ""
+with open(os.path.join(MUT_DIR, MOD_FILE + suffix + ".md"), "w") as o:
     o.write(f"# Mutation smoke test: `{args.module}`\n\n")
     o.write(f"Base `{base[:10]}`, seed {args.seed}, {len(results)} mutants in tested functions: "
             f"**{killed} killed, {len(results) - killed} survived**.\n\n")
