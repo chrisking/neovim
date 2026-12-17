@@ -67,7 +67,7 @@ Per-module wave, tier and status live in `foundry/OWNERSHIP.tsv` (status starts 
 
 ## 4. Wave 0 in detail
 
-Infrastructure (needs the [proposed] items in RULES.md approved):
+Infrastructure (rules approved in #5):
 1. `rust/` Cargo workspace, crate `nvim-rs` (staticlib, `panic = "abort"`), toolchain pinned.
 2. CMake: build the crate with cargo and link it into `nvim_bin`. Symbols exported so
    unit tests reach them through `ffi.C`.
@@ -108,8 +108,8 @@ Pilot `math` (7 functions, 13 call sites, no globals):
 - **Upstream drift.** master moves daily. `drift/<module>` branches re-apply upstream
   changes to ported modules. A merge-base bump re-runs the baseline.
 
-## 6. Decisions needed from Chris (with the assessment approval)
-1. The [proposed] items in `foundry/RULES.md` (cbindgen headers + abi-check, staticlib via
+## 6. Decisions (approved by Chris in #5 on 2026-12-17)
+1. The formerly [proposed] items in `foundry/RULES.md` (cbindgen headers + abi-check, staticlib via
    plain CMake, Linux x86_64 + CMake only, Zig build out of scope).
 2. Wave order above, and `math` as the pilot.
 3. Mutation smoke test as part of every module's oracle step.

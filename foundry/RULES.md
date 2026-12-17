@@ -1,8 +1,8 @@
 # Foundry porting rules
 
 CLAUDE.md has the hard rules (tests, branches, approvals). This file has the technical
-rules every port follows. Items marked **[proposed]** wait on Chris's approval of the
-assessment. After that they bind, and changing one needs a needs-chris issue.
+rules every port follows. Chris approved them with the assessment (#5, 2026-12-17).
+Changing any of them needs a needs-chris issue.
 
 ## 1. What "ported" means
 - One function at a time. A ported function's C definition is **deleted** from the `.c`
@@ -15,11 +15,11 @@ assessment. After that they bind, and changing one needs a needs-chris issue.
 - Every exported (non-`static`) C function keeps its name, argument types, return type
   and calling convention: `#[no_mangle] pub unsafe extern "C" fn`.
 - `static` C functions become private Rust functions. They may be renamed and made safe.
-- **[proposed] Declarations for C callers.** Neovim generates `build/include/<m>.h.generated.h`
+- **Declarations for C callers.** Neovim generates `build/include/<m>.h.generated.h`
   from the `.c` file, so a deleted C function loses its prototype. Fix: cbindgen emits
   `build/include/<m>.rs.h` from the Rust crate, and `src/nvim/<m>.h` includes it next to
   the existing generated header. C call sites are then still type-checked.
-- **[proposed] ABI check.** `foundry/bin/abi-check` compares each ported function's
+- **ABI check.** `foundry/bin/abi-check` compares each ported function's
   cbindgen prototype with the prototype the C generator produced at the merge base.
   Any difference (types, constness that changes the ABI, varargs) fails the gate.
 - `FUNC_ATTR_*` attributes (nonnull, pure, warn_unused_result) are restated as
@@ -41,13 +41,13 @@ assessment. After that they bind, and changing one needs a needs-chris issue.
 - Where C calls `abort()`/`preserve_exit()`, Rust calls the same C function.
 
 ## 5. Build
-- **[proposed]** Cargo workspace in `rust/`, one crate `nvim-rs` built as a `staticlib`
+- Cargo workspace in `rust/`, one crate `nvim-rs` built as a `staticlib`
   and linked into `nvim_bin` by CMake (plain `add_custom_command`, no new CMake dependency).
   The functions are exported so unit tests can reach them through `ffi.C`.
 - Toolchain pinned in `rust/rust-toolchain.toml` (stable 1.100.1 for now).
 - `cargo clippy --workspace -- -D warnings` and `cargo fmt --check` are clean.
   No `#[allow]` to hide a real warning (CLAUDE.md).
-- **[proposed]** Only the CMake build on Linux x86_64 is supported on rust-port. The Zig
+- Only the CMake build on Linux x86_64 is supported on rust-port. The Zig
   build and Windows/macOS are out of scope until Chris says otherwise.
 
 ## 6. Tests and evidence
