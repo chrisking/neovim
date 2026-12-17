@@ -76,10 +76,32 @@ if not os.path.exists(os.path.join(B, "build.ninja")):
     sh(["cmake", "-S", WT, "-B", B, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
         f"-DDEPS_PREFIX={ROOT}/.deps/usr"], check=True, capture_output=True)
 
-def build():
-    return sh(["cmake", "--build", B], capture_output=True, text=True).returncode == 0
+BUILD_TIMEOUT = 900
 
-if not build():
+def build(target=None):
+    """Mutants rebuild only nvim_bin (compile + link). The full build also RUNS nvim (help
+    tags, etc.), so a mutant that makes nvim loop forever would hang it. The runtime files
+    come from the full build of the unmutated tree. Returns 'ok', 'fail' or 'hang'."""
+    cmd = ["cmake", "--build", B] + (["--target", target] if target else [])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=BUILD_TIMEOUT,
+                           start_new_session=True)
+    except subprocess.TimeoutExpired:
+        return "hang"
+    return "ok" if r.returncode == 0 else "fail"
+
+def kill_strays():
+    """Kill anything still running this worktree's nvim (tests can leave orphans)."""
+    exe = os.path.join(B, "bin", "nvim")
+    for pid in os.listdir("/proc"):
+        if pid.isdigit():
+            try:
+                if os.readlink(f"/proc/{pid}/exe") == exe:
+                    os.kill(int(pid), signal.SIGKILL)
+            except OSError:
+                pass
+
+if build() != "ok":
     sys.exit("mutate: unmutated tree does not build")
 
 # --- which functions do tests reach? -------------------------------------------------
@@ -243,7 +265,8 @@ for (i, a, b, kind, new) in cands:
     mutated[i] = lines[i][:a] + new + lines[i][b:]
     open(src_path, "w").write("\n".join(mutated))
     diff = f"{SRC_REL}:{i+1} [{kind}] `{lines[i].strip()}` -> `{mutated[i].strip()}`"
-    if not build():
+    b = build("nvim_bin")
+    if b != "ok":  # no-compile (or a hung build): never test a stale binary
         open(src_path, "w").write(orig)
         continue  # no-compile: try the next candidate
     used += 1
@@ -253,10 +276,12 @@ for (i, a, b, kind, new) in cands:
         if v != "pass":
             status = f"killed-by-{suite}" + (" (timeout)" if v == "timeout" else "")
             break
+    kill_strays()
     print(f"[{used}/{args.n}] {status:28} {diff}", flush=True)
     results.append((status, diff, func_of[i]))
     open(src_path, "w").write(orig)
-build()
+build("nvim_bin")
+kill_strays()
 
 killed = sum(1 for r in results if r[0].startswith("killed"))
 os.makedirs(MUT_DIR, exist_ok=True)
