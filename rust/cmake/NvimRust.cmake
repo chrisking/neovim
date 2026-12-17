@@ -42,7 +42,7 @@ foreach(manifest ${NVIM_RS_MOD_MANIFESTS})
   file(GLOB_RECURSE crate_sources CONFIGURE_DEPENDS "${crate_dir}/*.rs")
   add_custom_command(
     OUTPUT "${hdr}"
-    COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${NVIM_RS_TARGET_DIR}/cbindgen
+    COMMAND ${CMAKE_COMMAND} -E env CARGO=${CARGO_EXE} CARGO_TARGET_DIR=${NVIM_RS_TARGET_DIR}/cbindgen
             ${CBINDGEN_EXE} --quiet --config "${NVIM_RS_DIR}/cbindgen.toml"
             --output "${hdr}" "${crate_dir}"
     DEPENDS "${manifest}" "${NVIM_RS_DIR}/cbindgen.toml" ${crate_sources}
