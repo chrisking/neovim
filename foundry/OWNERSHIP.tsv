@@ -1,15 +1,15 @@
 module	wave	tier	loc	line_pct	side	status	branch	notes
 math	0	B	112	86.2	Rust	graduated	-	PR #9 merged 2026-12-17; evidence foundry/evidence/math.md
-api/private/validate	1	A	100	100.0	C	assessed	-	
-sha256	1	A	346	97.8	C	assessed	-	
-tui/ugrid	1	A	90	93.9	C	assessed	-	
-base64	1	A	203	100.0	C	assessed	-	
-arabic	1	A	344	95.5	C	assessed	-	
-event/multiqueue	1	A	291	95.5	C	assessed	-	
-lua/base64	1	A	69	100.0	C	assessed	-	
-linematch	1	A	404	99.4	C	assessed	-	
-hashtab	1	A	457	96.6	C	assessed	-	
-garray	1	A	220	94.0	C	assessed	-	
+api/private/validate	1	A	100	100.0	C	ported	port/validate	awaiting gate (wave 2 mutation pool running)
+sha256	1	A	346	97.8	C	ported	port/sha256	awaiting gate (wave 2 mutation pool running)
+tui/ugrid	1	A	90	93.9	C	ported	port/ugrid	awaiting gate (wave 2 mutation pool running)
+base64	1	A	203	100.0	C	ported	port/base64	awaiting gate (wave 2 mutation pool running)
+arabic	1	A	344	95.5	C	ported	port/arabic	awaiting gate (wave 2 mutation pool running)
+event/multiqueue	1	A	291	95.5	C	ported	port/multiqueue	awaiting gate (wave 2 mutation pool running)
+lua/base64	1	A	69	100.0	C-boundary	c-boundary	-	Lua glue stays C (#19); calls Rust base64
+linematch	1	A	404	99.4	C	ported	port/linematch	awaiting gate (wave 2 mutation pool running)
+hashtab	1	A	457	96.6	C	ported	port/hashtab	awaiting gate (wave 2 mutation pool running)
+garray	1	A	220	94.0	C	ported	port/garray	awaiting gate (wave 2 mutation pool running)
 os/mem	2	D	13	0.0	C	assessed	-	
 event/stream	2	A	150	93.8	C	assessed	-	
 event/signal	2	A	60	96.8	C	assessed	-	
