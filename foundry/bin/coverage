@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Measure how well the existing tests cover each C module (gcov line + function coverage).
+#   coverage build        configure + build build-cov/ with ENABLE_GCOV (reuses .deps)
+#   coverage run [suite]  run functionaltest, unittest and oldtest (or one suite) against build-cov
+#   coverage report       write foundry/assess/coverage.tsv and coverage-functions.tsv
+# Run from the repo root. Don't run it while the gate runs: the CPU load can cause flakes.
+set -euo pipefail
+B=build-cov
+case "${1:-}" in
+  build)
+    # Upstream event/proc.c calls __gcov_flush, which GCC >= 11 removed. Link a shim
+    # that restores it (dump + reset), in build-cov only. The C source is never touched.
+    mkdir -p "$B"
+    cc -c -O0 "$(dirname "$0")/gcov-flush-shim.c" -o "$PWD/$B/gcov-flush-shim.o"
+    cmake -S . -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_GCOV=ON \
+      -DDEPS_PREFIX="$PWD/.deps/usr" \
+      -DCMAKE_EXE_LINKER_FLAGS="--coverage $PWD/$B/gcov-flush-shim.o"
+    cmake --build "$B"
+    ;;
+  run)
+    # Wipe old counters only for a full run; a single-suite run adds to them.
+    [[ -z "${2:-}" ]] && find "$B" -name '*.gcda' -delete
+    for s in ${2:-functionaltest unittest oldtest}; do
+      echo "=== $s"
+      if [[ $s == oldtest ]]; then
+        # oldtest is a Makefile target, not a CMake one; run it the way the Makefile does.
+        cmd=(bash -c "make -C test/old/testdir clean && make -C test/old/testdir NVIM_PRG='$PWD/$B/bin/nvim'")
+      else
+        cmd=(cmake --build "$B" --target "$s")
+      fi
+      "${cmd[@]}" > "$B/coverage-$s.log" 2>&1 || echo "  ($s had failures, see $B/coverage-$s.log)"
+    done
+    ;;
+  report)
+    exec python3 -I "$(dirname "$0")/coverage-report.py" "$B"
+    ;;
+  *) echo "usage: $0 build|run [suite]|report" >&2; exit 2 ;;
+esac
