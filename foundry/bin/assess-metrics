@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Per-module metrics for the C->Rust port assessment.
+
+Run from the repo root after a normal build (needs build/ objects and generated headers).
+A module is one .c file under src/nvim (path without .c). Writes TSV to stdout.
+
+Columns:
+  module      path relative to src/nvim, without .c
+  loc         total lines in the .c file
+  exported    DLLEXPORT functions (build/include/<m>.h.generated.h)
+  static      static functions (build/src/nvim/auto/<m>.c.generated.h)
+  fan_in      other modules that call >=1 function defined here (from nm)
+  fan_out     other modules whose functions this module calls
+  deps        the fan_out module names, comma-separated
+  globals     extern data symbols (globals) this module uses that live in other modules
+  unit_specs  test/unit spec files that cimport this module's header
+  vendored    1 if third-party (cjson, lpeg, mpack, xdiff, termkey)
+"""
+import os, re, subprocess, sys
+from collections import defaultdict
+
+ROOT = os.getcwd()
+OBJ = os.path.join(ROOT, "build/src/nvim/CMakeFiles/nvim_bin.dir")
+VENDORED = ("__/", "tui/termkey/")
+
+def module_of(objrel):
+    m = objrel[:-len(".c.o")]
+    return m
+
+def nm(path, flags):
+    out = subprocess.run(["nm", *flags, path], capture_output=True, text=True, check=True).stdout
+    return out.splitlines()
+
+objs = {}
+for dp, _, fs in os.walk(OBJ):
+    for f in fs:
+        if f.endswith(".c.o"):
+            rel = os.path.relpath(os.path.join(dp, f), OBJ)
+            if "test/unit" in rel:
+                continue
+            objs[module_of(rel)] = os.path.join(dp, f)
+
+defined = {}               # symbol -> module
+is_func = {}               # symbol -> True if text (function)
+undef = defaultdict(set)   # module -> symbols
+for m, p in objs.items():
+    for line in nm(p, ["--defined-only", "--extern-only"]):
+        parts = line.split()
+        if len(parts) == 3:
+            defined[parts[2]] = m
+            is_func[parts[2]] = parts[1] in "TtWi"
+    for line in nm(p, ["--undefined-only"]):
+        parts = line.split()
+        if parts:
+            undef[m].add(parts[-1])
+
+fan_out = defaultdict(set)
+fan_in = defaultdict(set)
+gdata = defaultdict(set)
+for m, syms in undef.items():
+    for s in syms:
+        d = defined.get(s)
+        if d and d != m:
+            if is_func[s]:
+                fan_out[m].add(d)
+                fan_in[d].add(m)
+            else:
+                gdata[m].add(s)
+
+unit = defaultdict(set)
+for dp, _, fs in os.walk(os.path.join(ROOT, "test/unit")):
+    for f in fs:
+        if f.endswith("_spec.lua"):
+            txt = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
+            spec = os.path.relpath(os.path.join(dp, f), ROOT)
+            for h in re.findall(r"src/nvim/([\w/]+)\.h", txt):
+                unit[h].add(spec)
+            # Umbrella headers (os/os.h) and fixtures hide the target, so also
+            # match a spec to modules with the same base name (os/users_spec -> os/users).
+            # Prefer the module in the spec's own directory; else any base-name match.
+            stem = f[:-len("_spec.lua")]
+            sdir = os.path.relpath(dp, os.path.join(ROOT, "test/unit"))
+            want = stem if sdir == "." else f"{sdir}/{stem}"
+            cands = [m for m in objs if m.rsplit("/", 1)[-1] == stem]
+            for m in ([want] if want in objs else cands):
+                unit[m].add(spec)
+
+def count(path, pat):
+    try:
+        return sum(1 for l in open(path, encoding="utf-8", errors="replace") if re.match(pat, l))
+    except FileNotFoundError:
+        return 0
+
+print("module\tloc\texported\tstatic\tfan_in\tfan_out\tdeps\tglobals\tunit_specs\tvendored")
+for m in sorted(objs):
+    vend = int(m.startswith(VENDORED))
+    src = os.path.normpath(os.path.join(ROOT, "src/nvim", m + ".c"))
+    loc = sum(1 for _ in open(src, encoding="utf-8", errors="replace")) if os.path.exists(src) else 0
+    exp = count(os.path.join(ROOT, "build/include", m + ".h.generated.h"), r"DLLEXPORT ")
+    sta = count(os.path.join(ROOT, "build/src/nvim/auto", m + ".c.generated.h"), r"static ")
+    deps = sorted(fan_out[m])
+    print("\t".join(map(str, [m, loc, exp, sta, len(fan_in[m]), len(deps),
+                              ",".join(deps), len(gdata[m]), len(unit[m]), vend])))

@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Join foundry/assess/metrics.tsv and coverage.tsv into modules.tsv.
+
+Columns: module, loc, exported, static, fan_in, fan_out, globals, unit_specs,
+line_pct, func_pct, tier, difficulty.
+
+tier (how strong the existing oracle is, from line coverage):
+  A >= 90%   tests already pin most behaviour; oracle step is mostly a review
+  B 75-90%   targeted oracle additions needed for the uncovered paths
+  C 50-75%   substantial oracle work before porting
+  D < 50%    port last, or only after writing a real oracle
+
+difficulty: loc/100 + 2*fan_out + globals (a rough size-and-entanglement score).
+Vendored code is left out.
+"""
+import csv, os
+
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assess")
+
+def load(name):
+    with open(os.path.join(HERE, name)) as f:
+        return {r["module"]: r for r in csv.DictReader(f, delimiter="\t")}
+
+met, cov = load("metrics.tsv"), load("coverage.tsv")
+rows = []
+for m, r in met.items():
+    if r["vendored"] == "1":
+        continue
+    c = cov.get(m, {"line_pct": "0.0", "func_pct": "0.0"})
+    lp = float(c["line_pct"])
+    tier = "A" if lp >= 90 else "B" if lp >= 75 else "C" if lp >= 50 else "D"
+    diff = int(r["loc"]) / 100 + 2 * int(r["fan_out"]) + int(r["globals"])
+    rows.append([m, r["loc"], r["exported"], r["static"], r["fan_in"], r["fan_out"],
+                 r["globals"], r["unit_specs"], c["line_pct"], c["func_pct"], tier,
+                 f"{diff:.0f}"])
+rows.sort(key=lambda x: (x[10], float(x[11])))
+with open(os.path.join(HERE, "modules.tsv"), "w") as o:
+    o.write("module\tloc\texported\tstatic\tfan_in\tfan_out\tglobals\tunit_specs\t"
+            "line_pct\tfunc_pct\ttier\tdifficulty\n")
+    for r in rows:
+        o.write("\t".join(r) + "\n")
+tiers = {}
+for r in rows:
+    t = tiers.setdefault(r[10], [0, 0])
+    t[0] += 1
+    t[1] += int(r[1])
+for t in sorted(tiers):
+    print(f"tier {t}: {tiers[t][0]} modules, {tiers[t][1]} lines")

@@ -4,7 +4,9 @@ _Last updated: 2026-12-16_
 
 ## Where we are
 
-**Phase 0 (setup and baseline): done. Waiting for Chris to `/approve` before assessment starts.**
+**Assessment (step 1): in progress.** Chris approved Phase 0 on #2 (2026-12-16 23:31Z).
+Working on branch `foundry/assess` (worktree `../neovim-assess`). Phase 0 docs go to
+rust-port as a PR from `foundry/phase0` once the gate passes.
 
 ## Done in Phase 0
 - Toolchain: apt build deps (build-essential, cmake, ninja, gettext, curl, unzip, git, clang,
@@ -24,5 +26,19 @@ _Last updated: 2026-12-16_
 2. Wave 0 tooling: `foundry/bin/diffrun`, and a `rust/` Cargo workspace linked into the
    CMake build.
 
+## Assessment progress
+- [x] Static metrics per module: `foundry/bin/assess-metrics` -> `foundry/assess/metrics.tsv`
+- [x] Draft technical rules: `foundry/RULES.md`
+- [x] gcov coverage of every module: `foundry/bin/coverage` -> `foundry/assess/coverage*.tsv`
+      (88.8% lines / 94.7% functions overall; needed a gcov shim, see PORTING.md §5)
+- [x] Port order + waves in `foundry/PORTING.md`, per-module table in `foundry/OWNERSHIP.tsv`
+- [ ] needs-chris issue: approve assessment and the [proposed] rules (waiting)
+
+## While waiting
+- PR #3 (Phase 0 docs) waits on Chris's merge (merge-ready issue #4).
+- Draft the pilot oracle for `math` (`oracle/math`: test/unit/math_spec.lua). It needs its own
+  `/approve` before anything under test/ lands.
+
 ## Open questions for Chris
-- Phase 0 approval issue (needs-chris).
+- Assessment approval issue (needs-chris), see below.
+- #4 merge-ready: PR #3.
