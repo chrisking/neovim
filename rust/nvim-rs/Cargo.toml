@@ -20,3 +20,4 @@ nvim-mod-base64 = { path = "../mods/base64" }
 nvim-mod-sha256 = { path = "../mods/sha256" }
 nvim-mod-tui-ugrid = { path = "../mods/tui_ugrid" }
 nvim-mod-garray = { path = "../mods/garray" }
+nvim-mod-arabic = { path = "../mods/arabic" }

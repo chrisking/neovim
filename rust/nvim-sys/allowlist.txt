@@ -19,3 +19,5 @@ fn   xmalloc|xcalloc|xfree
 type garray_T
 fn   xmalloc|xmallocz|xrealloc|xfree|xstrdup|logmsg|emsg|gettext|sort_strings|path_equal
 var  e_resulting_text_too_long|LOGLVL_WRN|kPathCmpLiteral
+# arabic
+var  p_arshape|p_tbidi
