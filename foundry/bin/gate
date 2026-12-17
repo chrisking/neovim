@@ -3,6 +3,8 @@
 # Runs every suite even if an earlier one fails, keeps full logs, and exits
 # non-zero if anything failed. Compare the counts with foundry/BASELINE.md.
 set -euo pipefail
+# rustup installs cargo in ~/.cargo/bin, which non-login shells may lack.
+command -v cargo >/dev/null || export PATH="$HOME/.cargo/bin:$PATH"
 base="${1:-origin/rust-port}"
 if [[ "$base" == origin/* ]]; then
   git fetch origin "${base#origin/}"
@@ -44,6 +46,17 @@ if [[ -f rust/Cargo.toml ]]; then
   run count-unsafe foundry/bin/count-unsafe
 fi
 run functionaltest make functionaltest
+# Known flakes (foundry/FLAKES.tsv, policy #12): if they are the only failures, rerun
+# just those. The summary still names them.
+notes=""
+if [[ "${result[functionaltest]}" == FAIL ]]; then
+  if note="$(foundry/bin/flake-rerun "$logdir/functionaltest.log" 2>&1 | tee "$logdir/flake-rerun.log" | tail -n 1)" \
+     && [[ "$note" == "known flakes: "* ]]; then
+    result[functionaltest]="PASS ($note)"
+  else
+    notes="flake-rerun: $note"
+  fi
+fi
 run unittest       make unittest
 run oldtest        make oldtest
 
@@ -54,6 +67,7 @@ for name in "${order[@]}"; do
   printf '%-15s %s\n' "$name" "${result[$name]}"
   [[ "${result[$name]}" == FAIL ]] && failed=1
 done
+[[ -n "$notes" ]] && echo "$notes"
 if (( failed )); then
   echo "Gate FAILED. Check each failure against foundry/BASELINE.md: known baseline"
   echo "failures and flakes must be listed by name in the evidence pack, not waved through."
