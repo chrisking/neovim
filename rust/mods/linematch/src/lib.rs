@@ -490,4 +490,55 @@ mod tests {
         let d = unsafe { linematch(&[a, b], &[2, 1], false) };
         assert_eq!(d, vec![0b01, 0b11]);
     }
+
+    /// Randomized: for 2-4 buffers of random short lines (blanks, repeats and
+    /// empty lines included), with and without iwhite, the path never panics,
+    /// every decision moves at least one buffer, and buffer k moves exactly
+    /// `diff_len[k]` times.
+    #[test]
+    fn random_blocks_give_a_complete_path() {
+        let mut x: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = move |n: usize| {
+            x ^= x >> 12;
+            x ^= x << 25;
+            x ^= x >> 27;
+            (x.wrapping_mul(0x2545_f491_4f6c_dd1d) % n as u64) as usize
+        };
+        const CHARS: &[u8] = b"aab c\t";
+        for _ in 0..3_000 {
+            let n = 2 + next(3);
+            let max_lines = if n == 2 { 7 } else { 4 };
+            let texts: Vec<Vec<u8>> = (0..n)
+                .map(|_| {
+                    let mut t = Vec::new();
+                    for _ in 0..next(max_lines + 1) {
+                        t.extend((0..next(6)).map(|_| CHARS[next(CHARS.len())]));
+                        t.push(b'\n');
+                    }
+                    t
+                })
+                .collect();
+            let blocks: Vec<mmfile_t> = texts
+                .iter()
+                .map(|t| mmfile_t {
+                    ptr: t.as_ptr().cast_mut().cast(),
+                    size: t.len() as c_int,
+                })
+                .collect();
+            let lens: Vec<c_int> = texts
+                .iter()
+                .map(|t| t.iter().filter(|&&c| c == b'\n').count() as c_int)
+                .collect();
+            let iwhite = next(2) == 0;
+            // SAFETY: every line ends in '\n'; `texts` outlives the call.
+            let path = unsafe { linematch(&blocks, &lens, iwhite) };
+            for &d in &path {
+                assert!(d > 0 && d < 1 << n, "decision {d:#b} for {n} buffers");
+            }
+            for (k, &len) in lens.iter().enumerate() {
+                let moves = path.iter().filter(|&&d| d & (1 << k) != 0).count();
+                assert_eq!(moves as c_int, len, "buffer {k} in {texts:?} -> {path:?}");
+            }
+        }
+    }
 }
