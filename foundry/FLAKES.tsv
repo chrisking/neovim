@@ -1,0 +1,6 @@
+# Known flaky tests: the gate reruns ONLY these, up to 3 times (policy approved by Chris in #12).
+# Add a row only with Chris's approval and a pure-C A/B measurement (foundry/BASELINE.md).
+# Keyed by spec + full test name: busted's "@ <line>" is the failing assertion, which varies.
+# spec	name	pure_c_fail_rate	measured	approved
+test/functional/options/autoread_spec.lua	autoread file watcher bumps 'busy' on each watched buffer while a reload is pending	3/40	2026-12-17	#12
+test/functional/ui/diff_spec.lua	diff mode overlapped diff blocks will be merged	13/40	2026-12-17	#12

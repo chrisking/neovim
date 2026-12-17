@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Decide whether a failed functionaltest run failed only on known flakes.
+
+    flake-rerun <functionaltest.log>
+
+Exit 0: every failure is listed in foundry/FLAKES.tsv and passed on a rerun (up to 3
+tries, each run alone with TEST_FILE + TEST_FILTER, and it must run exactly 1 test).
+Prints "known flakes: ..." for the gate summary.
+Exit 1: anything else (an unlisted failure, an ERROR, an unparseable line, or a flake
+that kept failing). Then the gate fails as usual.
+"""
+import os, re, subprocess, sys
+
+root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
+                      text=True, check=True).stdout.strip()
+ansi = re.compile(r"\x1b\[[0-9;]*m")
+log = [ansi.sub("", l) for l in open(sys.argv[1], encoding="utf-8", errors="replace")]
+
+known = set()  # (spec, full test name); "@ <line>" varies with the failing assertion
+for l in open(os.path.join(root, "foundry/FLAKES.tsv")):
+    if l.strip() and not l.startswith("#"):
+        spec, name = l.rstrip("\n").split("\t")[:2]
+        known.add((spec, name))
+
+# The per-test lines in the final summary: "FAILED   <path> @ <line>: <full name>".
+fails = [l for l in log if re.match(r"^(FAILED|ERROR) +\S.* @ \d+: ", l)]
+errors = [l for l in log if re.match(r"^ERROR +\S", l)]
+if errors:
+    print("not only flakes: ERROR results:", *errors, sep="\n  ")
+    sys.exit(1)
+if not fails:
+    print("no FAILED test lines found in the log; treating as a real failure")
+    sys.exit(1)
+
+flakes = []
+for l in dict.fromkeys(fails):  # dedupe, keep order
+    m = re.match(r"^FAILED +\S*?(test/functional/\S+_spec\.lua) @ (\d+): (.*)$", l.rstrip("\n"))
+    if not m or (m.group(1), m.group(3).strip()) not in known:
+        print("not a known flake:", l.strip())
+        sys.exit(1)
+    flakes.append((m.group(1), int(m.group(2)), m.group(3)))
+
+def lua_escape(s):
+    return re.sub(r"([\^\$\(\)%\.\[\]\*\+\-\?])", r"%\1", s)
+
+passed = []
+for spec, line, name in flakes:
+    for attempt in range(1, 4):
+        env = dict(os.environ, TEST_FILE=spec, TEST_FILTER=lua_escape(name))
+        out = ansi.sub("", subprocess.run(["make", "functionaltest"], cwd=root, env=env,
+                                          capture_output=True, text=True).stdout)
+        if re.search(r"^PASSED +1 test", out, re.M) and not re.search(r"^(FAILED|ERROR) +\d+ test", out, re.M):
+            passed.append(f"{spec}:{line} (passed on rerun {attempt})")
+            break
+    else:
+        print(f"known flake failed 3 reruns, treating as real: {spec}:{line} {name}")
+        sys.exit(1)
+print("known flakes: " + "; ".join(passed))

@@ -13,7 +13,9 @@ Changing any of them needs a needs-chris issue.
 
 ## 2. Symbols and signatures
 - Every exported (non-`static`) C function keeps its name, argument types, return type
-  and calling convention: `#[no_mangle] pub unsafe extern "C" fn`.
+  and calling convention: `#[unsafe(no_mangle)] pub extern "C" fn`. Make it
+  `pub unsafe extern "C" fn` (with a `# Safety` doc section) if it takes raw pointers or
+  touches C globals. Otherwise it is a safe `extern "C" fn`. (Chris, #12, 2026-12-17.)
 - `static` C functions become private Rust functions. They may be renamed and made safe.
 - **Declarations for C callers.** Neovim generates `build/include/<m>.h.generated.h`
   from the `.c` file, so a deleted C function loses its prototype. Fix: cbindgen emits

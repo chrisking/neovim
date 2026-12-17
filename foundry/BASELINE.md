@@ -33,9 +33,11 @@ The two baseline runs showed no flakes, but later gate runs did. Both tests are 
 
 ## Rule for the gate
 
-Any failure in `foundry/bin/gate` other than a known flake above is a regression. A known
-flake that fails is listed by name in the evidence pack, with its pure-C rate. It is never
-waved through silently. Gaining a skip also counts as a regression unless it is explained.
+Any failure in `foundry/bin/gate` other than a known flake is a regression. Known flakes
+are listed in `foundry/FLAKES.tsv` (policy approved by Chris in #12). If they are the only
+failures, the gate reruns just those tests, up to 3 times each, and reports
+"PASS (known flakes: ...)". Evidence packs copy that line. Adding a flake needs Chris's
+approval and a pure-C A/B measurement. Gaining a skip also counts as a regression unless it is explained.
 
 ## Skips caused by tools missing on this host
 
