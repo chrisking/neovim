@@ -36,9 +36,10 @@ rust-port as a PR from `foundry/phase0` once the gate passes.
 
 ## While waiting
 - PR #3 (Phase 0 docs) waits on Chris's merge (merge-ready issue #4).
-- Draft the pilot oracle for `math` (`oracle/math`: test/unit/math_spec.lua). It needs its own
-  `/approve` before anything under test/ lands.
+- [x] Pilot oracle for `math` drafted on `oracle/math` (5db1cb9bab): 14 unit tests, all pass
+  on C, 3/3 hand mutants caught. Sent for `/approve` in #6.
 
 ## Open questions for Chris
-- Assessment approval issue (needs-chris), see below.
+- #5 needs-chris: approve assessment (waves, pilot, [proposed] rules).
+- #6 needs-chris: approve the math oracle.
 - #4 merge-ready: PR #3.
