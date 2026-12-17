@@ -12,6 +12,7 @@ use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
 use nvim_mod_event_multiqueue as _;
 use nvim_mod_garray as _;
+use nvim_mod_hashtab as _;
 use nvim_mod_linematch as _;
 use nvim_mod_math as _;
 use nvim_mod_sha256 as _;

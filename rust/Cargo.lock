@@ -148,6 +148,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-hashtab"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-linematch"
 version = "0.0.0"
 dependencies = [
@@ -184,6 +191,7 @@ dependencies = [
  "nvim-mod-base64",
  "nvim-mod-event-multiqueue",
  "nvim-mod-garray",
+ "nvim-mod-hashtab",
  "nvim-mod-linematch",
  "nvim-mod-math",
  "nvim-mod-sha256",

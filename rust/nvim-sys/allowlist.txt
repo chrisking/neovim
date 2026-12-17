@@ -27,3 +27,6 @@ fn   xmalloc
 # event/multiqueue
 type Event|PutCallback|MultiQueue|argv_callback
 fn   xmalloc|xfree
+# hashtab
+type hashtab_T|hashitem_T|hash_T
+fn   xfree|xcalloc|siemsg|gettext

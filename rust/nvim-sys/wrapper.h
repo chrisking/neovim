@@ -20,3 +20,4 @@
 #include "nvim/pos_defs.h"
 #include "xdiff/xdiff.h"
 #include "nvim/event/defs.h"
+#include "nvim/hashtab_defs.h"

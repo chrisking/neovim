@@ -23,3 +23,4 @@ nvim-mod-garray = { path = "../mods/garray" }
 nvim-mod-arabic = { path = "../mods/arabic" }
 nvim-mod-linematch = { path = "../mods/linematch" }
 nvim-mod-event-multiqueue = { path = "../mods/event_multiqueue" }
+nvim-mod-hashtab = { path = "../mods/hashtab" }
