@@ -81,3 +81,49 @@ pub extern "C" fn trim_to_int(x: i64) -> c_int {
     // The clamp makes the cast lossless.
     x.clamp(c_int::MIN.into(), c_int::MAX.into()) as c_int
 }
+
+// Extra checks at the Rust level. The oracle is test/unit/math_spec.lua (it calls
+// these through the real C ABI); these pin the same edges without a C build.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classify() {
+        assert_eq!(xfpclassify(0.0), FP_ZERO);
+        assert_eq!(xfpclassify(-0.0), FP_ZERO);
+        assert_eq!(xfpclassify(f64::from_bits(1)), FP_SUBNORMAL);
+        assert_eq!(xfpclassify(f64::MIN_POSITIVE), FP_NORMAL);
+        assert_eq!(xfpclassify(f64::MAX), FP_NORMAL);
+        assert_eq!(xfpclassify(f64::NEG_INFINITY), FP_INFINITE);
+        assert_eq!(xfpclassify(f64::from_bits(0x7ff0_0000_0000_0001)), FP_NAN);
+        assert_eq!((xisinf(f64::INFINITY), xisinf(f64::NAN)), (1, 0));
+        assert_eq!((xisnan(f64::NAN), xisnan(f64::INFINITY)), (1, 0));
+    }
+
+    #[test]
+    fn bits() {
+        assert_eq!(xctz(0), 64);
+        assert_eq!(xctz(1 << 63), 63);
+        assert_eq!(xpopcount(u64::MAX), 64);
+        assert_eq!(xpopcount(0), 0);
+    }
+
+    #[test]
+    fn append_digit() {
+        let mut v: c_int = 214_748_364;
+        // SAFETY: `v` is a live local int.
+        assert_eq!(unsafe { vim_append_digit_int(&raw mut v, 7) }, OK);
+        assert_eq!(v, c_int::MAX);
+        // SAFETY: as above.
+        assert_eq!(unsafe { vim_append_digit_int(&raw mut v, 0) }, FAIL);
+        assert_eq!(v, c_int::MAX);
+    }
+
+    #[test]
+    fn trim() {
+        assert_eq!(trim_to_int(i64::MAX), c_int::MAX);
+        assert_eq!(trim_to_int(i64::MIN), c_int::MIN);
+        assert_eq!(trim_to_int(-5), -5);
+    }
+}

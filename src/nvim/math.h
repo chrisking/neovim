@@ -2,5 +2,4 @@
 
 #include <stdint.h>
 
-#include "math.h.generated.h"
-#include "math.rs.h"  // functions ported to Rust (rust/mods/math)
+#include "math.rs.h"  // math.c is fully ported: rust/mods/math
