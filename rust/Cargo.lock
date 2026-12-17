@@ -113,8 +113,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-math"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-rs"
 version = "0.0.0"
+dependencies = [
+ "nvim-mod-math",
+]
 
 [[package]]
 name = "nvim-sys"
