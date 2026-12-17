@@ -120,10 +120,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-tui-ugrid"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-rs"
 version = "0.0.0"
 dependencies = [
  "nvim-mod-math",
+ "nvim-mod-tui-ugrid",
 ]
 
 [[package]]
