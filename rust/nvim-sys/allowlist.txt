@@ -4,3 +4,5 @@
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
 fn   abort
+# arabic
+var  p_arshape|p_tbidi
