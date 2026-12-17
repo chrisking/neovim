@@ -4,3 +4,5 @@
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
 fn   abort
+# base64
+fn   xmalloc|xfree
