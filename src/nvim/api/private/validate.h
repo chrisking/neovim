@@ -105,4 +105,4 @@
     } \
   } while (0)
 
-#include "api/private/validate.h.generated.h"
+#include "api/private/validate.rs.h"  // validate.c is fully ported: rust/mods/api_private_validate
