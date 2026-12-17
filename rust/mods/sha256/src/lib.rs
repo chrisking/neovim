@@ -341,4 +341,48 @@ mod tests {
     fn salt_is_appended() {
         assert_eq!(digest_hex(b"ab", Some(b"c")), digest_hex(b"abc", None));
     }
+
+    /// Every length 0..=200 (all the padding cases, 55/56/64 included), checked
+    /// against Python's hashlib: the SHA-256 of the 201 hex digests, concatenated.
+    /// `hashlib.sha256(b"".join(hashlib.sha256(bytes((i*7+3)&255 for i in
+    /// range(n))).hexdigest().encode() for n in range(201))).hexdigest()`
+    #[test]
+    fn every_length_to_200_matches_hashlib() {
+        let data: Vec<u8> = (0..200u32).map(|i| (i * 7 + 3) as u8).collect();
+        let all: String = (0..=200).map(|n| hex_of(&[&data[..n]])).collect();
+        assert_eq!(
+            hex_of(&[all.as_bytes()]),
+            "530566f39d545b371e5360fbfe251c0da6410ba297e67392dfaec0cb575d67ed"
+        );
+    }
+
+    /// Randomized: any split of the input into updates gives the same digest.
+    #[test]
+    fn random_splits_match_one_update() {
+        let mut x: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = move |n: usize| {
+            x ^= x >> 12;
+            x ^= x << 25;
+            x ^= x >> 27;
+            (x.wrapping_mul(0x2545_f491_4f6c_dd1d) % n as u64) as usize
+        };
+        for _ in 0..2_000 {
+            let data: Vec<u8> = (0..next(700)).map(|_| next(256) as u8).collect();
+            let whole = hex_of(&[&data]);
+            let mut parts: Vec<&[u8]> = Vec::new();
+            let mut rest = &data[..];
+            while !rest.is_empty() {
+                let (a, b) = rest.split_at(next(rest.len().min(130) + 1));
+                parts.push(a);
+                rest = b;
+            }
+            assert_eq!(
+                hex_of(&parts),
+                whole,
+                "{} bytes in {} parts",
+                data.len(),
+                parts.len()
+            );
+        }
+    }
 }
