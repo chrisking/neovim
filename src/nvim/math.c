@@ -14,12 +14,6 @@
 
 #include "math.c.generated.h"
 
-int xisinf(double d)
-  FUNC_ATTR_CONST
-{
-  return FP_INFINITE == xfpclassify(d);
-}
-
 int xisnan(double d)
   FUNC_ATTR_CONST
 {
