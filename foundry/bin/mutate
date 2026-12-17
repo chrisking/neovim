@@ -13,22 +13,54 @@ stops at its first real failure (known flakes from foundry/FLAKES.tsv don't coun
 Result per mutant: killed-by-<suite>, survived, no-compile (replaced by another
 mutant), or timeout (counts as killed). Writes foundry/assess/mutants/<module>.md.
 """
-import argparse, os, random, re, shutil, signal, subprocess, sys, time
+import argparse, os, queue, random, re, shutil, signal, subprocess, sys, threading, time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("module")
 ap.add_argument("-n", type=int, default=20)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--base", default="HEAD", help="commit to mutate (default HEAD)")
+ap.add_argument("--shard", default="1/1",
+                help="i/k: run only every k-th candidate starting at i (split a module across slots); "
+                     "the report goes to <module>.shard<i>of<k>.md, combine with --merge")
+ap.add_argument("--merge", action="store_true", help="combine shard reports into <module>.md and exit")
+ap.add_argument("--slot", type=int, default=0,
+                help="worker slot: each slot has its own worktree/build, so slots can run in parallel")
 args = ap.parse_args()
 
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                       text=True, check=True).stdout.strip()
-WT = os.path.join(os.path.dirname(ROOT), "neovim-mutate")
+MUT_DIR = os.path.join(ROOT, "foundry/assess/mutants")
+MOD_FILE = args.module.replace("/", "_")
+if args.merge:
+    import glob
+    rows, head = [], None
+    for f in sorted(glob.glob(os.path.join(MUT_DIR, MOD_FILE + ".shard*of*.md"))):
+        for l in open(f):
+            if l.startswith("Base "):
+                head = l.split(",")[0]
+            if re.match(r"^\| \d+ \|", l):
+                rows.append(l.split("|", 2)[2])
+    if not rows:
+        sys.exit(f"no shard reports for {args.module}")
+    killed = sum(1 for r in rows if r.strip().startswith("killed"))
+    with open(os.path.join(MUT_DIR, MOD_FILE + ".md"), "w") as o:
+        o.write(f"# Mutation smoke test: `{args.module}`\n\n{head}, {len(rows)} mutants in tested "
+                f"functions (from shards): **{killed} killed, {len(rows) - killed} survived**.\n\n")
+        o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
+        for n, r in enumerate(rows, 1):
+            o.write(f"| {n} |{r}")
+    for f in glob.glob(os.path.join(MUT_DIR, MOD_FILE + ".shard*of*.md")):
+        os.remove(f)
+    print(f"mutate {args.module}: {killed}/{len(rows)} killed (merged)")
+    sys.exit(0)
+
+WT = os.path.join(os.path.dirname(ROOT), "neovim-mutate" + (f"-{args.slot}" if args.slot else ""))
 B = os.path.join(WT, "build")
 SRC_REL = f"src/nvim/{args.module}.c"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-TIMEOUT = {"unittest": 300, "oldtest": 900, "functionaltest": 1500}
+TIMEOUT = {"unittest": 600, "oldtest": 1200, "functionaltest": 2400}  # whole suite
+IDLE = 180  # seconds without any output = hang (a mutant can deadlock nvim)
 
 def sh(cmd, **kw):
     return subprocess.run(cmd, shell=isinstance(cmd, str), **kw)
@@ -44,10 +76,32 @@ if not os.path.exists(os.path.join(B, "build.ninja")):
     sh(["cmake", "-S", WT, "-B", B, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
         f"-DDEPS_PREFIX={ROOT}/.deps/usr"], check=True, capture_output=True)
 
-def build():
-    return sh(["cmake", "--build", B], capture_output=True, text=True).returncode == 0
+BUILD_TIMEOUT = 900
 
-if not build():
+def build(target=None):
+    """Mutants rebuild only nvim_bin (compile + link). The full build also RUNS nvim (help
+    tags, etc.), so a mutant that makes nvim loop forever would hang it. The runtime files
+    come from the full build of the unmutated tree. Returns 'ok', 'fail' or 'hang'."""
+    cmd = ["cmake", "--build", B] + (["--target", target] if target else [])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=BUILD_TIMEOUT,
+                           start_new_session=True)
+    except subprocess.TimeoutExpired:
+        return "hang"
+    return "ok" if r.returncode == 0 else "fail"
+
+def kill_strays():
+    """Kill anything still running this worktree's nvim (tests can leave orphans)."""
+    exe = os.path.join(B, "bin", "nvim")
+    for pid in os.listdir("/proc"):
+        if pid.isdigit():
+            try:
+                if os.readlink(f"/proc/{pid}/exe") == exe:
+                    os.kill(int(pid), signal.SIGKILL)
+            except OSError:
+                pass
+
+if build() != "ok":
     sys.exit("mutate: unmutated tree does not build")
 
 # --- which functions do tests reach? -------------------------------------------------
@@ -109,6 +163,8 @@ for i, l in enumerate(lines):
 
 rng = random.Random(args.seed)
 rng.shuffle(cands)
+shard_i, shard_k = map(int, args.shard.split("/"))
+cands = cands[shard_i - 1::shard_k]
 
 # Known flakes (FLAKES.tsv: spec, full test name), compared by exact name.
 known = set()
@@ -122,30 +178,83 @@ def failed_test_name(l):
          or re.match(r"^(?:FAILED|ERROR)\s+\S+ @ \d+: (.*)$", l))
     return m.group(1).strip() if m else ""
 
-def run_suite(name):
-    """Return 'pass', 'fail' or 'timeout'. Stops at the first non-flake failure."""
-    if name == "oldtest":
-        cmd = f"make -C {WT}/test/old/testdir clean >/dev/null; make -C {WT}/test/old/testdir NVIM_PRG={B}/bin/nvim"
-    else:
-        cmd = f"cmake --build {B} --target {name}"
+def _stream(cmd, env=None):
+    """Run cmd; yield lines, or None every second so the caller can check timers."""
     p = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         text=True, errors="replace", start_new_session=True)
-    t0 = time.time(); verdict = "pass"
-    for raw in p.stdout:
-        l = ANSI.sub("", raw)
-        if time.time() - t0 > TIMEOUT[name]:
-            verdict = "timeout"; break
-        tname = failed_test_name(l)
-        if tname and tname not in known:
-            verdict = "fail"; break
-        if re.match(r"^\s*Failed:\s+[1-9]", l):  # oldtest summary
-            verdict = "fail"; break
-    if verdict != "pass":
+                         text=True, errors="replace", start_new_session=True, env=env)
+    q = queue.Queue()
+    def reader():
+        for raw in p.stdout:
+            q.put(raw)
+        q.put(StopIteration)
+    threading.Thread(target=reader, daemon=True).start()
+    return p, q
+
+def _kill(p):
+    try:
         os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    p.wait()
+
+def _suite_cmd(name):
+    if name == "oldtest":
+        return (f"make -C {WT}/test/old/testdir clean >/dev/null; "
+                f"make -C {WT}/test/old/testdir NVIM_PRG={B}/bin/nvim")
+    return f"cmake --build {B} --target {name}"
+
+def _run_once(name, ignore, env=None):
+    """One suite run. Returns ('pass'|'fail'|'timeout', failing test name or '')."""
+    p, q = _stream(_suite_cmd(name), env)
+    t0 = last = time.time()
+    while True:
+        try:
+            item = q.get(timeout=1)
+        except queue.Empty:
+            now = time.time()
+            if now - last > IDLE or now - t0 > TIMEOUT[name]:
+                _kill(p)
+                return "timeout", ""
+            continue
+        if item is StopIteration:
+            break
+        last = time.time()
+        l = ANSI.sub("", item)
+        tname = failed_test_name(l)
+        if tname and tname not in known and tname not in ignore:
+            _kill(p)
+            return "fail", tname
+        if re.match(r"^\s*Failed:\s+[1-9]", l):  # oldtest summary
+            _kill(p)
+            return "fail", ""
     rc = p.wait()
-    if verdict == "pass" and rc != 0:
-        verdict = "fail"
-    return verdict
+    return ("pass" if rc == 0 else "fail"), ""
+
+def _lua_escape(t):
+    return re.sub(r"([\^\$\(\)%\.\[\]\*\+\-\?])", r"%\1", t)
+
+def run_suite(name):
+    """'pass', 'fail' or 'timeout'. A failure only counts once it is confirmed: the failing
+    test is rerun alone up to twice and must fail again. A test that then passes was load
+    noise: it is ignored and the suite runs again (at most 3 times)."""
+    ignore = set()
+    for _ in range(3):
+        v, tname = _run_once(name, ignore)
+        if v != "fail":
+            return v
+        if name == "oldtest" or not tname:
+            v2, _ = _run_once(name, ignore)  # oldtest: confirm with a second full run
+            return v2 if v2 != "pass" else "pass"
+        env = dict(os.environ, TEST_FILTER=_lua_escape(tname))
+        for _ in range(2):
+            v2, t2 = _run_once(name, set(), env)
+            if v2 == "timeout" or (v2 == "fail" and t2 == tname):
+                return v2  # the same test failed again alone: confirmed kill
+        # Passed alone, or the filter matched nothing (can't confirm). Either way,
+        # don't count it: overstating kills would overstate the oracle.
+        print(f"      (not counted: {tname!r} did not fail again when rerun alone)", flush=True)
+        ignore.add(tname)
+    return "pass"
 
 results = []
 used = 0
@@ -156,7 +265,8 @@ for (i, a, b, kind, new) in cands:
     mutated[i] = lines[i][:a] + new + lines[i][b:]
     open(src_path, "w").write("\n".join(mutated))
     diff = f"{SRC_REL}:{i+1} [{kind}] `{lines[i].strip()}` -> `{mutated[i].strip()}`"
-    if not build():
+    b = build("nvim_bin")
+    if b != "ok":  # no-compile (or a hung build): never test a stale binary
         open(src_path, "w").write(orig)
         continue  # no-compile: try the next candidate
     used += 1
@@ -166,15 +276,17 @@ for (i, a, b, kind, new) in cands:
         if v != "pass":
             status = f"killed-by-{suite}" + (" (timeout)" if v == "timeout" else "")
             break
+    kill_strays()
     print(f"[{used}/{args.n}] {status:28} {diff}", flush=True)
     results.append((status, diff, func_of[i]))
     open(src_path, "w").write(orig)
-build()
+build("nvim_bin")
+kill_strays()
 
 killed = sum(1 for r in results if r[0].startswith("killed"))
-out_dir = os.path.join(ROOT, "foundry/assess/mutants")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, args.module.replace("/", "_") + ".md"), "w") as o:
+os.makedirs(MUT_DIR, exist_ok=True)
+suffix = f".shard{shard_i}of{shard_k}" if shard_k > 1 else ""
+with open(os.path.join(MUT_DIR, MOD_FILE + suffix + ".md"), "w") as o:
     o.write(f"# Mutation smoke test: `{args.module}`\n\n")
     o.write(f"Base `{base[:10]}`, seed {args.seed}, {len(results)} mutants in tested functions: "
             f"**{killed} killed, {len(results) - killed} survived**.\n\n")

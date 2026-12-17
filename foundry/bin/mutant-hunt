@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Look for an input that tells a surviving mutant apart from the original C.
+#   foundry/bin/mutant-hunt <slot> <c-file> <line> <from> <to> <generator.lua> [cases]
+# Applies the textual change <from> -> <to> on <line> of <c-file> in the mutate worktree
+# for <slot>, rebuilds nvim_bin, runs the generator on both the mutant and the clean
+# build (this repo's build/), and prints the first differing case, or "no difference".
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+slot="$1" file="$2" line="$3" from="$4" to="$5" gen="$(realpath "$6")" cases="${7:-3000}"
+wt="$root/../neovim-mutate$([[ $slot == 0 ]] || echo "-$slot")"
+git -C "$wt" checkout -q -- .
+python3 -I - "$wt/$file" "$line" "$from" "$to" <<'PY'
+import sys
+p, n, a, b = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+L = open(p).read().split("\n")
+if a not in L[n - 1]:
+    sys.exit(f"'{a}' not found on line {n}: {L[n-1]!r}")
+L[n - 1] = L[n - 1].replace(a, b, 1)
+open(p, "w").write("\n".join(L))
+PY
+timeout 900 cmake --build "$wt/build" --target nvim_bin > /dev/null
+out="$(mktemp -d)"
+run() { VIMRUNTIME="$root/runtime" timeout 300 "$1" --headless -u NONE -i NONE -l "$gen" "$cases" > "$2" 2>&1 || echo "EXIT $?" >> "$2"; }
+run "$root/build/bin/nvim" "$out/orig" & run "$wt/build/bin/nvim" "$out/mut" & wait
+git -C "$wt" checkout -q -- .
+timeout 900 cmake --build "$wt/build" --target nvim_bin > /dev/null
+if cmp -s "$out/orig" "$out/mut"; then
+  echo "no difference in $cases cases ($file:$line $from -> $to)"
+  exit 1
+fi
+# Generators print one line per case starting with "<case>\t"; show the first that differs.
+line_no="$( (cmp "$out/orig" "$out/mut" || true) | sed -E 's/.* line ([0-9]+).*/\1/')"
+echo "DIFFERS at output line $line_no ($file:$line $from -> $to)"
+echo "  C:    $(sed -n "${line_no}p" "$out/orig" | cut -c1-600)"
+echo "  mut:  $(sed -n "${line_no}p" "$out/mut" | cut -c1-600)"

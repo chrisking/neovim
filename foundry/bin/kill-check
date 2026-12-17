@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Check that a test file kills one mutant.
+#   foundry/bin/kill-check <slot> <c-file> <line> <from> <to> <spec> [extra files...]
+# Copies <spec> (and any extra files, e.g. fixtures, given relative to the current
+# repo) into the mutate worktree for <slot>, runs it once on the clean build to make
+# sure it passes, then applies <from> -> <to> on <line> of <c-file>, rebuilds, and runs
+# it again. Exit 0 and "KILLED" if the mutant fails the spec; exit 1 if it survives.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+slot="$1" file="$2" line="$3" from="$4" to="$5" spec="$6"
+shift 6
+wt="$root/../neovim-mutate$([[ $slot == 0 ]] || echo "-$slot")"
+case "$spec" in
+  test/unit/*) target=unittest ;;
+  test/functional/*) target=functionaltest ;;
+  *) echo "unsupported spec: $spec" >&2; exit 2 ;;
+esac
+restore() {
+  git -C "$wt" checkout -q -- .
+  git -C "$wt" clean -qfd -- test
+}
+trap restore EXIT
+restore
+for f in "$spec" "$@"; do
+  mkdir -p "$wt/$(dirname "$f")"
+  cp "$f" "$wt/$f"
+done
+run() { (cd "$wt" && TEST_FILE="$spec" timeout 1200 make "$target" > "$1" 2>&1); }
+log="$(mktemp -d)"
+timeout 900 cmake --build "$wt/build" --target nvim_bin > /dev/null
+if ! run "$log/clean"; then
+  echo "spec fails on the clean build; see $log/clean" >&2
+  exit 2
+fi
+python3 -I - "$wt/$file" "$line" "$from" "$to" <<'PY'
+import sys
+p, n, a, b = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+L = open(p).read().split("\n")
+if a not in L[n - 1]:
+    sys.exit(f"'{a}' not found on line {n}: {L[n-1]!r}")
+L[n - 1] = L[n - 1].replace(a, b, 1)
+open(p, "w").write("\n".join(L))
+PY
+if ! timeout 900 cmake --build "$wt/build" --target nvim_bin > "$log/build" 2>&1; then
+  echo "KILLED (mutant does not build; see $log/build)"
+  exit 0
+fi
+if run "$log/mutant"; then
+  echo "SURVIVED: $file:$line $from -> $to vs $spec"
+  rc=1
+else
+  echo "KILLED: $file:$line $from -> $to by $spec"
+  grep -aE "FAIL|ERR|Assertion|SIGABRT|core dumped" "$log/mutant" | sed 's/\x1b\[[0-9;]*m//g' | head -5
+  rc=0
+fi
+# Leave the slot built from clean sources for the next user.
+restore
+timeout 900 cmake --build "$wt/build" --target nvim_bin > /dev/null
+exit $rc
