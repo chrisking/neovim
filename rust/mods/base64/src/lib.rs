@@ -200,4 +200,66 @@ mod tests {
             assert_eq!(decode(bad), None, "{:?}", core::str::from_utf8(bad));
         }
     }
+
+    /// xorshift64*: deterministic random input with no extra dependency.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 >> 12;
+            self.0 ^= self.0 << 25;
+            self.0 ^= self.0 >> 27;
+            self.0.wrapping_mul(0x2545_f491_4f6c_dd1d)
+        }
+        fn below(&mut self, n: usize) -> usize {
+            (self.next() % n as u64) as usize
+        }
+    }
+
+    /// Randomized: decoding never panics and accepts exactly the canonical encodings,
+    /// i.e. `decode(s) == Some(x)` iff `encode(x) == s`. Inputs are valid encodings
+    /// with 0-3 random byte edits, biased to the alphabet, '=' and the tail.
+    #[test]
+    fn decode_accepts_exactly_canonical_encodings() {
+        const CHARSET: &[u8] =
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/==\0-_ \n\xff";
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        let (mut accepted, mut rejected) = (0, 0);
+        for _ in 0..200_000 {
+            let plain: Vec<u8> = (0..rng.below(20)).map(|_| rng.next() as u8).collect();
+            let mut s = encode(&plain);
+            for _ in 0..rng.below(4) {
+                match rng.below(4) {
+                    0 => s.push(CHARSET[rng.below(CHARSET.len())]),
+                    1 if !s.is_empty() => {
+                        s.pop();
+                    }
+                    _ if !s.is_empty() => {
+                        // Edit near the end half the time, where the padding rules live.
+                        let i = if rng.below(2) == 0 {
+                            s.len() - 1 - rng.below(s.len().min(4))
+                        } else {
+                            rng.below(s.len())
+                        };
+                        s[i] = CHARSET[rng.below(CHARSET.len())];
+                    }
+                    _ => {}
+                }
+            }
+            match decode(&s) {
+                Some(x) => {
+                    assert_eq!(encode(&x), s, "accepted non-canonical {s:?}");
+                    accepted += 1;
+                }
+                None => {
+                    assert_ne!(s, encode(&plain), "rejected the encoding of {plain:?}");
+                    rejected += 1;
+                }
+            }
+        }
+        // Both outcomes must be well represented for the test to mean anything.
+        assert!(
+            accepted > 20_000 && rejected > 20_000,
+            "{accepted} / {rejected}"
+        );
+    }
 }
