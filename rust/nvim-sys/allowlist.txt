@@ -4,3 +4,6 @@
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
 fn   abort
+# api/private/validate
+type Error|Array|Object|ObjectType|ErrorType|String
+fn   api_set_error|api_typename

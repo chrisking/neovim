@@ -1,0 +1,19 @@
+[package]
+name = "nvim-mod-api-private-validate"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "api/private/validate"
+
+[lib]
+name = "nvim_mod_api_private_validate"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
