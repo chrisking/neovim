@@ -61,7 +61,8 @@ Prove step done (2026-12-18): all 26 diffrun sessions rerun at the head match pu
 reference itself varied). Gate on 4767ef5a9e: functional 10570 pass / 80 skip, unit
 840 / 1 skip, old 5029 / 642 / 0, abi-check 39 modules, 372 functions. Evidence packs
 in foundry/evidence/ (29 wave 2 crates, 303 ported functions).
-Next: the combined wave 2 PR into rust-port and a merge-ready issue, then wait for Chris.
+Graduate step: PR #26 (port/wave2 → rust-port) and merge-ready issue #27 are open,
+waiting for Chris. While waiting: the wave 3 assessment and oracle.
 Note for the PR: 4de6d36958 (SAFETY comment moves) also picked up the staged
 deletion of log.c, so that one commit does not build on its own; f7ebf93323
 completes it. Pushed history is not rewritten. The ASAN pass over the memory-only survivors is
