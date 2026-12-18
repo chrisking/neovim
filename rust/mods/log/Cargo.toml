@@ -1,0 +1,20 @@
+[package]
+name = "nvim-mod-log"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "log"
+
+[lib]
+name = "nvim_mod_log"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
+nvim-mod-os-stdpaths = { path = "../os_stdpaths" }

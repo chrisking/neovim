@@ -233,6 +233,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-log"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-stdpaths",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
 version = "0.0.0"
 dependencies = [
@@ -367,6 +375,7 @@ dependencies = [
  "nvim-mod-garray",
  "nvim-mod-hashtab",
  "nvim-mod-linematch",
+ "nvim-mod-log",
  "nvim-mod-math",
  "nvim-mod-msgpack-rpc-packer",
  "nvim-mod-msgpack-rpc-server",

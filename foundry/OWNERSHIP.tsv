@@ -29,6 +29,7 @@ os/stdpaths	2	A	290	94.4	C	assessed	-
 os/signal	2	B	273	86.4	C	assessed	-	
 event/socket	2	A	368	94.3	C	assessed	-	
 log	2	C	382	67.1	C	assessed	-	
+log_shim	2	C	204	-	C-boundary	c-boundary	-	logmsg + formatting core stay C (plan Q1); calls Rust log (path, lock, file)
 msgpack_rpc/server	2	A	287	92.6	C	assessed	-	
 os/lang	2	A	376	96.7	C	assessed	-	
 msgpack_rpc/unpacker	2	A	754	90.6	C	assessed	-	

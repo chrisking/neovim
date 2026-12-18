@@ -46,3 +46,4 @@ nvim-mod-os-lang = { path = "../mods/os_lang" }
 nvim-mod-event-libuv-proc = { path = "../mods/event_libuv_proc" }
 nvim-mod-os-pty-proc-unix = { path = "../mods/os_pty_proc_unix" }
 nvim-mod-event-proc = { path = "../mods/event_proc" }
+nvim-mod-log = { path = "../mods/log" }

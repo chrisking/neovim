@@ -118,3 +118,7 @@ fn   pty_proc_init_child|forkpty|fcntl|dup|ioctl|kill|killpg|poll|ptsname|waitpi
 type RStream|stream_read_cb|MultiQueue
 var  SIGHUP|exiting|ui_client_channel_id
 fn   os_exit|os_proc_tree_kill|pty_proc_close|pty_proc_close_master|pty_proc_flush_master|pty_proc_spawn|pty_proc_teardown|shell_free_argv|uv_recv_buffer_size|uv_unref|xrealloc|loop_poll_events
+# log
+type uv_loop_t
+var  LOGLVL_DBG|LOGLVL_ERR|MAXPATHL|IOSIZE|stderr|stdout|did_log_init
+fn   do_log_to_file|expand_env|fopen|fclose|fputs|fgets|popen|pclose|strerror|__errno_location|backtrace|os_exepath|os_getenv_buf|os_isdir|os_mkdir_recurse|uv_mutex_init_recursive|uv_print_all_handles

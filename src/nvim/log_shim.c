@@ -1,0 +1,204 @@
+// Log module: the C side (plan wave 2, Q1).
+//
+// logmsg() is C-variadic, which stable Rust cannot define, so it stays here
+// with its formatting core (do_log_to_file, v_do_log_to_file, including the
+// instance name). The log path, lock, file and callstack are in
+// rust/mods/log. This file is a C boundary, listed in foundry/OWNERSHIP.tsv.
+//
+// How Linux printk() handles recursion, buffering, etc:
+// https://lwn.net/Articles/780556/
+
+#include <assert.h>
+#include <inttypes.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <uv.h>
+
+#include "nvim/ascii_defs.h"
+#include "nvim/eval/vars.h"
+#include "nvim/globals.h"
+#include "nvim/log.h"
+#include "nvim/message.h"
+#include "nvim/os/os.h"
+#include "nvim/os/os_defs.h"
+#include "nvim/os/time.h"
+#include "nvim/path.h"
+#include "nvim/ui_client.h"
+
+/// Set by log_init() (rust/mods/log) once the log mutex and path are ready.
+bool did_log_init = false;
+
+#include "log_shim.c.generated.h"
+
+/// Logs a message to $NVIM_LOG_FILE.
+///
+/// @param log_level  Log level (see log.h)
+/// @param context    Description of a shared context or subsystem
+/// @param func_name  Function name, or NULL
+/// @param line_num   Source line number, or -1
+/// @param eol        Append linefeed "\n"
+/// @param fmt        printf-style format string
+///
+/// @return true if log was emitted normally, false if failed or recursive
+bool logmsg(int log_level, const char *context, const char *func_name, int line_num, bool eol,
+            const char *fmt, ...)
+  FUNC_ATTR_PRINTF(6, 7)
+{
+  static bool recursive = false;
+  static bool did_msg = false;  // Showed recursion message?
+  if (!did_log_init) {
+    g_stats.log_skip++;
+    // set_init_1 may try logging before we are ready. 6f27f5ef91b3 #10183
+    return false;
+  }
+
+  if (log_level < g_min_log_level) {
+    return false;
+  }
+
+#ifdef EXITFREE
+  // Logging after we've already started freeing all our memory will only cause
+  // pain.  We need access to VV_PROGPATH, homedir, etc.
+  if (entered_free_all_mem) {
+    fprintf(stderr, "FATAL: error in free_all_mem\n %s %s %d: ", context, func_name, line_num);
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(stderr, fmt, args);
+    va_end(args);
+    if (eol) {
+      fprintf(stderr, "\n");
+    }
+    abort();
+  }
+#endif
+
+  log_lock();
+  if (recursive) {
+    if (!did_msg) {
+      did_msg = true;
+      msg_schedule_semsg("E5430: %s:%d: recursive log!", func_name ? func_name : context, line_num);
+    }
+    g_stats.log_skip++;
+    log_unlock();
+    return false;
+  }
+  recursive = true;
+  bool ret = false;
+  FILE *log_file = open_log_file();
+
+  va_list args;
+  va_start(args, fmt);
+  ret = v_do_log_to_file(log_file, log_level, context, func_name, line_num,
+                         eol, fmt, args);
+  va_end(args);
+
+  if (log_file != stderr && log_file != stdout) {
+    fclose(log_file);
+  }
+
+  recursive = false;
+  log_unlock();
+  return ret;
+}
+
+/// Writes one formatted log entry to `log_file` (no locking, no level check).
+/// Also called from rust/mods/log (open_log_file, log_callstack_to_file).
+bool do_log_to_file(FILE *log_file, int log_level, const char *context, const char *func_name,
+                    int line_num, bool eol, const char *fmt, ...)
+  FUNC_ATTR_PRINTF(7, 8)
+{
+  va_list args;
+  va_start(args, fmt);
+  bool ret = v_do_log_to_file(log_file, log_level, context, func_name,
+                              line_num, eol, fmt, args);
+  va_end(args);
+
+  return ret;
+}
+
+static bool v_do_log_to_file(FILE *log_file, int log_level, const char *context,
+                             const char *func_name, int line_num, bool eol, const char *fmt,
+                             va_list args)
+  FUNC_ATTR_PRINTF(7, 0)
+{
+  // Name of the Nvim instance that produced the log.
+  static char name[32] = { 0 };
+
+  static const char *log_levels[] = {
+    [LOGLVL_DBG] = "DBG",
+    [LOGLVL_INF] = "INF",
+    [LOGLVL_WRN] = "WRN",
+    [LOGLVL_ERR] = "ERR",
+  };
+  assert(log_level >= LOGLVL_DBG && log_level <= LOGLVL_ERR);
+
+  // Format the timestamp.
+  struct tm local_time;
+  if (os_localtime(&local_time) == NULL) {
+    return false;
+  }
+  char date_time[20];
+  if (strftime(date_time, sizeof(date_time), "%Y-%m-%dT%H:%M:%S", &local_time) == 0) {
+    return false;
+  }
+
+  int millis = 0;
+  uv_timeval64_t curtime;
+  if (uv_gettimeofday(&curtime) == 0) {
+    millis = (int)curtime.tv_usec / 1000;
+  }
+
+  bool ui = !!ui_client_channel_id;  // Running as a UI client (--remote-ui).
+
+  // Regenerate the name when:
+  // - UI client (to ensure "ui" is in the name)
+  // - not set yet
+  // - no v:servername yet
+  bool regen = ui || name[0] == NUL || name[0] == '?';
+
+  // Get a name for this Nvim instance.
+  // TODO(justinmk): expose this as v:name ?
+  if (regen) {
+    char parent_buf[MAXPATHL];
+    // Parent servername ($NVIM).
+    const char *parent = path_tail(os_getenv_buf(ENV_NVIM, parent_buf, sizeof(parent_buf)));
+    // Servername. Empty until starting=false.
+    const char *serv = path_tail(get_vim_var_str(VV_SEND_SERVER));
+    if (parent[0] != NUL) {
+      snprintf(name, sizeof(name), ui ? "ui/c/%s" : "c/%s", parent);  // "c/" = child of $NVIM.
+    } else if (serv[0] != NUL) {
+      snprintf(name, sizeof(name), ui ? "ui/%s" : "%s", serv);
+    } else {
+      int64_t pid = os_get_pid();
+      snprintf(name, sizeof(name), "%s.%-5" PRId64, ui ? "ui" : "?", pid);
+    }
+  }
+
+  // Print the log message.
+  int rv = (line_num == -1 || func_name == NULL)
+           ? fprintf(log_file, "%s %s.%03d %-10s %s",
+                     log_levels[log_level], date_time, millis, name,
+                     (context == NULL ? "?:" : context))
+           : fprintf(log_file, "%s %s.%03d %-10s %s%s:%d: ",
+                     log_levels[log_level], date_time, millis, name,
+                     (context == NULL ? "" : context),
+                     func_name, line_num);
+
+  if (rv < 0) {
+    return false;
+  }
+  if (vfprintf(log_file, fmt, args) < 0) {
+    return false;
+  }
+  if (eol) {
+    fputc('\n', log_file);
+  }
+  if (fflush(log_file) == EOF) {
+    return false;
+  }
+
+  return true;
+}

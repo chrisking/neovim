@@ -103,3 +103,5 @@ typedef enum {
 #include "nvim/os/proc.h"
 #include "nvim/main.h"
 #include "nvim/ui_client.h"
+#include "nvim/log.h"
+#include <execinfo.h>
