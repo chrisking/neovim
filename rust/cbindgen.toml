@@ -23,6 +23,7 @@ args = "horizontal"
 "NvimString" = "String"
 "ObjectTypeT" = "ObjectType"
 "XDGVarTypeT" = "XDGVarType"
+"SsizeT" = "ssize_t"
 
 # Platform-gated items (plan Q13: Rust carries the Linux code only; C keeps
 # the rest behind the matching #ifdef).

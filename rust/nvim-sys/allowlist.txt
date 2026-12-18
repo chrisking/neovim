@@ -50,7 +50,7 @@ fn   setpwent|getpwent|endpwent|getpwnam|getpwuid|getuid|ga_init|ga_grow|ga_clea
 type PackerBuffer|packer_buffer_t|Object|KeyValuePair|handle_T|Integer|LuaRef
 var  MPACK_ITEM_SIZE
 fn   nlua_funcref_str|api_free_luaref
-opaque Arena
+type Arena
 # os/fileio
 type FileDescriptor|FileOpenFlags|iovec|uv_errno_t
 var  ARENA_BLOCK_SIZE|O_(RDONLY|WRONLY|CREAT|EXCL|TRUNC|APPEND|NOFOLLOW)
@@ -79,3 +79,9 @@ fn   concat_fnames_realloc|expand_env_save|memchrsub|memcnt|os_env_exists|os_get
 # os/proc
 var  SIGINT|SIGTERM|SIGKILL
 fn   uv_kill
+# msgpack_rpc/unpacker
+type Unpacker|mpack_.*|AdditionalDataBuilder|FieldHashfn|KeySetLink|OptKeySet|StringArray|UIClientHandler|MessageType|Dict|MsgpackRpcRequestHandler|GridLineEvent
+type nvim_mpack_status
+var  grid_line_buf_size|grid_line_buf_char|grid_line_buf_attr
+fn   mpack_parse|mpack_parser_init|mpack_read|mpack_rtoken|mpack_tokbuf_init|mpack_unpack_(boolean|float_fast|sint|uint)|msgpack_rpc_get_handler_for|ui_client_get_redraw_handler|handle_ui_client_redraw|ui_client_event_grid_line|schar_from_buf|arena_finish|arena_mem_free|arena_printf|arena_try_alloc
+opaque AdditionalData

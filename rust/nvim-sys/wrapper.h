@@ -42,3 +42,18 @@
 #include "nvim/os/fs.h"
 #include "nvim/fileio.h"
 #include <signal.h>
+#include "nvim/msgpack_rpc/unpacker.h"
+#include "nvim/ui_client.h"
+#include "nvim/grid.h"
+#include "mpack/conv.h"
+#include "nvim/api/private/dispatch.h"
+
+// libmpack's status codes are anonymous enums, which bindgen cannot reach by
+// name; this named copy is checked by the C compiler.
+typedef enum {
+  NVIM_MPACK_OK = MPACK_OK,
+  NVIM_MPACK_EOF = MPACK_EOF,
+  NVIM_MPACK_ERROR = MPACK_ERROR,
+  NVIM_MPACK_EXCEPTION = MPACK_EXCEPTION,
+  NVIM_MPACK_NOMEM = MPACK_NOMEM,
+} nvim_mpack_status;
