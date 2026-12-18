@@ -132,3 +132,11 @@ extern char **environ;
 typedef enum {
   NVIM_EXPAND_XP_BUF_OFFSET = offsetof(expand_T, xp_buf),
 } nvim_expand_offsets;
+#include "nvim/msgpack_rpc/channel.h"
+#include "nvim/msgpack_rpc/unpacker.h"
+#include "nvim/api/private/dispatch.h"
+#include "nvim/api/ui.h"
+#include "nvim/ui.h"
+#include "nvim/ui_client.h"
+#include "nvim/main.h"
+#include "nvim/event/wstream.h"

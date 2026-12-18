@@ -50,3 +50,4 @@ nvim-mod-log = { path = "../mods/log" }
 nvim-mod-os-input = { path = "../mods/os_input" }
 nvim-mod-os-fs = { path = "../mods/os_fs" }
 nvim-mod-os-env = { path = "../mods/os_env" }
+nvim-mod-msgpack-rpc-channel = { path = "../mods/msgpack_rpc_channel" }

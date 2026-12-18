@@ -39,6 +39,9 @@
 
 #include "msgpack_rpc/channel.c.generated.h"
 
+// The Linux code of this file is in rust/mods/msgpack_rpc_channel (plan Q13).
+#ifndef __linux__
+
 #ifdef NVIM_LOG_DEBUG
 # define REQ "[request]  "
 # define RES "[response] "
@@ -767,3 +770,4 @@ void rpc_free_all_mem(void)
   multiqueue_free(ch_before_blocking_events);
 }
 #endif
+#endif  // __linux__
