@@ -65,3 +65,6 @@ var  exiting|LOGLVL_INF
 # event/wstream
 type WBuffer|wbuffer|wbuffer_data_finalizer|stream_write_cb|uv_buf_t|uv_fs_t|uv_write_t
 fn   uv_fs_write|uv_fs_req_cleanup|uv_write
+# event/rstream
+type RStream|rstream|stream_read_cb
+fn   uv_read_start|uv_read_stop|uv_idle_start|uv_idle_stop|uv_fs_read

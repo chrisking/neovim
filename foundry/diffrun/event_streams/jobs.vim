@@ -30,3 +30,15 @@ call system(g:cmd2)
 call Rec('readfile("Xerr", "b")->map("len(v:val)")')
 call delete('Xerr')
 call Rec('v:shell_error')
+" rstream: output far larger than one 4 KiB read block, buffered and streamed
+let g:acc = ['']
+function! Acc(j, d, e) abort
+  let g:acc[-1] .= a:d[0]
+  call extend(g:acc, a:d[1:])
+endfunction
+let g:bo = {'stdout_buffered': 1}
+let g:bj = jobstart(['seq', '1', '100000'], g:bo)
+let g:sj = jobstart(['seq', '1', '100000'], {'on_stdout': function('Acc')})
+call Rec('jobwait([g:bj, g:sj], 10000)')
+call Rec('sha256(join(g:bo.stdout, "\n"))')
+call Rec('g:acc == g:bo.stdout')

@@ -11,6 +11,7 @@ use nvim_mod_api_private_validate as _;
 use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
 use nvim_mod_event_multiqueue as _;
+use nvim_mod_event_rstream as _;
 use nvim_mod_event_signal as _;
 use nvim_mod_event_stream as _;
 use nvim_mod_event_time as _;
