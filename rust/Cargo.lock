@@ -169,6 +169,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-msgpack-rpc-packer"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-os-dl"
 version = "0.0.0"
 dependencies = [
@@ -222,6 +229,7 @@ dependencies = [
  "nvim-mod-hashtab",
  "nvim-mod-linematch",
  "nvim-mod-math",
+ "nvim-mod-msgpack-rpc-packer",
  "nvim-mod-os-dl",
  "nvim-mod-os-mem",
  "nvim-mod-os-time",

@@ -34,3 +34,5 @@
 #include <unistd.h>
 #include "nvim/cmdexpand_defs.h"
 #include "nvim/garray.h"
+#include "nvim/lua/executor.h"
+#include "nvim/msgpack_rpc/packer_defs.h"

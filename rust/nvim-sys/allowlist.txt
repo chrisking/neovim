@@ -46,3 +46,8 @@ var  main_loop|got_int|NS_PER_SEC|LOGLVL_ERR|LOGLVL_DBG
 type passwd|uv_uid_t
 opaque expand_T
 fn   setpwent|getpwent|endpwent|getpwnam|getpwuid|getuid|ga_init|ga_grow|ga_clear_strings
+# msgpack_rpc/packer
+type PackerBuffer|packer_buffer_t|Object|KeyValuePair|handle_T|Integer|LuaRef
+var  MPACK_ITEM_SIZE
+fn   nlua_funcref_str|api_free_luaref
+opaque Arena
