@@ -55,6 +55,6 @@ opaque Arena
 type FileDescriptor|FileOpenFlags|iovec|uv_errno_t
 var  ARENA_BLOCK_SIZE|O_(RDONLY|WRONLY|CREAT|EXCL|TRUNC|APPEND|NOFOLLOW)
 fn   alloc_block|free_block|os_close|os_file_mkdir|os_fsync|os_open|os_open_stdin_fd|os_read|os_readv|os_write|uv_strerror
-# event/time
-type TimeWatcher|time_watcher|time_cb|uv_timer_t|uv_handle_t
-fn   uv_timer_init|uv_timer_start|uv_timer_stop|uv_update_time|uv_close
+# event/time, event/signal
+type TimeWatcher|time_watcher|time_cb|SignalWatcher|signal_watcher|signal_cb|signal_close_cb|uv_timer_t|uv_signal_t|uv_handle_t
+fn   uv_timer_init|uv_timer_start|uv_timer_stop|uv_update_time|uv_close|uv_signal_init|uv_signal_start|uv_signal_stop

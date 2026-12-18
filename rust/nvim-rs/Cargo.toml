@@ -31,3 +31,4 @@ nvim-mod-os-users = { path = "../mods/os_users" }
 nvim-mod-msgpack-rpc-packer = { path = "../mods/msgpack_rpc_packer" }
 nvim-mod-os-fileio = { path = "../mods/os_fileio" }
 nvim-mod-event-time = { path = "../mods/event_time" }
+nvim-mod-event-signal = { path = "../mods/event_signal" }
