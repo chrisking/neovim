@@ -31,6 +31,7 @@ use nvim_mod_os_fileio as _;
 use nvim_mod_os_lang as _;
 use nvim_mod_os_mem as _;
 use nvim_mod_os_proc as _;
+use nvim_mod_os_pty_proc_unix as _;
 use nvim_mod_os_signal as _;
 use nvim_mod_os_stdpaths as _;
 use nvim_mod_os_time as _;

@@ -108,3 +108,9 @@ opaque FILE|_IO_FILE
 type LibuvProc|Proc|proc|ProcType|uv_process_t|uv_process_options_t|uv_stdio_container_t|uv_stdio_flags|uv_process_flags|uv_file
 var  ui_client_forward_stdin
 fn   close|os_free_fullenv|tv_dict_to_env|uv_pipe|uv_spawn
+# os/pty_proc_unix
+type PtyProc|termios|winsize|pollfd|speed_t|tcflag_t|cc_t
+var  F_GETFL|F_SETFL|O_NONBLOCK|POLLIN|SIGCHLD|SIGCONT|TIOCSWINSZ|EINTR|WNOHANG|WUNTRACED|WCONTINUED
+var  ICRNL|IXON|IUTF8|OPOST|ONLCR|TAB0|NL0|CR0|BS0|VT0|FF0|CS8|CREAD|ISIG|ICANON|IEXTEN|ECHO|ECHOE|ECHOK|ECHOCTL|ECHOKE
+var  VINTR|VQUIT|VERASE|VKILL|VEOF|VEOL|VEOL2|VSTART|VSTOP|VSUSP|VREPRINT|VWERASE|VLNEXT|VMIN|VTIME
+fn   pty_proc_init_child|forkpty|fcntl|dup|ioctl|kill|killpg|poll|ptsname|waitpid|cfsetispeed|cfsetospeed|os_set_cloexec|uv_disable_stdio_inheritance

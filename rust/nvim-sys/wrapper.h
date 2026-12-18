@@ -91,3 +91,12 @@ typedef enum {
 #include "nvim/event/libuv_proc.h"
 #include "nvim/event/proc.h"
 #include "nvim/eval/typval.h"
+#include "nvim/os/pty_proc.h"
+#include "nvim/os/fs.h"
+#include <pty.h>
+#include <termios.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <sys/wait.h>
+#include <sys/ioctl.h>
+#include <errno.h>

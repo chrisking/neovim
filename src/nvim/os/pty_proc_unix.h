@@ -14,3 +14,4 @@ typedef struct {
 } PtyProc;
 
 #include "os/pty_proc_unix.h.generated.h"
+#include "os/pty_proc_unix.rs.h"  // the Linux parent side of os/pty_proc_unix.c: rust/mods/os_pty_proc_unix
