@@ -65,3 +65,7 @@ Changing any of them needs a needs-chris issue.
   the Neovim tests.
 - Evidence pack per module: gate summary compared with BASELINE.md, coverage of the
   ported code, unsafe count, diffrun results, list of renamed statics.
+
+## 7. Divergences from upstream
+- rust-port differs from upstream only where foundry/DIVERGENCE.md says so, each
+  with Chris's decision and a test. A port keeps the rust-port behaviour.
