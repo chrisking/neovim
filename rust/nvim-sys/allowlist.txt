@@ -76,3 +76,6 @@ fn   multiqueue_new|multiqueue_new_child|multiqueue_free|multiqueue_purge_events
 type XDGVarType|PathCmpFlags
 var  NameBuff|IObuff|IOSIZE
 fn   concat_fnames_realloc|expand_env_save|memchrsub|memcnt|os_env_exists|os_getenv|path_is_absolute|strtok_r|vim_gettempdir|xmemcpyz|xmemdupz
+# os/proc
+var  SIGINT|SIGTERM|SIGKILL
+fn   uv_kill

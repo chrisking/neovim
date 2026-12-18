@@ -37,3 +37,4 @@ nvim-mod-event-wstream = { path = "../mods/event_wstream" }
 nvim-mod-event-rstream = { path = "../mods/event_rstream" }
 nvim-mod-event-loop = { path = "../mods/event_loop" }
 nvim-mod-os-stdpaths = { path = "../mods/os_stdpaths" }
+nvim-mod-os-proc = { path = "../mods/os_proc" }

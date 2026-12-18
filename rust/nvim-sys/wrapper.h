@@ -41,3 +41,4 @@
 #include "nvim/os/fileio.h"
 #include "nvim/os/fs.h"
 #include "nvim/fileio.h"
+#include <signal.h>

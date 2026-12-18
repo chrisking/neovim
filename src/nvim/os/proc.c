@@ -47,6 +47,10 @@
 
 #include "os/proc.c.generated.h"
 
+// On Linux every function here is in rust/mods/os_proc (plan Q13): what this
+// file still compiles is the Windows, Apple and BSD code.
+#ifndef __linux__
+
 #ifdef MSWIN
 static bool os_proc_tree_kill_rec(void *proc, int sig)
 {
@@ -285,3 +289,5 @@ bool os_proc_running(int pid)
   // other errors the process might be running, assuming it is then.
   return true;
 }
+
+#endif  // __linux__

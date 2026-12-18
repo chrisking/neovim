@@ -1,0 +1,19 @@
+[package]
+name = "nvim-mod-os-proc"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "os/proc"
+
+[lib]
+name = "nvim_mod_os_proc"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
