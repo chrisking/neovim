@@ -11,7 +11,8 @@ a mutant in code no test runs survives by definition, and coverage already repor
 Each mutant: rebuild, then unittest, functionaltest, oldtest in that order. A suite
 stops at its first real failure (known flakes from foundry/FLAKES.tsv don't count).
 Result per mutant: killed-by-<suite>, survived, no-compile (replaced by another
-mutant), timeout (counts as killed), or resource-killed (a suite run hit its memory cap,
+mutant), timeout (counts as killed), equivalent (the object file is unchanged, e.g. code
+in an inactive #ifdef; no suite runs, counted neither way), or resource-killed (a suite run hit its memory cap,
 --suite-mem; counted neither way). Finished mutants go to <report>.partial.tsv, so an
 interrupted run resumes where it stopped. Writes foundry/assess/mutants/<module>.md.
 
@@ -62,10 +63,12 @@ if args.merge:
         sys.exit(f"no shard reports for {args.module}")
     killed = sum(1 for r in rows if r.strip().startswith("killed"))
     res = sum(1 for r in rows if r.strip().startswith("resource"))
+    eqv = sum(1 for r in rows if r.strip().startswith("equivalent"))
     with open(os.path.join(MUT_DIR, MOD_FILE + ".md"), "w") as o:
         o.write(f"# Mutation smoke test: `{args.module}`\n\n{head}, {len(rows)} mutants in tested "
-                f"functions (from shards): **{killed} killed, {len(rows) - killed - res} survived**"
-                + (f", {res} stopped by the memory cap (not counted)" if res else "") + ".\n\n")
+                f"functions (from shards): **{killed} killed, {len(rows) - killed - res - eqv} survived**"
+                + (f", {res} stopped by the memory cap (not counted)" if res else "")
+                + (f", {eqv} equivalent by identical object (not counted)" if eqv else "") + ".\n\n")
         o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
         for n, r in enumerate(rows, 1):
             o.write(f"| {n} |{r}")
@@ -141,6 +144,16 @@ def kill_strays():
 
 if build() != "ok":
     sys.exit("mutate: unmutated tree does not build")
+
+# The module's object file. A mutant that compiles to the same object (code in an
+# inactive #ifdef, or a change the compiler folds away) is equivalent by construction:
+# it is reported as such and no suite runs.
+import hashlib
+OBJ = os.path.join(B, "src/nvim/CMakeFiles/nvim_bin.dir", args.module + ".c.o")
+def obj_hash():
+    with open(OBJ, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+BASE_OBJ = obj_hash()
 
 # --- which functions do tests reach? -------------------------------------------------
 covered = set()
@@ -378,6 +391,14 @@ for c in cands:
         continue  # no-compile: try the next candidate
     used += 1
     status = "survived"
+    if obj_hash() == BASE_OBJ:
+        status = "equivalent (identical object)"
+        print(f"[{used}/{args.n}] {status:28} {diff}", flush=True)
+        results.append((status, diff, func_of[i]))
+        with open(partial, "a") as f:
+            f.write(f"{status}\t{diff}\t{func_of[i]}\n")
+        open(src_path, "w").write(orig)
+        continue
     for suite in SUITES:
         v = run_suite(suite)
         if v == "oom":  # not counted as a kill: the cap, not a test, stopped it
@@ -397,6 +418,7 @@ kill_strays()
 
 killed = sum(1 for r in results if r[0].startswith("killed"))
 res = sum(1 for r in results if r[0].startswith("resource"))
+eqv = sum(1 for r in results if r[0].startswith("equivalent"))
 with open(os.path.join(MUT_DIR, MOD_FILE + suffix + ".md"), "w") as o:
     o.write(f"# Mutation smoke test: `{args.module}`"
             + (" (ASAN + UBSan)" if args.asan else "") + "\n\n")
@@ -404,8 +426,9 @@ with open(os.path.join(MUT_DIR, MOD_FILE + suffix + ".md"), "w") as o:
         o.write(f"Survivors of `{os.path.relpath(args.survivors, ROOT)}` rerun; suites: "
                 f"{', '.join(SUITES)}.\n\n")
     o.write(f"Base `{base[:10]}`, seed {args.seed}, {len(results)} mutants in tested functions: "
-            f"**{killed} killed, {len(results) - killed - res} survived**"
-            + (f", {res} stopped by the memory cap (not counted)" if res else "") + ".\n\n")
+            f"**{killed} killed, {len(results) - killed - res - eqv} survived**"
+            + (f", {res} stopped by the memory cap (not counted)" if res else "")
+            + (f", {eqv} equivalent by identical object (not counted)" if eqv else "") + ".\n\n")
     o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
     for n, (st, d, fn) in enumerate(results, 1):
         o.write(f"| {n} | {st} | `{fn}` | {d.replace('|', chr(92) + '|')} |\n")
