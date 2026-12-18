@@ -33,3 +33,4 @@ nvim-mod-os-fileio = { path = "../mods/os_fileio" }
 nvim-mod-event-time = { path = "../mods/event_time" }
 nvim-mod-event-signal = { path = "../mods/event_signal" }
 nvim-mod-event-stream = { path = "../mods/event_stream" }
+nvim-mod-event-wstream = { path = "../mods/event_wstream" }
