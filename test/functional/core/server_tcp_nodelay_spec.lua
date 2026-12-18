@@ -1,5 +1,6 @@
--- Accepted TCP clients get TCP_NODELAY (event/socket.c), like the listening
--- and connecting sides.
+-- Every TCP socket gets TCP_NODELAY (event/socket.c). On Linux an accepted
+-- socket inherits the option from the listener, so the accept-side call
+-- (socket.c:239) is only observable on other platforms.
 local t = require('test.testutil')
 local n = require('test.functional.testnvim')()
 local describe, it, before_each = t.describe, t.it, t.before_each
