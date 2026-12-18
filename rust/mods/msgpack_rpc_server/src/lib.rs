@@ -437,8 +437,8 @@ pub unsafe extern "C" fn server_address_list(size: *mut usize) -> *mut *mut c_ch
         return core::ptr::null_mut();
     }
 
-    // SAFETY: xcalloc returns room for the pointers or exits.
     let addrs =
+        // SAFETY: xcalloc returns room for the pointers or exits.
         unsafe { xcalloc(list.len(), core::mem::size_of::<*const c_char>()) }.cast::<*mut c_char>();
     for (i, &w) in list.iter().enumerate() {
         // SAFETY: a live watcher.

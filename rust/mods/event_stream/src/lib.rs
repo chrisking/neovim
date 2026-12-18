@@ -31,8 +31,8 @@ pub extern "C" fn stream_set_blocking(fd: c_int, blocking: bool) -> c_int {
     unsafe { uv_pipe_init(lp, stream, 0) };
     // SAFETY: an initialized pipe handle.
     unsafe { uv_pipe_open(stream, fd) };
-    // SAFETY: the opened pipe handle.
     let retval =
+        // SAFETY: the opened pipe handle.
         unsafe { uv_stream_set_blocking(stream.cast::<uv_stream_t>(), c_int::from(blocking)) };
     // SAFETY: an open handle of `lp`; both stay alive until uv_loop_close.
     unsafe { uv_close(stream.cast::<uv_handle_t>(), None) };

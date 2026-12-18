@@ -386,8 +386,8 @@ unsafe extern "C" fn api_parse_enter(parser: *mut mpack_parser_t, node: *mut mpa
         }
         T::MPACK_TOKEN_ARRAY => {
             let len = n.tok.length as usize;
-            // SAFETY: the Unpacker's arena.
             let items =
+                // SAFETY: the Unpacker's arena.
                 unsafe { arena_try_alloc(arena, core::mem::size_of::<Object>() * len, true) }
                     .cast::<Object>();
             if items.is_null() {
@@ -407,8 +407,8 @@ unsafe extern "C" fn api_parse_enter(parser: *mut mpack_parser_t, node: *mut mpa
         }
         T::MPACK_TOKEN_MAP => {
             let len = n.tok.length as usize;
-            // SAFETY: the Unpacker's arena.
             let items =
+                // SAFETY: the Unpacker's arena.
                 unsafe { arena_try_alloc(arena, core::mem::size_of::<KeyValuePair>() * len, true) }
                     .cast::<KeyValuePair>();
             if items.is_null() {
