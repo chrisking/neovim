@@ -130,3 +130,7 @@ fn   before_blocking|get_mode|get_mouse_button|get_real_state|getout|input_unans
 type Directory|FileInfo|FileID|PathType|uv_stat_t|uv_dirent_t|uv_uid_t|uv_gid_t|vim_acl_T|nvim_stats_s
 var  EINVAL|EAGAIN|E2BIG|EACCES|ENOTSUP|EPERM|ERANGE|F_GETFD|F_SETFD|FD_CLOEXEC|O_RDWR|e_mkdir|e_noname|g_stats|p_verbose|stdin_fd
 fn   append_path|dir_of_file_exists|emsg|fdopen|getxattr|listxattr|setxattr|get_past_head|gettail_dir|getuid|memcnt|os_getenv|path_skip_sep|path_tail_with_sep|path_with_url|save_abs_path|smsg|uv_chdir|uv_cwd|uv_exepath|uv_fs_access|uv_fs_chmod|uv_fs_chown|uv_fs_close|uv_fs_copyfile|uv_fs_fchmod|uv_fs_fchown|uv_fs_fstat|uv_fs_fsync|uv_fs_lstat|uv_fs_mkdir|uv_fs_mkdtemp|uv_fs_open|uv_fs_realpath|uv_fs_rename|uv_fs_rmdir|uv_fs_scandir|uv_fs_scandir_next|uv_fs_stat|uv_fs_unlink|uv_fs_utime|uv_translate_sys_error|verbose_enter|verbose_leave|xmemcpyz|xmemdupz|xstrchrnul|xstrdup|FullName_save|vim_ispathsep|read|write|readv|abort
+# os/env
+type utsname|nvim_expand_offsets
+var  environ|default_vim_dir|default_vimruntime_dir|didset_vim|didset_vimruntime|nvim_testing|os_buf|p_hf|p_fic
+fn   after_pathsep|concat_fnames|getpid|internal_error|modify_fname|os_dirname|os_get_userdir|os_isdir|os_realpath|os_setenv|path_cmp|path_tail|skip_expr|skipwhite|strcasecmp|strpbrk|uname|utf_isalnum|utf_ptr2char|utf_ptr2len|uv_err_name|uv_os_getenv|uv_os_homedir|uv_os_setenv|uv_os_unsetenv|uv_strerror|vim_isfilec|vim_strchr|vim_strsave_escaped|xfree|xmalloc|xmemrchr|xstrlcat|xstrlcpy|get_vim_var_str

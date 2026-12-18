@@ -54,6 +54,10 @@
 
 #include "os/env.c.generated.h"
 
+// The Linux code of this file is in rust/mods/os_env (plan Q13). auto/pathdef.h
+// above still defines default_vim_dir & co. on every platform.
+#ifndef __linux__
+
 void env_init(void)
 {
   nvim_testing = os_env_exists("NVIM_TEST", false);
@@ -1286,6 +1290,8 @@ void vim_setenv_ext(const char *name, const char *val)
     didset_vimruntime = false;
   }
 }
+
+#endif  // __linux__
 
 #ifdef MSWIN
 /// Restore a previous environment variable value, or unset it if NULL.

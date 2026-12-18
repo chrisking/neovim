@@ -1,0 +1,20 @@
+[package]
+name = "nvim-mod-os-env"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "os/env"
+c_header = "nvim/os/os.h"
+
+[lib]
+name = "nvim_mod_os_env"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }

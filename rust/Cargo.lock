@@ -278,6 +278,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-os-env"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-os-fileio"
 version = "0.0.0"
 dependencies = [
@@ -396,6 +403,7 @@ dependencies = [
  "nvim-mod-msgpack-rpc-server",
  "nvim-mod-msgpack-rpc-unpacker",
  "nvim-mod-os-dl",
+ "nvim-mod-os-env",
  "nvim-mod-os-fileio",
  "nvim-mod-os-fs",
  "nvim-mod-os-input",

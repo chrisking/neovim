@@ -29,6 +29,7 @@ use nvim_mod_msgpack_rpc_packer as _;
 use nvim_mod_msgpack_rpc_server as _;
 use nvim_mod_msgpack_rpc_unpacker as _;
 use nvim_mod_os_dl as _;
+use nvim_mod_os_env as _;
 use nvim_mod_os_fileio as _;
 use nvim_mod_os_fs as _;
 use nvim_mod_os_input as _;

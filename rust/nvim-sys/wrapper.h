@@ -77,6 +77,7 @@ typedef enum {
 // whose flexible array members bindgen's output cannot compile).
 typedef enum {
   NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
+  NVIM_BUF_B_HELP_OFFSET = offsetof(buf_T, b_help),
 } nvim_field_offsets;
 
 typedef enum {
@@ -120,3 +121,14 @@ typedef enum {
 #include <sys/xattr.h>
 #include <sys/uio.h>
 #include <unistd.h>
+#include "nvim/eval.h"
+#include "nvim/eval/fs.h"
+#include "nvim/mbyte.h"
+#include "nvim/cmdexpand_defs.h"
+#include <sys/utsname.h>
+// The process environment block (unistd.h declares it only with _GNU_SOURCE).
+extern char **environ;
+// expand_T stays opaque to Rust (it holds a regmatch_T); offset of xp_buf.
+typedef enum {
+  NVIM_EXPAND_XP_BUF_OFFSET = offsetof(expand_T, xp_buf),
+} nvim_expand_offsets;
