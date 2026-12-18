@@ -25,6 +25,10 @@ args = "horizontal"
 "ObjectTypeT" = "ObjectType"
 "XDGVarTypeT" = "XDGVarType"
 "MessageTypeT" = "MessageType"
+"ChannelPartT" = "ChannelPart"
+"ChannelStreamTypeT" = "ChannelStreamType"
+"ChannelStdinModeT" = "ChannelStdinMode"
+"EventT" = "event_T"
 "SsizeT" = "ssize_t"
 
 # Platform-gated items (plan Q13: Rust carries the Linux code only; C keeps

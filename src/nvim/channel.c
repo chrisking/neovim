@@ -51,14 +51,19 @@
 # include "nvim/os/pty_conpty_win.h"
 #endif
 
+// The Linux code of this file is in rust/mods/channel (plan Q13).
+#ifndef __linux__
 static bool did_stdio = false;
 
 /// next free id for a job or rpc channel
 /// 1 is reserved for stdio channel
 /// 2 is reserved for stderr channel
 static uint64_t next_chan_id = CHAN_STDERR + 1;
+#endif  // __linux__
 
 #include "channel.c.generated.h"
+
+#ifndef __linux__
 
 /// Teardown the module
 void channel_teardown(void)
@@ -1090,3 +1095,5 @@ Array channel_all_info(Arena *arena)
   }
   return ret;
 }
+
+#endif  // __linux__

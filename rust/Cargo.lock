@@ -134,6 +134,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-channel"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-stream",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-event-libuv-proc"
 version = "0.0.0"
 dependencies = [
@@ -393,6 +402,7 @@ dependencies = [
  "nvim-mod-api-private-validate",
  "nvim-mod-arabic",
  "nvim-mod-base64",
+ "nvim-mod-channel",
  "nvim-mod-event-libuv-proc",
  "nvim-mod-event-loop",
  "nvim-mod-event-multiqueue",

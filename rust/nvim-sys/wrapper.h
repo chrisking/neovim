@@ -78,6 +78,7 @@ typedef enum {
 typedef enum {
   NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
   NVIM_BUF_B_HELP_OFFSET = offsetof(buf_T, b_help),
+  NVIM_BUF_B_P_CHANNEL_OFFSET = offsetof(buf_T, b_p_channel),
 } nvim_field_offsets;
 
 typedef enum {
@@ -140,3 +141,16 @@ typedef enum {
 #include "nvim/ui_client.h"
 #include "nvim/main.h"
 #include "nvim/event/wstream.h"
+#include "nvim/terminal.h"
+#include "nvim/eval/encode.h"
+#include "nvim/api/private/converter.h"
+#include "nvim/lua/executor.h"
+#include "nvim/os/shell.h"
+#include "nvim/msgpack_rpc/server.h"
+#include "nvim/event/socket.h"
+#include "nvim/eval/vars.h"
+#include <stdio.h>
+// list_T stays opaque to Rust; offset of its refcount (tv_list_ref is inline).
+typedef enum {
+  NVIM_LIST_LV_REFCOUNT_OFFSET = offsetof(list_T, lv_refcount),
+} nvim_list_offsets;
