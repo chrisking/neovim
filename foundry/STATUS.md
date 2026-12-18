@@ -24,10 +24,18 @@ pure C (18fe74e2cb):
 | os/time | os_time/localtime.vim, same |
 | os/users | os_users/names.vim, same |
 | msgpack_rpc/packer | msgpack_packer/dump.vim, same (ext8 #23 excluded) |
+| os/fileio | os_fileio/io.vim, same |
+| event/time | event_time_signal/timers.vim, same |
+| event/signal | event_time_signal/timers.vim, same |
+| event/stream | event_streams/jobs.vim, same |
+| event/wstream | event_streams/jobs.vim, same |
+| event/rstream | event_streams/jobs.vim, same |
+| event/loop | event_loop/poll.vim, same |
 
-Shared pieces added to nvim-sys: event-loop helpers (`LOOP_PROCESS_EVENTS_UNTIL`), and
-`elog!`/`dlog!` (plan Q1/Q2). Next: os/fileio, event/time, event/signal, the
-event streams (plan order (a)). The ASAN pass over the memory-only survivors is
+Shared pieces added to nvim-sys: event-loop helpers (`LOOP_PROCESS_EVENTS_UNTIL`),
+`create_event`, `elog!`/`dlog!`/`ilog!` (plan Q1/Q2) and an `EXITFREE` constant read
+from the C flags. Ported crates call each other directly (wstream/rstream -> stream).
+Next: os/stdpaths, os/proc, msgpack_rpc/unpacker, event/socket (plan order (a)). The ASAN pass over the memory-only survivors is
 running on two slots.
 
 ## Open questions for Chris
