@@ -57,3 +57,11 @@ typedef enum {
   NVIM_MPACK_EXCEPTION = MPACK_EXCEPTION,
   NVIM_MPACK_NOMEM = MPACK_NOMEM,
 } nvim_mpack_status;
+#include "nvim/charset.h"
+#include "netdb.h"
+#include "netinet/in.h"
+
+// libuv's pipe flags are an anonymous enum; named copy for bindgen.
+typedef enum {
+  NVIM_UV_PIPE_NO_TRUNCATE = UV_PIPE_NO_TRUNCATE,
+} nvim_uv_pipe_flags;

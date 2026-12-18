@@ -85,3 +85,8 @@ type nvim_mpack_status
 var  grid_line_buf_size|grid_line_buf_char|grid_line_buf_attr
 fn   mpack_parse|mpack_parser_init|mpack_read|mpack_rtoken|mpack_tokbuf_init|mpack_unpack_(boolean|float_fast|sint|uint)|msgpack_rpc_get_handler_for|ui_client_get_redraw_handler|handle_ui_client_redraw|ui_client_event_grid_line|schar_from_buf|arena_finish|arena_mem_free|arena_printf|arena_try_alloc
 opaque AdditionalData
+# event/socket
+type SocketWatcher|socket_watcher|socket_cb|socket_close_cb|addrinfo|sockaddr|sockaddr_in|sockaddr_in6|sockaddr_storage|uv_connect_t|uv_getaddrinfo_t|uv_tcp_t
+var  AF_INET|AF_UNSPEC|AI_NUMERICSERV
+type __socket_type|nvim_uv_pipe_flags
+fn   os_path_exists|os_remove|path_tail|try_getdigits|uv_accept|uv_freeaddrinfo|uv_getaddrinfo|uv_listen|uv_pipe_bind2|uv_pipe_connect|uv_tcp_connect|uv_tcp_getsockname|uv_tcp_init|uv_tcp_nodelay|uv_tcp_bind

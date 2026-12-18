@@ -44,6 +44,20 @@ macro_rules! elog {
     };
 }
 
+/// `WLOG(...)` for Rust: always compiled in, like ELOG.
+#[macro_export]
+macro_rules! wlog {
+    ($func:literal, $($arg:tt)*) => {
+        $crate::log::logmsg_str(
+            $crate::LOGLVL_WRN as ::core::ffi::c_int,
+            ::core::ffi::CStr::from_bytes_with_nul(concat!($func, "\0").as_bytes()).unwrap(),
+            line!(),
+            true,
+            &::std::format!($($arg)*),
+        )
+    };
+}
+
 /// `DLOG(...)` for Rust. Like C, it is compiled in only for Debug builds
 /// (CMake's Debug config builds Rust with the dev profile).
 #[macro_export]

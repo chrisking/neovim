@@ -14,6 +14,7 @@ use nvim_mod_event_loop as _;
 use nvim_mod_event_multiqueue as _;
 use nvim_mod_event_rstream as _;
 use nvim_mod_event_signal as _;
+use nvim_mod_event_socket as _;
 use nvim_mod_event_stream as _;
 use nvim_mod_event_time as _;
 use nvim_mod_event_wstream as _;
