@@ -1,0 +1,21 @@
+[package]
+name = "nvim-mod-msgpack-rpc-server"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "msgpack_rpc/server"
+
+[lib]
+name = "nvim_mod_msgpack_rpc_server"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
+nvim-mod-event-socket = { path = "../event_socket" }
+nvim-mod-os-stdpaths = { path = "../os_stdpaths" }

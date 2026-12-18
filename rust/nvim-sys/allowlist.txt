@@ -90,3 +90,6 @@ type SocketWatcher|socket_watcher|socket_cb|socket_close_cb|addrinfo|sockaddr|so
 var  AF_INET|AF_UNSPEC|AI_NUMERICSERV
 type __socket_type|nvim_uv_pipe_flags
 fn   os_path_exists|os_remove|path_tail|try_getdigits|uv_accept|uv_freeaddrinfo|uv_getaddrinfo|uv_listen|uv_pipe_bind2|uv_pipe_connect|uv_tcp_connect|uv_tcp_getsockname|uv_tcp_init|uv_tcp_nodelay|uv_tcp_bind
+# msgpack_rpc/server
+type VimVarIndex
+fn   channel_from_connection|fix_fname|ga_clear|get_vim_var_str|os_get_pid|os_unsetenv|set_vim_var_string|xcalloc

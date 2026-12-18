@@ -65,3 +65,5 @@ typedef enum {
 typedef enum {
   NVIM_UV_PIPE_NO_TRUNCATE = UV_PIPE_NO_TRUNCATE,
 } nvim_uv_pipe_flags;
+#include "nvim/channel.h"
+#include "nvim/eval/vars.h"
