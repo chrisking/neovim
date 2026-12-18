@@ -1,4 +1,4 @@
-# Wave 2 plan (DRAFT): OS and event layer
+# Wave 2 plan (proposed with the wave 2 oracle): OS and event layer
 
 Draft for step 3. The oracle step (wave 2 mutation triage) comes first; this table
 will go into the wave 2 oracle PR. Survey by reading the C at afbfe931f4; two key
@@ -117,3 +117,34 @@ struct fields), or that other C files take the address of.
 12. **Foreign and main.c data** (os/env, os/pty_proc_unix, os/lang, and all modules): `environ` (read, and *written* in the pty child), `_nl_msg_cat_cntr`, plus the main.c-defined `EXTERN` globals. Wave 2 defines no exported data, so the wave-1 data abi-check is not needed here. Extern-static declarations for C-owned globals should come from one bindgen allowlist.
 13. **Platform scope** (os/fs, os/env, os/proc, os/pty_proc_unix, os/lang, os/users, event/stream, event/libuv_proc, channel, os/signal). MSWIN, Apple and BSD branches cannot be tested on this machine. Decide whether ported crates carry `cfg(windows)`/`cfg(target_os = ...)` code unverified, or keep platform-only functions (`os_proc_info`, `os_resolve_shortcut`, `os_is_reparse_point_include`, `restore_env_var`) in C for now.
 14. **Hidden global-buffer coupling**: `NameBuff`/`IObuff` (os/env `os_getenv_noalloc`, os/stdpaths `get_appname`/`get_xdg_home`, msgpack_rpc/server, os/signal, os/env `init_homedir`). Callers depend on these side effects, so the port must reproduce them byte for byte.
+
+## (c) Recommended answers (for Chris to confirm with the oracle approval)
+
+- **Q1 `logmsg`:** keep a small C shim, `log_shim.c`, holding `logmsg`, `do_log_to_file` and
+  `v_do_log_to_file`. It calls Rust for path resolution, locking and the file name. Rust
+  callers use an `elog!` macro that formats in Rust and passes `"%s"`. No unstable
+  features. The shim is listed in OWNERSHIP as a C boundary, the same as lua/base64 (#19).
+- **Q2 log text:** the `func:line` prefix is not part of the oracle, except where a test
+  matches it. log_open_fail_spec only matches `open_log_file:%d+`, so Rust passes the
+  C function name explicitly and is free to use any line number.
+- **Q9 post-fork child:** keep `init_child`/`vim_forkpty`/`vim_login_tty` in C as a
+  C boundary. Rust ports the parent side of pty_proc_unix.
+- **Q13 platforms:** port Linux and POSIX code paths only. Platform-only functions
+  (`MSWIN`, `__APPLE__`, BSD) stay in C behind their `#ifdef`, so a Rust module on
+  Linux never carries untested `cfg` code. This matches "identical object" survivors
+  being out of scope for the oracle.
+- The rest follow wave 1 practice: `static mut` plus `&raw` with a single-thread
+  invariant comment (Q6), `-> !` and no owned resources at exits (Q8), and abi-check
+  for every by-value struct signature (Q11).
+
+## (d) Behaviour the port must keep (from the wave 2 triage)
+
+- msgpack_rpc/packer `mpack_ext`: write the ext8 length byte. This is a deliberate
+  divergence from upstream (#23, foundry/DIVERGENCE.md). Its evidence pack adds a
+  randomized dump/parse round-trip over all ext lengths.
+- event/proc `flush_stream`: after a job exits, drain only about 4 KiB (one
+  `ARENA_BLOCK_SIZE`), because `uv_recv_buffer_size` fails on pipe fds. Don't "fix"
+  this to 64 KiB without a decision.
+- event/socket: call `uv_tcp_nodelay` on accepted clients as well. Linux inherits it
+  from the listener, but other platforms don't (socket.c:239 is equivalent only on Linux).
+- os/time `tz_cache` is read without a lock (an existing race). Keep it as it is (Q7).
