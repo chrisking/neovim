@@ -56,8 +56,12 @@ other directly (wstream/rstream -> stream, proc -> libuv_proc/rstream/stream).
 os/pty_proc_unix keeps C's `cfsetispeed(termios, 38400)` (not `B38400`): glibc
 rejects it and pty jobs start at "speed 0 baud"; the diffrun session pins it.
 (The header said 25 while the table held 26 rows; corrected.)
-Next: evidence packs for the 29 crates, every diffrun session rerun at the PR head,
-`foundry/bin/gate` on a quiet machine, then the combined PR into rust-port.
+Prove step done (2026-12-18): all 26 diffrun sessions rerun at the head match pure C
+(event_streams/jobs.vim was made independent of pipe chunking in 4767ef5a9e; the C
+reference itself varied). Gate on 4767ef5a9e: functional 10570 pass / 80 skip, unit
+840 / 1 skip, old 5029 / 642 / 0, abi-check 39 modules, 372 functions. Evidence packs
+in foundry/evidence/ (29 wave 2 crates, 303 ported functions).
+Next: the combined wave 2 PR into rust-port and a merge-ready issue, then wait for Chris.
 Note for the PR: 4de6d36958 (SAFETY comment moves) also picked up the staged
 deletion of log.c, so that one commit does not build on its own; f7ebf93323
 completes it. Pushed history is not rewritten. The ASAN pass over the memory-only survivors is
