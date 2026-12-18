@@ -14,3 +14,4 @@ typedef enum {
 } ShellOpts;
 
 #include "os/shell.h.generated.h"
+#include "os/shell.rs.h"

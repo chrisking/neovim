@@ -55,6 +55,8 @@
 
 #include "os/shell.c.generated.h"
 
+#ifndef __linux__  // Linux: rust/mods/os_shell (plan Q13)
+
 static void save_patterns(int num_pat, char **pat, int *num_file, char ***file)
 {
   *file = xmalloc((size_t)num_pat * sizeof(char *));
@@ -1347,3 +1349,5 @@ static char *shell_xescape_xquote(const char *cmd)
 
   return ncmd;
 }
+
+#endif  // __linux__

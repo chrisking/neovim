@@ -79,6 +79,10 @@ typedef enum {
   NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
   NVIM_BUF_B_HELP_OFFSET = offsetof(buf_T, b_help),
   NVIM_BUF_B_P_CHANNEL_OFFSET = offsetof(buf_T, b_p_channel),
+  NVIM_BUF_B_P_BIN_OFFSET = offsetof(buf_T, b_p_bin),
+  NVIM_BUF_B_OP_START_LNUM_OFFSET = offsetof(buf_T, b_op_start.lnum),
+  NVIM_BUF_B_OP_END_LNUM_OFFSET = offsetof(buf_T, b_op_end.lnum),
+  NVIM_BUF_B_NO_EOL_LNUM_OFFSET = offsetof(buf_T, b_no_eol_lnum),
 } nvim_field_offsets;
 
 typedef enum {
@@ -154,3 +158,21 @@ typedef enum {
 typedef enum {
   NVIM_LIST_LV_REFCOUNT_OFFSET = offsetof(list_T, lv_refcount),
 } nvim_list_offsets;
+#include "nvim/ex_cmds.h"
+#include "nvim/fileio.h"
+#include "nvim/tag.h"
+#include "nvim/path.h"
+#include "nvim/charset.h"
+#include "nvim/strings.h"
+#include "nvim/message.h"
+#include "nvim/mbyte.h"
+#include "nvim/ui.h"
+#include "nvim/highlight_defs.h"
+#include "nvim/option_vars.h"
+#include "nvim/eval_defs.h"
+#include "nvim/errors.h"
+#include "nvim/globals.h"
+// win_T stays opaque to Rust; offset of the cursor line (os/shell write_output).
+typedef enum {
+  NVIM_WIN_W_CURSOR_LNUM_OFFSET = offsetof(win_T, w_cursor.lnum),
+} nvim_win_offsets;
