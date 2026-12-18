@@ -68,3 +68,7 @@ fn   uv_fs_write|uv_fs_req_cleanup|uv_write
 # event/rstream
 type RStream|rstream|stream_read_cb
 fn   uv_read_start|uv_read_stop|uv_idle_start|uv_idle_stop|uv_fs_read
+# event/loop
+type Loop|loop|uv_async_t|uv_mutex_t
+fn   uv_async_init|uv_async_send|uv_mutex_init|uv_mutex_destroy|uv_mutex_lock|uv_mutex_unlock|uv_stop|uv_walk
+fn   multiqueue_new|multiqueue_new_child|multiqueue_free|multiqueue_purge_events|multiqueue_size|multiqueue_move_events|log_uv_handles

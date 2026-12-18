@@ -47,6 +47,18 @@ fn main() {
             k => panic!("allowlist.txt: unknown kind {k:?}"),
         };
     }
+    // Defines that change behaviour but have no value bindgen can see.
+    let exitfree = clang_args.iter().any(|a| a == "-DEXITFREE");
+    let config = PathBuf::from(env::var("OUT_DIR").unwrap()).join("config.rs");
+    fs::write(
+        config,
+        format!(
+            "/// C's EXITFREE (sanitizer and IWYU builds): free everything at exit.\n\
+             pub const EXITFREE: bool = {exitfree};\n"
+        ),
+    )
+    .unwrap();
+
     let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("bindings.rs");
     b.generate()
         .expect("bindgen failed")
