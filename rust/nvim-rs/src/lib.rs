@@ -15,5 +15,6 @@ use nvim_mod_garray as _;
 use nvim_mod_hashtab as _;
 use nvim_mod_linematch as _;
 use nvim_mod_math as _;
+use nvim_mod_os_mem as _;
 use nvim_mod_sha256 as _;
 use nvim_mod_tui_ugrid as _;

@@ -19,7 +19,7 @@ extern char *default_lib_dir;
 
 // IWYU pragma: begin_exports
 #include "os/env.h.generated.h"
-#include "os/mem.h.generated.h"
+#include "os/mem.rs.h"  // os/mem.c is fully ported: rust/mods/os_mem
 #include "os/stdpaths.h.generated.h"
 #include "os/users.h.generated.h"
 // IWYU pragma: end_exports

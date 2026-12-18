@@ -30,3 +30,5 @@ fn   xmalloc|xfree
 # hashtab
 type hashtab_T|hashitem_T|hash_T
 fn   xfree|xcalloc|siemsg|gettext
+# os/mem
+fn   uv_get_total_memory
