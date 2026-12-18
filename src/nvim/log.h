@@ -57,4 +57,8 @@ EXTERN int g_min_log_level INIT( = LOGLVL_WRN);
 EXTERN int g_min_log_level INIT( = 0);
 #endif
 
-#include "log.h.generated.h"
+#include "log.rs.h"  // log.c is ported: rust/mods/log
+#include "log_shim.h.generated.h"  // logmsg and its formatting core stay C (Q1)
+
+/// Defined in log_shim.c, set by log_init() in rust/mods/log.
+extern bool did_log_init;

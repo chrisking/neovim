@@ -16,3 +16,4 @@
 EXTERN MultiQueue *ch_before_blocking_events INIT( = NULL);
 
 #include "msgpack_rpc/channel.h.generated.h"
+#include "msgpack_rpc/channel.rs.h"  // the Linux code of msgpack_rpc/channel.c: rust/mods/msgpack_rpc_channel

@@ -50,6 +50,13 @@ int forkpty(int *, char *, const struct termios *, const struct winsize *);
 
 #include "os/pty_proc_unix.c.generated.h"
 
+// On Linux the parent side of this file is in rust/mods/os_pty_proc_unix
+// (plan Q13). The post-fork child, pty_proc_init_child(), stays in C on every
+// platform (plan Q9): it runs between fork() and exec() and must not gain
+// allocations, locks or unwinding. What else this file still compiles is the
+// code for other Unix systems.
+#ifndef __linux__
+
 #if !defined(HAVE_FORKPTY) && !defined(__APPLE__)
 
 // this header defines STR, just as nvim.h, but it is defined as ('S'<<8),
@@ -190,7 +197,7 @@ int pty_proc_spawn(PtyProc *ptyproc)
     ELOG("forkpty failed: %s", strerror(errno));
     return status;
   } else if (pid == 0) {
-    init_child(ptyproc);  // never returns
+    pty_proc_init_child(ptyproc);  // never returns
   }
 
   // make sure the master file descriptor is non blocking
@@ -291,42 +298,6 @@ void pty_proc_close_master(PtyProc *ptyproc)
 void pty_proc_teardown(Loop *loop)
 {
   uv_signal_stop(&loop->children_watcher);
-}
-
-static void init_child(PtyProc *ptyproc)
-  FUNC_ATTR_NONNULL_ALL FUNC_ATTR_NORETURN
-{
-#ifdef HAVE__NSGETENVIRON
-# define environ (*_NSGetEnviron())
-#else
-  extern char **environ;
-#endif
-  // New session/process-group. #6530
-  setsid();
-
-  signal(SIGCHLD, SIG_DFL);
-  signal(SIGHUP, SIG_DFL);
-  signal(SIGINT, SIG_DFL);
-  signal(SIGQUIT, SIG_DFL);
-  signal(SIGTERM, SIG_DFL);
-  signal(SIGALRM, SIG_DFL);
-
-  Proc *proc = (Proc *)ptyproc;
-  int err = 0;
-  // Don't use os_chdir() as that may give a message ('verbose').
-  if (proc->cwd && (err = uv_chdir(proc->cwd)) != 0) {
-    ELOG("chdir(%s) failed: %s", proc->cwd, uv_strerror(err));
-    _exit(122);
-  }
-
-  const char *prog = proc_get_exepath(proc);
-
-  assert(proc->env);
-  environ = tv_dict_to_env(proc->env);
-  execvp(prog, proc->argv);
-  ELOG("execvp(%s) failed: %s", prog, strerror(errno));
-
-  _exit(122);  // 122 is EXEC_FAILED in the Vim source.
 }
 
 static void init_termios(struct termios *termios) FUNC_ATTR_NONNULL_ALL
@@ -461,4 +432,44 @@ PtyProc pty_proc_init(Loop *loop, void *data)
   rv.height = 24;
   rv.tty_fd = -1;
   return rv;
+}
+
+#endif  // __linux__
+
+/// The child side of pty_proc_spawn(), run right after fork(): set up the
+/// session, signals, cwd and environment, then exec the job. Never returns.
+void pty_proc_init_child(PtyProc *ptyproc)
+  FUNC_ATTR_NONNULL_ALL FUNC_ATTR_NORETURN
+{
+#ifdef HAVE__NSGETENVIRON
+# define environ (*_NSGetEnviron())
+#else
+  extern char **environ;
+#endif
+  // New session/process-group. #6530
+  setsid();
+
+  signal(SIGCHLD, SIG_DFL);
+  signal(SIGHUP, SIG_DFL);
+  signal(SIGINT, SIG_DFL);
+  signal(SIGQUIT, SIG_DFL);
+  signal(SIGTERM, SIG_DFL);
+  signal(SIGALRM, SIG_DFL);
+
+  Proc *proc = (Proc *)ptyproc;
+  int err = 0;
+  // Don't use os_chdir() as that may give a message ('verbose').
+  if (proc->cwd && (err = uv_chdir(proc->cwd)) != 0) {
+    ELOG("chdir(%s) failed: %s", proc->cwd, uv_strerror(err));
+    _exit(122);
+  }
+
+  const char *prog = proc_get_exepath(proc);
+
+  assert(proc->env);
+  environ = tv_dict_to_env(proc->env);
+  execvp(prog, proc->argv);
+  ELOG("execvp(%s) failed: %s", prog, strerror(errno));
+
+  _exit(122);  // 122 is EXEC_FAILED in the Vim source.
 }

@@ -6,4 +6,4 @@
 #include "nvim/api/private/defs.h"  // IWYU pragma: keep
 #include "nvim/event/defs.h"  // IWYU pragma: keep
 
-#include "os/input.h.generated.h"
+#include "os/input.rs.h"  // input.c is fully ported: rust/mods/os_input

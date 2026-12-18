@@ -48,4 +48,4 @@ typedef kvec_t(char) AdditionalDataBuilder;
 // unrecovareble error. unpack_error should be set!
 #define unpacker_closed(p) ((p)->state < 0)
 
-#include "msgpack_rpc/unpacker.h.generated.h"
+#include "msgpack_rpc/unpacker.rs.h"  // msgpack_rpc/unpacker.c is fully ported: rust/mods/msgpack_rpc_unpacker

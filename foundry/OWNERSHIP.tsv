@@ -10,35 +10,36 @@ lua/base64	1	A	69	100.0	C-boundary	c-boundary	-	Lua glue stays C (#19); calls Ru
 linematch	1	A	404	99.4	C	ported	port/linematch	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
 hashtab	1	A	457	96.6	C	ported	port/hashtab	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
 garray	1	A	220	94.0	C	ported	port/garray	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-os/mem	2	D	13	0.0	C	assessed	-	
-event/stream	2	A	150	93.8	C	assessed	-	
-event/signal	2	A	60	96.8	C	assessed	-	
-event/time	2	A	75	100.0	C	assessed	-	
-os/dl	2	A	86	95.5	C	assessed	-	
-os/proc	2	A	287	90.3	C	assessed	-	
-event/wstream	2	B	183	82.9	C	assessed	-	
-event/libuv_proc	2	A	196	100.0	C	assessed	-	
-event/rstream	2	A	248	92.5	C	assessed	-	
-os/fileio	2	B	398	89.2	C	assessed	-	
-os/users	2	B	234	82.5	C	assessed	-	
-msgpack_rpc/packer	2	A	327	92.0	C	assessed	-	
-event/loop	2	A	236	90.8	C	assessed	-	
-os/pty_proc_unix	2	B	464	80.6	C	assessed	-	
-os/time	2	B	216	81.2	C	assessed	-	
-os/stdpaths	2	A	290	94.4	C	assessed	-	
-os/signal	2	B	273	86.4	C	assessed	-	
-event/socket	2	A	368	94.3	C	assessed	-	
-log	2	C	382	67.1	C	assessed	-	
-msgpack_rpc/server	2	A	287	92.6	C	assessed	-	
-os/lang	2	A	376	96.7	C	assessed	-	
-msgpack_rpc/unpacker	2	A	754	90.6	C	assessed	-	
-event/proc	2	A	467	95.5	C	assessed	-	
-os/fs	2	B	1564	75.9	C	assessed	-	
-os/env	2	B	1304	80.4	C	assessed	-	
-msgpack_rpc/channel	2	A	769	93.5	C	assessed	-	
-os/input	2	A	622	94.1	C	assessed	-	
-channel	2	A	1092	93.5	C	assessed	-	
-os/shell	2	B	1349	79.6	C	assessed	-	
+os/mem	2	D	13	0.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/stream	2	A	150	93.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/signal	2	A	60	96.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/time	2	A	75	100.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/dl	2	A	86	95.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/proc	2	A	287	90.3	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/wstream	2	B	183	82.9	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/libuv_proc	2	A	196	100.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/rstream	2	A	248	92.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/fileio	2	B	398	89.2	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/users	2	B	234	82.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+msgpack_rpc/packer	2	A	327	92.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/loop	2	A	236	90.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/pty_proc_unix	2	B	464	80.6	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/time	2	B	216	81.2	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/stdpaths	2	A	290	94.4	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/signal	2	B	273	86.4	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/socket	2	A	368	94.3	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+log	2	C	382	67.1	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+log_shim	2	C	204	-	C-boundary	c-boundary	-	logmsg + formatting core stay C (plan Q1); calls Rust log (path, lock, file)
+msgpack_rpc/server	2	A	287	92.6	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/lang	2	A	376	96.7	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+msgpack_rpc/unpacker	2	A	754	90.6	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+event/proc	2	A	467	95.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/fs	2	B	1564	75.9	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/env	2	B	1304	80.4	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+msgpack_rpc/channel	2	A	769	93.5	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/input	2	A	622	94.1	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+channel	2	A	1092	93.5	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+os/shell	2	B	1349	79.6	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
 map	3	B	254	85.5	C	assessed	-	
 map_glyph_cache	3	B	109	84.5	C	assessed	-	
 memory	3	B	1036	80.9	C	assessed	-	

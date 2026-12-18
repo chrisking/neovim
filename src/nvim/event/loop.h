@@ -38,4 +38,4 @@ struct loop {
   bool closing;  ///< Set to true if loop_close() has been called
 };
 
-#include "event/loop.h.generated.h"
+#include "event/loop.rs.h"  // event/loop.c is fully ported: rust/mods/event_loop

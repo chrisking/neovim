@@ -134,9 +134,89 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-channel"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-stream",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-libuv-proc"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-loop"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-event-multiqueue"
 version = "0.0.0"
 dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-proc"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-libuv-proc",
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-stream",
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-rstream"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-stream",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-signal"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-socket"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-stream",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-stream"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-time"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-wstream"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-stream",
  "nvim-sys",
 ]
 
@@ -162,7 +242,151 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-log"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-stdpaths",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-msgpack-rpc-channel"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-rstream",
+ "nvim-mod-msgpack-rpc-packer",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-msgpack-rpc-packer"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-msgpack-rpc-server"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-socket",
+ "nvim-mod-os-stdpaths",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-msgpack-rpc-unpacker"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-dl"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-env"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-fileio"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-fs"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-input"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-lang"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-mem"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-proc"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-pty-proc-unix"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-shell"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-stream",
+ "nvim-mod-os-signal",
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-signal"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-signal",
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-stdpaths"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-time"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-os-users"
 version = "0.0.0"
 dependencies = [
  "nvim-sys",
@@ -189,11 +413,40 @@ dependencies = [
  "nvim-mod-api-private-validate",
  "nvim-mod-arabic",
  "nvim-mod-base64",
+ "nvim-mod-channel",
+ "nvim-mod-event-libuv-proc",
+ "nvim-mod-event-loop",
  "nvim-mod-event-multiqueue",
+ "nvim-mod-event-proc",
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-signal",
+ "nvim-mod-event-socket",
+ "nvim-mod-event-stream",
+ "nvim-mod-event-time",
+ "nvim-mod-event-wstream",
  "nvim-mod-garray",
  "nvim-mod-hashtab",
  "nvim-mod-linematch",
+ "nvim-mod-log",
  "nvim-mod-math",
+ "nvim-mod-msgpack-rpc-channel",
+ "nvim-mod-msgpack-rpc-packer",
+ "nvim-mod-msgpack-rpc-server",
+ "nvim-mod-msgpack-rpc-unpacker",
+ "nvim-mod-os-dl",
+ "nvim-mod-os-env",
+ "nvim-mod-os-fileio",
+ "nvim-mod-os-fs",
+ "nvim-mod-os-input",
+ "nvim-mod-os-lang",
+ "nvim-mod-os-mem",
+ "nvim-mod-os-proc",
+ "nvim-mod-os-pty-proc-unix",
+ "nvim-mod-os-shell",
+ "nvim-mod-os-signal",
+ "nvim-mod-os-stdpaths",
+ "nvim-mod-os-time",
+ "nvim-mod-os-users",
  "nvim-mod-sha256",
  "nvim-mod-tui-ugrid",
 ]

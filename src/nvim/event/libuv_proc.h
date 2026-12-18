@@ -11,4 +11,4 @@ typedef struct {
   uv_stdio_container_t uvstdio[4];
 } LibuvProc;
 
-#include "event/libuv_proc.h.generated.h"
+#include "event/libuv_proc.rs.h"  // event/libuv_proc.c is fully ported: rust/mods/event_libuv_proc

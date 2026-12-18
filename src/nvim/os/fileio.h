@@ -38,4 +38,4 @@ static inline size_t file_space(FileDescriptor *fp)
   return (size_t)((fp->buffer + ARENA_BLOCK_SIZE) - fp->write_pos);
 }
 
-#include "os/fileio.h.generated.h"
+#include "os/fileio.rs.h"  // os/fileio.c is fully ported: rust/mods/os_fileio

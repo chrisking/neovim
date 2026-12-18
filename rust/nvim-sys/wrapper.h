@@ -21,3 +21,158 @@
 #include "xdiff/xdiff.h"
 #include "nvim/event/defs.h"
 #include "nvim/hashtab_defs.h"
+#include <string.h>
+#include <time.h>
+#include "nvim/event/loop.h"
+#include "nvim/event/multiqueue.h"
+#include "nvim/globals.h"
+#include "nvim/main.h"
+#include "nvim/os/input.h"
+#include "nvim/os/os.h"
+#include "nvim/os/time_defs.h"
+#include <pwd.h>
+#include <unistd.h>
+#include "nvim/cmdexpand_defs.h"
+#include "nvim/garray.h"
+#include "nvim/lua/executor.h"
+#include "nvim/msgpack_rpc/packer_defs.h"
+#include <fcntl.h>
+#include <sys/uio.h>
+#include "nvim/os/fileio.h"
+#include "nvim/os/fs.h"
+#include "nvim/fileio.h"
+#include <signal.h>
+#include "nvim/msgpack_rpc/unpacker.h"
+#include "nvim/ui_client.h"
+#include "nvim/grid.h"
+#include "mpack/conv.h"
+#include "nvim/api/private/dispatch.h"
+
+// libmpack's status codes are anonymous enums, which bindgen cannot reach by
+// name; this named copy is checked by the C compiler.
+typedef enum {
+  NVIM_MPACK_OK = MPACK_OK,
+  NVIM_MPACK_EOF = MPACK_EOF,
+  NVIM_MPACK_ERROR = MPACK_ERROR,
+  NVIM_MPACK_EXCEPTION = MPACK_EXCEPTION,
+  NVIM_MPACK_NOMEM = MPACK_NOMEM,
+} nvim_mpack_status;
+#include "nvim/charset.h"
+#include "netdb.h"
+#include "netinet/in.h"
+
+// libuv's pipe flags are an anonymous enum; named copy for bindgen.
+typedef enum {
+  NVIM_UV_PIPE_NO_TRUNCATE = UV_PIPE_NO_TRUNCATE,
+} nvim_uv_pipe_flags;
+#include "nvim/channel.h"
+#include "nvim/eval/vars.h"
+#include "nvim/autocmd.h"
+#include "nvim/ex_cmds2.h"
+#include "nvim/memline.h"
+#include "nvim/buffer_defs.h"
+#include <pthread.h>
+
+// Field offsets in structs that stay opaque to Rust (buf_T pulls in types
+// whose flexible array members bindgen's output cannot compile).
+typedef enum {
+  NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
+  NVIM_BUF_B_HELP_OFFSET = offsetof(buf_T, b_help),
+  NVIM_BUF_B_P_CHANNEL_OFFSET = offsetof(buf_T, b_p_channel),
+  NVIM_BUF_B_P_BIN_OFFSET = offsetof(buf_T, b_p_bin),
+  NVIM_BUF_B_OP_START_LNUM_OFFSET = offsetof(buf_T, b_op_start.lnum),
+  NVIM_BUF_B_OP_END_LNUM_OFFSET = offsetof(buf_T, b_op_end.lnum),
+  NVIM_BUF_B_NO_EOL_LNUM_OFFSET = offsetof(buf_T, b_no_eol_lnum),
+} nvim_field_offsets;
+
+typedef enum {
+  NVIM_EXARG_ARG_OFFSET = offsetof(exarg_T, arg),
+} nvim_exarg_offsets;
+#include "nvim/option.h"
+#include "nvim/buffer.h"
+#include "nvim/profile.h"
+#include "nvim/os/shell.h"
+#include "nvim/ex_cmds_defs.h"
+#include <locale.h>
+#include "nvim/event/libuv_proc.h"
+#include "nvim/event/proc.h"
+#include "nvim/eval/typval.h"
+#include "nvim/os/pty_proc.h"
+#include "nvim/os/fs.h"
+#include <pty.h>
+#include <termios.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <sys/wait.h>
+#include <sys/ioctl.h>
+#include <errno.h>
+#include "nvim/os/proc.h"
+#include "nvim/main.h"
+#include "nvim/ui_client.h"
+#include "nvim/log.h"
+#include <execinfo.h>
+#include "nvim/input.h"
+#include "nvim/insexpand.h"
+#include "nvim/keycodes.h"
+#include "nvim/lua/executor.h"
+#include "nvim/msgpack_rpc/channel.h"
+#include "nvim/option_vars.h"
+#include "nvim/state.h"
+#include "nvim/os/input.h"
+#include "nvim/os/fs.h"
+#include "nvim/path.h"
+#include "nvim/errors.h"
+#include "nvim/message.h"
+#include <sys/xattr.h>
+#include <sys/uio.h>
+#include <unistd.h>
+#include "nvim/eval.h"
+#include "nvim/eval/fs.h"
+#include "nvim/mbyte.h"
+#include "nvim/cmdexpand_defs.h"
+#include <sys/utsname.h>
+// The process environment block (unistd.h declares it only with _GNU_SOURCE).
+extern char **environ;
+// expand_T stays opaque to Rust (it holds a regmatch_T); offset of xp_buf.
+typedef enum {
+  NVIM_EXPAND_XP_BUF_OFFSET = offsetof(expand_T, xp_buf),
+} nvim_expand_offsets;
+#include "nvim/msgpack_rpc/channel.h"
+#include "nvim/msgpack_rpc/unpacker.h"
+#include "nvim/api/private/dispatch.h"
+#include "nvim/api/ui.h"
+#include "nvim/ui.h"
+#include "nvim/ui_client.h"
+#include "nvim/main.h"
+#include "nvim/event/wstream.h"
+#include "nvim/terminal.h"
+#include "nvim/eval/encode.h"
+#include "nvim/api/private/converter.h"
+#include "nvim/lua/executor.h"
+#include "nvim/os/shell.h"
+#include "nvim/msgpack_rpc/server.h"
+#include "nvim/event/socket.h"
+#include "nvim/eval/vars.h"
+#include <stdio.h>
+// list_T stays opaque to Rust; offset of its refcount (tv_list_ref is inline).
+typedef enum {
+  NVIM_LIST_LV_REFCOUNT_OFFSET = offsetof(list_T, lv_refcount),
+} nvim_list_offsets;
+#include "nvim/ex_cmds.h"
+#include "nvim/fileio.h"
+#include "nvim/tag.h"
+#include "nvim/path.h"
+#include "nvim/charset.h"
+#include "nvim/strings.h"
+#include "nvim/message.h"
+#include "nvim/mbyte.h"
+#include "nvim/ui.h"
+#include "nvim/highlight_defs.h"
+#include "nvim/option_vars.h"
+#include "nvim/eval_defs.h"
+#include "nvim/errors.h"
+#include "nvim/globals.h"
+// win_T stays opaque to Rust; offset of the cursor line (os/shell write_output).
+typedef enum {
+  NVIM_WIN_W_CURSOR_LNUM_OFFSET = offsetof(win_T, w_cursor.lnum),
+} nvim_win_offsets;

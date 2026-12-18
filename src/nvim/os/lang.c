@@ -34,6 +34,10 @@
 
 #include "os/lang.c.generated.h"
 
+// On Linux every function here is in rust/mods/os_lang (plan Q13): what this
+// file still compiles is the Windows and macOS code.
+#ifndef __linux__
+
 static char *get_locale_val(int what)
 {
   // Obtain the locale value from the libraries.
@@ -374,3 +378,5 @@ void lang_init(void)
   }
 #endif
 }
+
+#endif  // __linux__

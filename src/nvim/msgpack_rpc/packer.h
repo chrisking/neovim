@@ -76,4 +76,4 @@ static inline size_t mpack_remaining(PackerBuffer *packer)
   return (size_t)(packer->endptr - packer->ptr);
 }
 
-#include "msgpack_rpc/packer.h.generated.h"
+#include "msgpack_rpc/packer.rs.h"  // packer.c is fully ported: rust/mods/msgpack_rpc_packer

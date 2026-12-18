@@ -52,6 +52,7 @@ struct Channel {
 };
 
 #include "channel.h.generated.h"
+#include "channel.rs.h"  // the Linux code of channel.c: rust/mods/channel
 #include "channel.h.inline.generated.h"
 
 static inline bool callback_reader_set(CallbackReader reader)

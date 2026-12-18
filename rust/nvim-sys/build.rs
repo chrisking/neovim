@@ -41,9 +41,40 @@ fn main() {
             "fn" => b.allowlist_function(pat),
             "type" => b.allowlist_type(pat),
             "var" => b.allowlist_var(pat),
+            // A type Rust only passes by pointer: declared, but its fields
+            // (and everything they pull in) are not generated.
+            "opaque" => b.allowlist_type(pat).opaque_type(pat),
             k => panic!("allowlist.txt: unknown kind {k:?}"),
         };
     }
+    // Defines that change behaviour but have no value bindgen can see.
+    let exitfree = clang_args.iter().any(|a| a == "-DEXITFREE");
+    let gcov = clang_args.iter().any(|a| a == "-DUSE_GCOV");
+    let gcov_flush = if gcov {
+        concat!(
+            "/// C's USE_GCOV (coverage builds): flush coverage data, as before fork().\n",
+            "pub fn gcov_flush() {\n",
+            "    unsafe extern \"C\" {\n",
+            "        fn __gcov_flush();\n",
+            "    }\n",
+            "    // SAFETY: provided by libgcov in USE_GCOV builds; no arguments.\n",
+            "    unsafe { __gcov_flush() };\n",
+            "}\n",
+        )
+    } else {
+        "/// C's USE_GCOV is off: nothing to flush.\npub fn gcov_flush() {}\n"
+    };
+    let config = PathBuf::from(env::var("OUT_DIR").unwrap()).join("config.rs");
+    fs::write(
+        config,
+        format!(
+            "/// C's EXITFREE (sanitizer and IWYU builds): free everything at exit.\n\
+             pub const EXITFREE: bool = {exitfree};\n\
+             {gcov_flush}"
+        ),
+    )
+    .unwrap();
+
     let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("bindings.rs");
     b.generate()
         .expect("bindgen failed")
