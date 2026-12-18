@@ -122,3 +122,7 @@ fn   os_exit|os_proc_tree_kill|pty_proc_close|pty_proc_close_master|pty_proc_flu
 type uv_loop_t
 var  LOGLVL_DBG|LOGLVL_ERR|MAXPATHL|IOSIZE|stderr|stdout|did_log_init
 fn   do_log_to_file|expand_env|fopen|fclose|fputs|fgets|popen|pclose|strerror|__errno_location|backtrace|os_exepath|os_getenv_buf|os_isdir|os_mkdir_recurse|uv_mutex_init_recursive|uv_print_all_handles
+# os/input
+type key_extra|typebuf_T|OptInt
+var  Columns|Rows|State|ch_before_blocking_events|curbuf|current_ui|did_cursorhold|do_profiling|mouse_col|mouse_grid|mouse_row|p_acl|p_mouset|p_ut|silent_mode|state_waiting|typebuf|typebuf_was_filled
+fn   before_blocking|get_mode|get_mouse_button|get_real_state|getout|input_unanswerable|ins_compl_active|ins_compl_autocomplete_elapsed|ins_compl_autocomplete_pending|nlua_is_deferred_safe|prof_input_end|prof_input_start|trans_special|trigger_cursorhold|typebuf_changed

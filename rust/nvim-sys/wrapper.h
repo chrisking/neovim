@@ -105,3 +105,11 @@ typedef enum {
 #include "nvim/ui_client.h"
 #include "nvim/log.h"
 #include <execinfo.h>
+#include "nvim/input.h"
+#include "nvim/insexpand.h"
+#include "nvim/keycodes.h"
+#include "nvim/lua/executor.h"
+#include "nvim/msgpack_rpc/channel.h"
+#include "nvim/option_vars.h"
+#include "nvim/state.h"
+#include "nvim/os/input.h"
