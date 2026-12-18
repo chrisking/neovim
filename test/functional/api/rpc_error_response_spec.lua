@@ -45,4 +45,12 @@ describe('rpcrequest() error response', function()
   it('reports an error that is a string as that string', function()
     eq("Vim:Invoking 'f' on channel " .. cid .. ':\nplain', err_for('plain'))
   end)
+
+  it('uses a [type, message] error with type Validation', function()
+    eq("Vim:Invoking 'f' on channel " .. cid .. ':\nboom', err_for({ 1, 'boom' }))
+  end)
+
+  it('reports a [type, message] error with an integer type that is not an API error', function()
+    eq("Vim:Invoking 'f' on channel " .. cid .. ':\nunknown error', err_for({ 5, 'boom' }))
+  end)
 end)
