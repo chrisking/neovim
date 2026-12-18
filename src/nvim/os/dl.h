@@ -2,4 +2,4 @@
 
 #include <stdbool.h>
 
-#include "os/dl.h.generated.h"
+#include "os/dl.rs.h"  // os/dl.c is fully ported: rust/mods/os_dl
