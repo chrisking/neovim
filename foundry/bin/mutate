@@ -11,9 +11,19 @@ a mutant in code no test runs survives by definition, and coverage already repor
 Each mutant: rebuild, then unittest, functionaltest, oldtest in that order. A suite
 stops at its first real failure (known flakes from foundry/FLAKES.tsv don't count).
 Result per mutant: killed-by-<suite>, survived, no-compile (replaced by another
-mutant), or timeout (counts as killed). Writes foundry/assess/mutants/<module>.md.
+mutant), timeout (counts as killed), or resource-killed (a suite run hit its memory cap,
+--suite-mem; counted neither way). Finished mutants go to <report>.partial.tsv, so an
+interrupted run resumes where it stopped. Writes foundry/assess/mutants/<module>.md.
+
+--asan builds nvim with ASAN + UBSan (clang, its own worktree ../neovim-mutate-asan*)
+and runs functionaltest and oldtest with sanitizer logs on, so a mutant that corrupts
+memory without changing visible behaviour is caught. It first runs both suites once on
+the unmutated tree (cached per base commit) and stops if that is not clean.
+--survivors <report.md> runs only the mutants listed as survived in an earlier report
+(same module and source), e.g. to recheck survivors under --asan. Unit tests are skipped
+then: every listed mutant already passed them.
 """
-import argparse, os, queue, random, re, shutil, signal, subprocess, sys, threading, time
+import argparse, os, queue, random, re, shlex, shutil, signal, subprocess, sys, threading, time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("module")
@@ -24,6 +34,13 @@ ap.add_argument("--shard", default="1/1",
                 help="i/k: run only every k-th candidate starting at i (split a module across slots); "
                      "the report goes to <module>.shard<i>of<k>.md, combine with --merge")
 ap.add_argument("--merge", action="store_true", help="combine shard reports into <module>.md and exit")
+ap.add_argument("--asan", action="store_true",
+                help="ASAN+UBSan build; functionaltest/oldtest with sanitizer logs (report <module>.asan.md)")
+ap.add_argument("--survivors", metavar="REPORT",
+                help="run only the mutants marked survived in this earlier report")
+ap.add_argument("--suite-mem", default=None,
+                help="memory cap for each test-suite run (systemd scope MemoryMax; default 3G, "
+                     "8G with --asan). A run killed by the cap is a resource kill, not a mutant kill")
 ap.add_argument("--slot", type=int, default=0,
                 help="worker slot: each slot has its own worktree/build, so slots can run in parallel")
 args = ap.parse_args()
@@ -31,7 +48,7 @@ args = ap.parse_args()
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                       text=True, check=True).stdout.strip()
 MUT_DIR = os.path.join(ROOT, "foundry/assess/mutants")
-MOD_FILE = args.module.replace("/", "_")
+MOD_FILE = args.module.replace("/", "_") + (".asan" if args.asan else "")
 if args.merge:
     import glob
     rows, head = [], None
@@ -44,9 +61,11 @@ if args.merge:
     if not rows:
         sys.exit(f"no shard reports for {args.module}")
     killed = sum(1 for r in rows if r.strip().startswith("killed"))
+    res = sum(1 for r in rows if r.strip().startswith("resource"))
     with open(os.path.join(MUT_DIR, MOD_FILE + ".md"), "w") as o:
         o.write(f"# Mutation smoke test: `{args.module}`\n\n{head}, {len(rows)} mutants in tested "
-                f"functions (from shards): **{killed} killed, {len(rows) - killed} survived**.\n\n")
+                f"functions (from shards): **{killed} killed, {len(rows) - killed - res} survived**"
+                + (f", {res} stopped by the memory cap (not counted)" if res else "") + ".\n\n")
         o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
         for n, r in enumerate(rows, 1):
             o.write(f"| {n} |{r}")
@@ -55,12 +74,29 @@ if args.merge:
     print(f"mutate {args.module}: {killed}/{len(rows)} killed (merged)")
     sys.exit(0)
 
-WT = os.path.join(os.path.dirname(ROOT), "neovim-mutate" + (f"-{args.slot}" if args.slot else ""))
+WT = os.path.join(os.path.dirname(ROOT), "neovim-mutate" + ("-asan" if args.asan else "")
+                  + (f"-{args.slot}" if args.slot else ""))
+# .deps lives in the main worktree; linked worktrees share it.
+COMMON = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                        capture_output=True, text=True, check=True).stdout.strip()
+DEPS = os.path.join(os.path.dirname(COMMON), ".deps/usr")
 B = os.path.join(WT, "build")
 SRC_REL = f"src/nvim/{args.module}.c"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 TIMEOUT = {"unittest": 600, "oldtest": 1200, "functionaltest": 2400}  # whole suite
 IDLE = 180  # seconds without any output = hang (a mutant can deadlock nvim)
+SUITES = ("unittest", "functionaltest", "oldtest")  # fastest killers first
+ENV = None  # environment for test suites (None: inherit)
+if args.asan:
+    TIMEOUT = {k: v * 3 for k, v in TIMEOUT.items()}  # sanitized nvim is ~2-3x slower
+    IDLE *= 2
+    LOGDIR = os.path.join(B, "log")
+    ENV = dict(os.environ, LOG_DIR=LOGDIR,
+               ASAN_OPTIONS=f"detect_leaks=1:check_initialization_order=1:"
+                            f"log_path={LOGDIR}/asan:intercept_tls_get_addr=0",
+               UBSAN_OPTIONS=f"print_stacktrace=1:log_path={LOGDIR}/ubsan")
+if args.asan or args.survivors:
+    SUITES = ("functionaltest", "oldtest")  # unit tests don't run the sanitized nvim_bin
 
 def sh(cmd, **kw):
     return subprocess.run(cmd, shell=isinstance(cmd, str), **kw)
@@ -74,7 +110,9 @@ sh(["git", "-C", WT, "checkout", "-q", "--detach", base], check=True)
 sh(["git", "-C", WT, "checkout", "-q", "--", "."], check=True)
 if not os.path.exists(os.path.join(B, "build.ninja")):
     sh(["cmake", "-S", WT, "-B", B, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-        f"-DDEPS_PREFIX={ROOT}/.deps/usr"], check=True, capture_output=True)
+        f"-DDEPS_PREFIX={DEPS}"]
+       + (["-DENABLE_ASAN_UBSAN=ON", "-DCMAKE_C_COMPILER=clang"] if args.asan else []),
+       check=True, capture_output=True)
 
 BUILD_TIMEOUT = 900
 
@@ -166,6 +204,25 @@ rng.shuffle(cands)
 shard_i, shard_k = map(int, args.shard.split("/"))
 cands = cands[shard_i - 1::shard_k]
 
+def describe(c):
+    """The mutated line and the report text for candidate c."""
+    i, a, b, kind, new = c
+    line = lines[i][:a] + new + lines[i][b:]
+    return line, f"{SRC_REL}:{i+1} [{kind}] `{lines[i].strip()}` -> `{line.strip()}`"
+
+if args.survivors:
+    want = set()
+    for l in open(args.survivors):
+        cols = re.split(r"(?<!\\)\|", l)
+        if len(cols) >= 5 and cols[2].strip() == "survived":
+            want.add(cols[4].strip().replace("\\|", "|"))
+    kept = [c for c in cands if describe(c)[1] in want]
+    found = {describe(c)[1] for c in kept}
+    for w in sorted(want - found):
+        print(f"mutate: survivor not found in {SRC_REL} at this base: {w}", file=sys.stderr)
+    cands = kept
+    args.n = len(cands)
+
 # Known flakes (FLAKES.tsv: spec, full test name), compared by exact name.
 known = set()
 for l in open(os.path.join(ROOT, "foundry/FLAKES.tsv")):
@@ -197,14 +254,25 @@ def _kill(p):
         pass
     p.wait()
 
+SUITE_MEM = args.suite_mem or ("8G" if args.asan else "3G")
+
 def _suite_cmd(name):
+    """The suite command, in its own memory-capped systemd scope: a mutant that leaks or
+    allocates without bound gets this run killed instead of exhausting the machine."""
     if name == "oldtest":
-        return (f"make -C {WT}/test/old/testdir clean >/dev/null; "
-                f"make -C {WT}/test/old/testdir NVIM_PRG={B}/bin/nvim")
-    return f"cmake --build {B} --target {name}"
+        cmd = (f"make -C {WT}/test/old/testdir clean >/dev/null; "
+               f"make -C {WT}/test/old/testdir NVIM_PRG={B}/bin/nvim")
+    else:
+        cmd = f"cmake --build {B} --target {name}"
+    return (f"systemd-run --user --scope -q -p MemoryMax={SUITE_MEM} -p MemorySwapMax=0 "
+            f"sh -c {shlex.quote(cmd)}")
 
 def _run_once(name, ignore, env=None):
-    """One suite run. Returns ('pass'|'fail'|'timeout', failing test name or '')."""
+    """One suite run. Returns ('pass'|'fail'|'timeout'|'oom', failing test name or '')."""
+    env = env or ENV
+    if args.asan:  # start with an empty sanitizer log dir
+        shutil.rmtree(LOGDIR, ignore_errors=True)
+        os.makedirs(LOGDIR)
     p, q = _stream(_suite_cmd(name), env)
     t0 = last = time.time()
     while True:
@@ -228,6 +296,8 @@ def _run_once(name, ignore, env=None):
             _kill(p)
             return "fail", ""
     rc = p.wait()
+    if rc in (137, -signal.SIGKILL):  # the scope's memory cap killed the run
+        return "oom", ""
     return ("pass" if rc == 0 else "fail"), ""
 
 def _lua_escape(t):
@@ -241,11 +311,11 @@ def run_suite(name):
     for _ in range(3):
         v, tname = _run_once(name, ignore)
         if v != "fail":
-            return v
+            return v  # pass, timeout or oom
         if name == "oldtest" or not tname:
             v2, _ = _run_once(name, ignore)  # oldtest: confirm with a second full run
             return v2 if v2 != "pass" else "pass"
-        env = dict(os.environ, TEST_FILTER=_lua_escape(tname))
+        env = dict(ENV or os.environ, TEST_FILTER=_lua_escape(tname))
         for _ in range(2):
             v2, t2 = _run_once(name, set(), env)
             if v2 == "timeout" or (v2 == "fail" and t2 == tname):
@@ -256,41 +326,88 @@ def run_suite(name):
         ignore.add(tname)
     return "pass"
 
+if args.asan:
+    # Kills only mean something if the unmutated tree is clean under the sanitizers.
+    stamp = os.path.join(B, f".asan-base-ok-{base[:10]}")
+    if not os.path.exists(stamp):
+        print(f"mutate: checking the unmutated tree {base[:10]} under ASAN/UBSan", flush=True)
+        for suite in SUITES:
+            v = run_suite(suite)
+            kill_strays()
+            if v != "pass":
+                sys.exit(f"mutate: unmutated tree is not clean under ASAN/UBSan ({suite}: {v}); "
+                         f"sanitizer logs in {LOGDIR}")
+        open(stamp, "w").close()
+
+# Resume: each finished mutant is appended to <report>.partial.tsv, so a shard that was
+# interrupted (session end, OOM) skips what it already did when run again.
+suffix = f".shard{shard_i}of{shard_k}" if shard_k > 1 else ""
+os.makedirs(MUT_DIR, exist_ok=True)
+partial = os.path.join(MUT_DIR, MOD_FILE + suffix + ".partial.tsv")
+key = f"{base}\t{args.seed}\t{args.survivors or ''}"
+done = {}
+if os.path.exists(partial):
+    with open(partial) as f:
+        if f.readline().rstrip("\n") == key:
+            for l in f:
+                st, rest = l.rstrip("\n").split("\t", 1)  # the diff may hold tabs
+                d, fn = rest.rsplit("\t", 1)
+                done[d] = (st, fn)
+if not done:
+    with open(partial, "w") as f:
+        f.write(key + "\n")
+
 results = []
 used = 0
-for (i, a, b, kind, new) in cands:
+for c in cands:
     if used >= args.n:
         break
+    i = c[0]
     mutated = lines[:]
-    mutated[i] = lines[i][:a] + new + lines[i][b:]
+    mutated[i], diff = describe(c)
+    if diff in done:
+        used += 1
+        st, fn = done[diff]
+        print(f"[{used}/{args.n}] {st:28} {diff}  (resumed)", flush=True)
+        results.append((st, diff, fn))
+        continue
     open(src_path, "w").write("\n".join(mutated))
-    diff = f"{SRC_REL}:{i+1} [{kind}] `{lines[i].strip()}` -> `{mutated[i].strip()}`"
     b = build("nvim_bin")
     if b != "ok":  # no-compile (or a hung build): never test a stale binary
         open(src_path, "w").write(orig)
         continue  # no-compile: try the next candidate
     used += 1
     status = "survived"
-    for suite in ("unittest", "functionaltest", "oldtest"):  # fastest killers first
+    for suite in SUITES:
         v = run_suite(suite)
+        if v == "oom":  # not counted as a kill: the cap, not a test, stopped it
+            status = f"resource-killed-in-{suite} (memory cap {SUITE_MEM})"
+            break
         if v != "pass":
             status = f"killed-by-{suite}" + (" (timeout)" if v == "timeout" else "")
             break
     kill_strays()
     print(f"[{used}/{args.n}] {status:28} {diff}", flush=True)
     results.append((status, diff, func_of[i]))
+    with open(partial, "a") as f:
+        f.write(f"{status}\t{diff}\t{func_of[i]}\n")
     open(src_path, "w").write(orig)
 build("nvim_bin")
 kill_strays()
 
 killed = sum(1 for r in results if r[0].startswith("killed"))
-os.makedirs(MUT_DIR, exist_ok=True)
-suffix = f".shard{shard_i}of{shard_k}" if shard_k > 1 else ""
+res = sum(1 for r in results if r[0].startswith("resource"))
 with open(os.path.join(MUT_DIR, MOD_FILE + suffix + ".md"), "w") as o:
-    o.write(f"# Mutation smoke test: `{args.module}`\n\n")
+    o.write(f"# Mutation smoke test: `{args.module}`"
+            + (" (ASAN + UBSan)" if args.asan else "") + "\n\n")
+    if args.survivors:
+        o.write(f"Survivors of `{os.path.relpath(args.survivors, ROOT)}` rerun; suites: "
+                f"{', '.join(SUITES)}.\n\n")
     o.write(f"Base `{base[:10]}`, seed {args.seed}, {len(results)} mutants in tested functions: "
-            f"**{killed} killed, {len(results) - killed} survived**.\n\n")
+            f"**{killed} killed, {len(results) - killed - res} survived**"
+            + (f", {res} stopped by the memory cap (not counted)" if res else "") + ".\n\n")
     o.write("| # | Result | Function | Mutant |\n|---|---|---|---|\n")
     for n, (st, d, fn) in enumerate(results, 1):
         o.write(f"| {n} | {st} | `{fn}` | {d.replace('|', chr(92) + '|')} |\n")
+os.remove(partial)
 print(f"mutate {args.module}: {killed}/{len(results)} killed")
