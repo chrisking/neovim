@@ -141,6 +141,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-event-time"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-garray"
 version = "0.0.0"
 dependencies = [
@@ -232,6 +239,7 @@ dependencies = [
  "nvim-mod-arabic",
  "nvim-mod-base64",
  "nvim-mod-event-multiqueue",
+ "nvim-mod-event-time",
  "nvim-mod-garray",
  "nvim-mod-hashtab",
  "nvim-mod-linematch",

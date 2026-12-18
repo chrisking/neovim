@@ -38,7 +38,7 @@ type uv_lib_t
 fn   uv_dlopen|uv_dlclose|uv_dlsym|uv_dlerror|semsg
 # os/time (and the event-loop helpers in nvim-sys/src/event.rs)
 type Loop|tm|time_t|Timestamp|uv_timespec64_t|uv_clock_id
-fn   loop_poll_events|multiqueue_empty|multiqueue_process_events|os_input_ready
+fn   loop_poll_events|multiqueue_empty|multiqueue_process_events|multiqueue_put_event|os_input_ready
 fn   uv_hrtime|uv_now|uv_clock_gettime|uv_err_name|uv_sleep
 fn   os_getenv_noalloc|strncmp|tzset|localtime_r|strftime|strptime|time|xstrlcpy|xstrlcat
 var  main_loop|got_int|NS_PER_SEC|LOGLVL_ERR|LOGLVL_DBG
@@ -55,3 +55,6 @@ opaque Arena
 type FileDescriptor|FileOpenFlags|iovec|uv_errno_t
 var  ARENA_BLOCK_SIZE|O_(RDONLY|WRONLY|CREAT|EXCL|TRUNC|APPEND|NOFOLLOW)
 fn   alloc_block|free_block|os_close|os_file_mkdir|os_fsync|os_open|os_open_stdin_fd|os_read|os_readv|os_write|uv_strerror
+# event/time
+type TimeWatcher|time_watcher|time_cb|uv_timer_t|uv_handle_t
+fn   uv_timer_init|uv_timer_start|uv_timer_stop|uv_update_time|uv_close

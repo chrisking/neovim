@@ -1,8 +1,34 @@
 //! Rust versions of the event-loop macros in event/multiqueue.h.
 
 use crate::{
-    Loop, MultiQueue, loop_poll_events, multiqueue_empty, multiqueue_process_events, uv_hrtime,
+    Event, Loop, MultiQueue, loop_poll_events, multiqueue_empty, multiqueue_process_events,
+    multiqueue_put_event, uv_hrtime,
 };
+use core::ffi::c_void;
+
+/// An event handler (`argv_callback`).
+pub type ArgvHandler = unsafe extern "C" fn(argv: *mut *mut c_void);
+
+/// `CREATE_EVENT(multiqueue, handler, args...)`: queue the event on `mq`, or
+/// run the handler at once if `mq` is NULL.
+///
+/// # Safety
+/// `mq` is NULL or a valid queue; `handler` may be called with `args` (here
+/// or later, from the queue), so they must stay valid until it runs.
+pub unsafe fn create_event(mq: *mut MultiQueue, handler: ArgvHandler, args: &[*mut c_void]) {
+    // SAFETY: Event is a C struct of a nullable fn pointer and raw pointers,
+    // for which all zero bits is a valid (empty) value.
+    let mut event: Event = unsafe { core::mem::zeroed() };
+    event.argv[..args.len()].copy_from_slice(args);
+    if mq.is_null() {
+        // SAFETY: caller contract; `event.argv` outlives the call.
+        unsafe { handler(event.argv.as_mut_ptr()) };
+    } else {
+        event.handler = Some(handler);
+        // SAFETY: `mq` is a valid queue (caller contract).
+        unsafe { multiqueue_put_event(mq, event) };
+    }
+}
 
 /// `LOOP_PROCESS_EVENTS(loop, multiqueue, timeout)`.
 ///
