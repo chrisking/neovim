@@ -41,6 +41,11 @@ Changing any of them needs a needs-chris issue.
   `Box`/`Vec` memory never goes to C to be freed, and C memory is never dropped by Rust.
 - `panic = "abort"` in every profile. No unwinding across FFI, no `catch_unwind` workarounds.
 - Where C calls `abort()`/`preserve_exit()`, Rust calls the same C function.
+- **Lua errors never cross Rust frames** (decided in #19, 2026-12-17). LuaJIT raises Lua
+  errors by unwinding, which `panic = "abort"` cannot pass through. A `lua_CFunction` that
+  can raise stays a thin C function that calls ported Rust code. A file that is only such
+  glue (e.g. `lua/base64.c`) is a **C boundary**: `side=C-boundary` in OWNERSHIP, not ported.
+  The design for porting Lua bindings themselves comes before wave 7.
 
 ## 5. Build
 - Cargo workspace in `rust/`, one crate `nvim-rs` built as a `staticlib`

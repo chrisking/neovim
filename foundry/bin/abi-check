@@ -4,7 +4,9 @@
 #     (no new exported functions, no renames);
 #  2. compile nvim/<m>.h (which pulls in the cbindgen prototypes) followed by abi.h
 #     with the real C flags. Conflicting redeclarations are a compile error, so
-#     any difference in types, constness or arity fails.
+#     any difference in types, constness or arity fails;
+#  3. if the crate has abi-data.txt (data symbols the C file exported), each one must
+#     still be in build/bin/nvim with the same size, as writable data.
 # Run from the repo root after a build.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
@@ -51,5 +53,16 @@ for manifest in "${mods[@]}"; do
     echo "FAIL $cmod: prototypes differ from the original C"; echo "$out" | sed 's/^/     /'; fail=1
   fi
   rm -f "$tu"
+  if [[ -f "$dir/abi-data.txt" ]]; then
+    while read -r sym size class; do
+      [[ -z "$sym" || "$sym" == \#* ]] && continue
+      got="$(nm -S -t d build/bin/nvim | awk -v s="$sym" '$4 == s { print $2 + 0, $3 }')"
+      case "$got" in
+        "$size "[BbDd]) echo "ok   $cmod: data symbol $sym ($size bytes, writable)" ;;
+        "") echo "FAIL $cmod: data symbol $sym missing from build/bin/nvim"; fail=1 ;;
+        *) echo "FAIL $cmod: data symbol $sym is '$got', expected $size bytes, class $class"; fail=1 ;;
+      esac
+    done < "$dir/abi-data.txt"
+  fi
 done
 exit "$fail"

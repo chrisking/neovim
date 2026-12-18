@@ -6,19 +6,36 @@ _Last updated: 2026-12-17_
 
 **Wave 0 done (2026-12-17):** infra (#8) and the `math` pilot (#9) are merged. math.c is gone.
 
-**Wave 1 (pure leaves): oracle step.** sha256, base64, lua/base64, linematch, arabic,
-hashtab, garray, api/private/validate, tui/ugrid, event/multiqueue.
+**Wave 1 (pure leaves): port step.** The oracle (#15) and the tooling (#17) are merged.
+Nine of the ten modules are ported, each on its own `port/<module>` branch. Each has
+Rust and C clippy clean, abi-check ok, targeted specs green and a diffrun session
+identical to the pure-C reference 18fe74e2cb (except ugrid, which is TUI-only):
 
-Mutation smoke test done: 133 mutants, 109 killed, 24 survived. All 24 are classified in
-foundry/assess/mutants/SURVIVORS.md. The 4 real gaps now have new oracle tests on
-`oracle/wave1`, each checked to kill its mutant. Next: gate, PR, and one needs-chris
-issue to approve all ten wave 1 oracles. After /approve, port in the order given in
-foundry/plans/wave1.md, validate first.
+| module | branch | diffrun |
+|--------|--------|---------|
+| api/private/validate | port/validate | validate/errors.vim, same |
+| base64 | port/base64 | base64/codec.vim, same |
+| sha256 | port/sha256 | sha256/digests.vim, same |
+| tui/ugrid | port/ugrid | n/a (tui_spec 170 pass) |
+| garray | port/garray | garray/grow.vim, same |
+| arabic | port/arabic | arabic/shape.vim, same |
+| linematch | port/linematch | linematch/random.vim, same |
+| event/multiqueue | port/multiqueue | multiqueue/order.vim, same |
+| hashtab | port/hashtab | hashtab/order.vim, same |
+
+`lua/base64` stays C as a **C boundary** (#19, option 1): it is only Lua glue and now
+calls the Rust base64. RULES.md §4 records the rule.
+
+**One combined PR (#20, option 1):** branch `port/wave1` merges the nine port branches,
+each module still its own commit, with nine evidence packs and one gate on the merged tree.
+
+**Gate passed on `port/wave1` (2026-12-17, 16a48901f2):** functional 10525/80 skip,
+unit 828, old 5029/642/0, abi-check 10 modules + `hash_removed`. PR open, waiting for
+Chris. Meanwhile the wave 2 mutation pool runs (memory-capped, resumable).
 
 In flight:
-- `oracle/wave1`: new specs for arabic, hashtab, multiqueue purge, ugrid, API
-  validation and 3-buffer linematch.
-- `foundry/mutate-tools`: mutate shards/timeouts, `mutant-hunt`, `kill-check`.
+- Wave 2 mutation reports (os/fs, os/shell, os/env, channel, msgpack_rpc/channel, ...).
+- An ASAN mutation slot for memory-class survivors.
 
 ## Open questions for Chris
-- None open.
+- None open (#19 and #20 approved 2026-12-17).

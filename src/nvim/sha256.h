@@ -13,4 +13,4 @@ typedef struct {
   uint8_t buffer[SHA256_BUFFER_SIZE];
 } context_sha256_T;
 
-#include "sha256.h.generated.h"
+#include "sha256.rs.h"  // sha256.c is fully ported: rust/mods/sha256

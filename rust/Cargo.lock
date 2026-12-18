@@ -113,7 +113,70 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-api-private-validate"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-arabic"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-base64"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-event-multiqueue"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-garray"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-hashtab"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-linematch"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-sha256"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-tui-ugrid"
 version = "0.0.0"
 dependencies = [
  "nvim-sys",
@@ -123,7 +186,16 @@ dependencies = [
 name = "nvim-rs"
 version = "0.0.0"
 dependencies = [
+ "nvim-mod-api-private-validate",
+ "nvim-mod-arabic",
+ "nvim-mod-base64",
+ "nvim-mod-event-multiqueue",
+ "nvim-mod-garray",
+ "nvim-mod-hashtab",
+ "nvim-mod-linematch",
  "nvim-mod-math",
+ "nvim-mod-sha256",
+ "nvim-mod-tui-ugrid",
 ]
 
 [[package]]

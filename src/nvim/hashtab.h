@@ -33,4 +33,4 @@ extern char hash_removed;
     } \
   } while (0)
 
-#include "hashtab.h.generated.h"
+#include "hashtab.rs.h"  // hashtab.c is fully ported: rust/mods/hashtab

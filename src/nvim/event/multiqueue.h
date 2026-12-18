@@ -5,7 +5,7 @@
 #include "nvim/event/defs.h"  // IWYU pragma: keep
 #include "nvim/os/time.h"  // IWYU pragma: keep
 
-#include "event/multiqueue.h.generated.h"
+#include "event/multiqueue.rs.h"  // multiqueue.c is fully ported: rust/mods/event_multiqueue
 
 #define multiqueue_put(q, h, ...) \
   do { \
