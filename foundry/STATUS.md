@@ -11,7 +11,7 @@ sha256, ugrid, garray, arabic, linematch, multiqueue, hashtab). `lua/base64` sta
 C boundary (#19). Gate on 16a48901f2: functional 10525/80 skip, unit 828,
 old 5029/642/0.
 
-**Wave 2 (OS, event loop, channels, RPC): port step, 25 of 29 modules in.** The oracle (#24) and the plan
+**Wave 2 (OS, event loop, channels, RPC): port step, 29 of 29 modules in.** The oracle (#24) and the plan
 answers (#25) were approved on 2026-12-18. Modules are stacked on `port/wave2`
 (worktree ../neovim-port-w2), one commit each, for one combined PR (as #20). Each
 module passes clippy, abi-check, its oracle specs and a diffrun session against
@@ -45,6 +45,9 @@ pure C (18fe74e2cb):
 | os/input | os_input/keys.vim, same |
 | os/fs (Linux code, Q13) | os_fs/files.vim, same |
 | os/env (Linux code, Q13; auto/pathdef.h stays included from env.c) | os_env/env.vim, same |
+| msgpack_rpc/channel (Linux code, Q13) | msgpack_channel/rpc.vim, same |
+| channel (Linux code, Q13) | channel/chan.vim, same |
+| os/shell (Linux code, Q13) | os_shell/shell.vim, same |
 
 Shared pieces added to nvim-sys: event-loop helpers (`LOOP_PROCESS_EVENTS_UNTIL`),
 `create_event`, `elog!`/`dlog!`/`ilog!` (plan Q1/Q2) and an `EXITFREE` constant read
@@ -52,7 +55,9 @@ from the C flags (plus a `gcov_flush()` for USE_GCOV builds). Ported crates call
 other directly (wstream/rstream -> stream, proc -> libuv_proc/rstream/stream).
 os/pty_proc_unix keeps C's `cfsetispeed(termios, 38400)` (not `B38400`): glibc
 rejects it and pty jobs start at "speed 0 baud"; the diffrun session pins it.
-Next: msgpack_rpc/channel, channel, os/shell.
+(The header said 25 while the table held 26 rows; corrected.)
+Next: evidence packs for the 29 crates, every diffrun session rerun at the PR head,
+`foundry/bin/gate` on a quiet machine, then the combined PR into rust-port.
 Note for the PR: 4de6d36958 (SAFETY comment moves) also picked up the staged
 deletion of log.c, so that one commit does not build on its own; f7ebf93323
 completes it. Pushed history is not rewritten. The ASAN pass over the memory-only survivors is
