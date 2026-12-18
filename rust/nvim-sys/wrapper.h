@@ -40,3 +40,4 @@
 #include <sys/uio.h>
 #include "nvim/os/fileio.h"
 #include "nvim/os/fs.h"
+#include "nvim/fileio.h"

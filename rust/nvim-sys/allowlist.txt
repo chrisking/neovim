@@ -72,3 +72,7 @@ fn   uv_read_start|uv_read_stop|uv_idle_start|uv_idle_stop|uv_fs_read
 type Loop|loop|uv_async_t|uv_mutex_t
 fn   uv_async_init|uv_async_send|uv_mutex_init|uv_mutex_destroy|uv_mutex_lock|uv_mutex_unlock|uv_stop|uv_walk
 fn   multiqueue_new|multiqueue_new_child|multiqueue_free|multiqueue_purge_events|multiqueue_size|multiqueue_move_events|log_uv_handles
+# os/stdpaths
+type XDGVarType|PathCmpFlags
+var  NameBuff|IObuff|IOSIZE
+fn   concat_fnames_realloc|expand_env_save|memchrsub|memcnt|os_env_exists|os_getenv|path_is_absolute|strtok_r|vim_gettempdir|xmemcpyz|xmemdupz

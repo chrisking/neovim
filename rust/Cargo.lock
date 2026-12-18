@@ -242,6 +242,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-os-stdpaths"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-os-time"
 version = "0.0.0"
 dependencies = [
@@ -291,6 +298,7 @@ dependencies = [
  "nvim-mod-os-dl",
  "nvim-mod-os-fileio",
  "nvim-mod-os-mem",
+ "nvim-mod-os-stdpaths",
  "nvim-mod-os-time",
  "nvim-mod-os-users",
  "nvim-mod-sha256",
