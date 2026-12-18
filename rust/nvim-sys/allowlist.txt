@@ -1,5 +1,6 @@
 # bindgen allowlist, one item per line: <kind> <regex>
-# kind: fn (C functions Rust calls), type, var (globals and #define constants)
+# kind: fn (C functions Rust calls), type, var (globals and #define constants),
+#       opaque (a type Rust only handles by pointer: no fields generated)
 # Keep it tight: everything allowed here becomes reachable from Rust.
 var  OK|FAIL|NOTDONE
 var  FP_(NAN|INFINITE|ZERO|SUBNORMAL|NORMAL)
@@ -41,3 +42,7 @@ fn   loop_poll_events|multiqueue_empty|multiqueue_process_events|os_input_ready
 fn   uv_hrtime|uv_now|uv_clock_gettime|uv_err_name|uv_sleep
 fn   os_getenv_noalloc|strncmp|tzset|localtime_r|strftime|strptime|time|xstrlcpy|xstrlcat
 var  main_loop|got_int|NS_PER_SEC|LOGLVL_ERR|LOGLVL_DBG
+# os/users
+type passwd|uv_uid_t
+opaque expand_T
+fn   setpwent|getpwent|endpwent|getpwnam|getpwuid|getuid|ga_init|ga_grow|ga_clear_strings

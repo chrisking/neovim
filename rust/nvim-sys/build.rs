@@ -41,6 +41,9 @@ fn main() {
             "fn" => b.allowlist_function(pat),
             "type" => b.allowlist_type(pat),
             "var" => b.allowlist_var(pat),
+            // A type Rust only passes by pointer: declared, but its fields
+            // (and everything they pull in) are not generated.
+            "opaque" => b.allowlist_type(pat).opaque_type(pat),
             k => panic!("allowlist.txt: unknown kind {k:?}"),
         };
     }

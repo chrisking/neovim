@@ -30,3 +30,7 @@
 #include "nvim/os/input.h"
 #include "nvim/os/os.h"
 #include "nvim/os/time_defs.h"
+#include <pwd.h>
+#include <unistd.h>
+#include "nvim/cmdexpand_defs.h"
+#include "nvim/garray.h"

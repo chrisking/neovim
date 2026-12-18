@@ -18,5 +18,6 @@ use nvim_mod_math as _;
 use nvim_mod_os_dl as _;
 use nvim_mod_os_mem as _;
 use nvim_mod_os_time as _;
+use nvim_mod_os_users as _;
 use nvim_mod_sha256 as _;
 use nvim_mod_tui_ugrid as _;

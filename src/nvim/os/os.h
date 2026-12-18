@@ -21,7 +21,7 @@ extern char *default_lib_dir;
 #include "os/env.h.generated.h"
 #include "os/mem.rs.h"  // os/mem.c is fully ported: rust/mods/os_mem
 #include "os/stdpaths.h.generated.h"
-#include "os/users.h.generated.h"
+#include "os/users.rs.h"  // os/users.c is fully ported: rust/mods/os_users
 // IWYU pragma: end_exports
 
 #define ENV_LOGFILE "NVIM_LOG_FILE"
