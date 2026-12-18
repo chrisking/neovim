@@ -1,11 +1,18 @@
 " event/stream (+ rstream/wstream once ported): job pipes, chansend, closing
 " stdin, stdin from a regular file (idle-handle path) and from a pipe.
 execute 'source' expand('<sfile>:p:h:h') .. '/lib.vim'
-let g:out = []
-let g:err = []
+let g:out = ['']
+let g:err = ['']
+" on_stdout/on_stderr chunks are readfile-style lists split wherever the OS
+" split the data: merge them (join each chunk's first item to the previous
+" last one) so the result does not depend on chunk boundaries.
+function! Merge(acc, d) abort
+  let a:acc[-1] ..= a:d[0]
+  call extend(a:acc, a:d[1:])
+endfunction
 let g:j = jobstart(['sh', '-c', 'cat; echo done >&2'], {
-      \ 'on_stdout': {j, d, e -> extend(g:out, d)},
-      \ 'on_stderr': {j, d, e -> extend(g:err, d)}})
+      \ 'on_stdout': {j, d, e -> Merge(g:out, d)},
+      \ 'on_stderr': {j, d, e -> Merge(g:err, d)}})
 for s:i in range(200)
   call chansend(g:j, repeat('x', s:i) .. "\n")
 endfor
