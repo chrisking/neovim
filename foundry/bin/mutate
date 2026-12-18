@@ -280,9 +280,13 @@ def _suite_cmd(name):
     return (f"systemd-run --user --scope -q -p MemoryMax={SUITE_MEM} -p MemorySwapMax=0 "
             f"sh -c {shlex.quote(cmd)}")
 
+LAST_FAIL = {"test": "", "log": None}  # last confirmed failure, for the base check message
+
 def _run_once(name, ignore, env=None):
-    """One suite run. Returns ('pass'|'fail'|'timeout'|'oom', failing test name or '')."""
+    """One suite run. Returns ('pass'|'fail'|'timeout'|'oom', failing test name or '').
+    The output of each run is kept in <build>/mutate-<suite>.log."""
     env = env or ENV
+    logf = open(os.path.join(B, f"mutate-{name}.log"), "w")
     if args.asan:  # start with an empty sanitizer log dir
         shutil.rmtree(LOGDIR, ignore_errors=True)
         os.makedirs(LOGDIR)
@@ -301,6 +305,7 @@ def _run_once(name, ignore, env=None):
             break
         last = time.time()
         l = ANSI.sub("", item)
+        logf.write(l)
         tname = failed_test_name(l)
         if tname and tname not in known and tname not in ignore:
             _kill(p)
@@ -332,6 +337,7 @@ def run_suite(name):
         for _ in range(2):
             v2, t2 = _run_once(name, set(), env)
             if v2 == "timeout" or (v2 == "fail" and t2 == tname):
+                LAST_FAIL["test"] = tname
                 return v2  # the same test failed again alone: confirmed kill
         # Passed alone, or the filter matched nothing (can't confirm). Either way,
         # don't count it: overstating kills would overstate the oracle.
@@ -348,8 +354,10 @@ if args.asan:
             v = run_suite(suite)
             kill_strays()
             if v != "pass":
-                sys.exit(f"mutate: unmutated tree is not clean under ASAN/UBSan ({suite}: {v}); "
-                         f"sanitizer logs in {LOGDIR}")
+                sys.exit(f"mutate: unmutated tree is not clean under ASAN/UBSan ({suite}: {v}"
+                         + (f", test: {LAST_FAIL['test']!r}" if LAST_FAIL["test"] else "")
+                         + f"); suite output in {B}/mutate-{suite}.log (the test harness prints "
+                         f"and then deletes the sanitizer logs)")
         open(stamp, "w").close()
 
 # Resume: each finished mutant is appended to <report>.partial.tsv, so a shard that was
