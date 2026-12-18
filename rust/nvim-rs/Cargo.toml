@@ -29,3 +29,4 @@ nvim-mod-os-dl = { path = "../mods/os_dl" }
 nvim-mod-os-time = { path = "../mods/os_time" }
 nvim-mod-os-users = { path = "../mods/os_users" }
 nvim-mod-msgpack-rpc-packer = { path = "../mods/msgpack_rpc_packer" }
+nvim-mod-os-fileio = { path = "../mods/os_fileio" }

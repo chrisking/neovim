@@ -17,6 +17,7 @@ use nvim_mod_linematch as _;
 use nvim_mod_math as _;
 use nvim_mod_msgpack_rpc_packer as _;
 use nvim_mod_os_dl as _;
+use nvim_mod_os_fileio as _;
 use nvim_mod_os_mem as _;
 use nvim_mod_os_time as _;
 use nvim_mod_os_users as _;

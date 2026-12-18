@@ -51,3 +51,7 @@ type PackerBuffer|packer_buffer_t|Object|KeyValuePair|handle_T|Integer|LuaRef
 var  MPACK_ITEM_SIZE
 fn   nlua_funcref_str|api_free_luaref
 opaque Arena
+# os/fileio
+type FileDescriptor|FileOpenFlags|iovec|uv_errno_t
+var  ARENA_BLOCK_SIZE|O_(RDONLY|WRONLY|CREAT|EXCL|TRUNC|APPEND|NOFOLLOW)
+fn   alloc_block|free_block|os_close|os_file_mkdir|os_fsync|os_open|os_open_stdin_fd|os_read|os_readv|os_write|uv_strerror

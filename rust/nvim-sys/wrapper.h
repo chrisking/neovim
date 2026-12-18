@@ -36,3 +36,7 @@
 #include "nvim/garray.h"
 #include "nvim/lua/executor.h"
 #include "nvim/msgpack_rpc/packer_defs.h"
+#include <fcntl.h>
+#include <sys/uio.h>
+#include "nvim/os/fileio.h"
+#include "nvim/os/fs.h"
