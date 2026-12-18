@@ -81,3 +81,37 @@ pub unsafe fn loop_process_events_until(
         }
     }
 }
+
+/// `proc_init()` (static inline in event/proc.h): a Proc with C's designated
+/// initializer values; every other field is zero, as in the compound literal.
+pub fn proc_init(
+    loop_: *mut crate::Loop,
+    type_: crate::ProcType::Type,
+    data: *mut c_void,
+) -> crate::Proc {
+    // SAFETY: all-zero is a valid Proc (plain C data), as the compound
+    // literal leaves unnamed fields zero.
+    let mut p: crate::Proc = unsafe { core::mem::zeroed() };
+    p.type_ = type_;
+    p.data = data;
+    p.loop_ = loop_;
+    p.status = -1;
+    p.out.s.fd = 1; // STDOUT_FILENO
+    p.err.s.fd = 2; // STDERR_FILENO
+    p
+}
+
+/// `proc_get_exepath()` (static inline in event/proc.h).
+///
+/// # Safety
+/// `proc` is valid; `argv` is set when `exepath` is not.
+pub unsafe fn proc_get_exepath(proc: *const crate::Proc) -> *const core::ffi::c_char {
+    // SAFETY: caller contract.
+    let p = unsafe { &*proc };
+    if p.exepath.is_null() {
+        // SAFETY: caller contract.
+        unsafe { *p.argv }
+    } else {
+        p.exepath
+    }
+}

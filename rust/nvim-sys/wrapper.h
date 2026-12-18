@@ -88,3 +88,6 @@ typedef enum {
 #include "nvim/os/shell.h"
 #include "nvim/ex_cmds_defs.h"
 #include <locale.h>
+#include "nvim/event/libuv_proc.h"
+#include "nvim/event/proc.h"
+#include "nvim/eval/typval.h"

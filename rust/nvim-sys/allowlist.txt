@@ -104,3 +104,7 @@ opaque exarg_T
 type nvim_exarg_offsets
 fn   bindtextdomain|textdomain|setlocale|buf_init_isk_chartab|init_isf_chartab|init_isi_chartab|get_cmd_output|maketitle|os_setenv|path_tail_with_sep|semsg|set_helplang_default|skiptowhite|skipwhite|smsg|strncasecmp|time_msg
 opaque FILE|_IO_FILE
+# event/libuv_proc
+type LibuvProc|Proc|proc|ProcType|uv_process_t|uv_process_options_t|uv_stdio_container_t|uv_stdio_flags|uv_process_flags|uv_file
+var  ui_client_forward_stdin
+fn   close|os_free_fullenv|tv_dict_to_env|uv_pipe|uv_spawn

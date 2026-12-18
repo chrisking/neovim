@@ -10,6 +10,7 @@
 use nvim_mod_api_private_validate as _;
 use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
+use nvim_mod_event_libuv_proc as _;
 use nvim_mod_event_loop as _;
 use nvim_mod_event_multiqueue as _;
 use nvim_mod_event_rstream as _;

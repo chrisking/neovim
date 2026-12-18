@@ -1,0 +1,19 @@
+[package]
+name = "nvim-mod-event-libuv-proc"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "event/libuv_proc"
+
+[lib]
+name = "nvim_mod_event_libuv_proc"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
