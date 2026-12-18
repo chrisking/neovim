@@ -11,7 +11,7 @@ sha256, ugrid, garray, arabic, linematch, multiqueue, hashtab). `lua/base64` sta
 C boundary (#19). Gate on 16a48901f2: functional 10525/80 skip, unit 828,
 old 5029/642/0.
 
-**Wave 2 (OS, event loop, channels, RPC): port step, 22 of 29 modules in.** The oracle (#24) and the plan
+**Wave 2 (OS, event loop, channels, RPC): port step, 25 of 29 modules in.** The oracle (#24) and the plan
 answers (#25) were approved on 2026-12-18. Modules are stacked on `port/wave2`
 (worktree ../neovim-port-w2), one commit each, for one combined PR (as #20). Each
 module passes clippy, abi-check, its oracle specs and a diffrun session against
@@ -42,6 +42,9 @@ pure C (18fe74e2cb):
 | os/pty_proc_unix (Linux parent side; child stays in C, Q9) | os_pty_proc/pty.vim, same |
 | event/proc | event_proc/stop.vim, same |
 | log (logmsg + formatting stay in src/nvim/log_shim.c, Q1) | log/logfile.vim, same |
+| os/input | os_input/keys.vim, same |
+| os/fs (Linux code, Q13) | os_fs/files.vim, same |
+| os/env (Linux code, Q13; auto/pathdef.h stays included from env.c) | os_env/env.vim, same |
 
 Shared pieces added to nvim-sys: event-loop helpers (`LOOP_PROCESS_EVENTS_UNTIL`),
 `create_event`, `elog!`/`dlog!`/`ilog!` (plan Q1/Q2) and an `EXITFREE` constant read
@@ -49,7 +52,7 @@ from the C flags (plus a `gcov_flush()` for USE_GCOV builds). Ported crates call
 other directly (wstream/rstream -> stream, proc -> libuv_proc/rstream/stream).
 os/pty_proc_unix keeps C's `cfsetispeed(termios, 38400)` (not `B38400`): glibc
 rejects it and pty jobs start at "speed 0 baud"; the diffrun session pins it.
-Next: os/input, os/fs, os/env, msgpack_rpc/channel, channel, os/shell.
+Next: msgpack_rpc/channel, channel, os/shell.
 Note for the PR: 4de6d36958 (SAFETY comment moves) also picked up the staged
 deletion of log.c, so that one commit does not build on its own; f7ebf93323
 completes it. Pushed history is not rewritten. The ASAN pass over the memory-only survivors is
