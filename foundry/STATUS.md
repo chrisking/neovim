@@ -1,41 +1,29 @@
 # Foundry status
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-18_
 
 ## Where we are
 
-**Wave 0 done (2026-12-17):** infra (#8) and the `math` pilot (#9) are merged. math.c is gone.
+**Wave 0 done (2026-12-17):** infra (#8) and the `math` pilot (#9) are merged.
 
-**Wave 1 (pure leaves): port step.** The oracle (#15) and the tooling (#17) are merged.
-Nine of the ten modules are ported, each on its own `port/<module>` branch. Each has
-Rust and C clippy clean, abi-check ok, targeted specs green and a diffrun session
-identical to the pure-C reference 18fe74e2cb (except ugrid, which is TUI-only):
+**Wave 1 done (2026-12-18):** nine modules ported and merged in #21 (validate, base64,
+sha256, ugrid, garray, arabic, linematch, multiqueue, hashtab). `lua/base64` stays a
+C boundary (#19). Gate on 16a48901f2: functional 10525/80 skip, unit 828,
+old 5029/642/0.
 
-| module | branch | diffrun |
-|--------|--------|---------|
-| api/private/validate | port/validate | validate/errors.vim, same |
-| base64 | port/base64 | base64/codec.vim, same |
-| sha256 | port/sha256 | sha256/digests.vim, same |
-| tui/ugrid | port/ugrid | n/a (tui_spec 170 pass) |
-| garray | port/garray | garray/grow.vim, same |
-| arabic | port/arabic | arabic/shape.vim, same |
-| linematch | port/linematch | linematch/random.vim, same |
-| event/multiqueue | port/multiqueue | multiqueue/order.vim, same |
-| hashtab | port/hashtab | hashtab/order.vim, same |
-
-`lua/base64` stays C as a **C boundary** (#19, option 1): it is only Lua glue and now
-calls the Rust base64. RULES.md §4 records the rule.
-
-**One combined PR (#20, option 1):** branch `port/wave1` merges the nine port branches,
-each module still its own commit, with nine evidence packs and one gate on the merged tree.
-
-**Gate passed on `port/wave1` (2026-12-17, 16a48901f2):** functional 10525/80 skip,
-unit 828, old 5029/642/0, abi-check 10 modules + `hash_removed`. PR open, waiting for
-Chris. Meanwhile the wave 2 mutation pool runs (memory-capped, resumable).
-
-In flight:
-- Wave 2 mutation reports (os/fs, os/shell, os/env, channel, msgpack_rpc/channel, ...).
-- An ASAN mutation slot for memory-class survivors.
+**Wave 2 (OS, event loop, channels, RPC): oracle step** on `oracle/wave2`.
+- Mutation pool over the 28 modules: 686 mutants, 493 killed, 162 survived, 40 equivalent
+  by identical object.
+- Every survivor is triaged in foundry/assess/mutants/SURVIVORS-wave2.md.
+- 32 new or changed spec files. Each kill-check is confirmed: 57 mutants killed.
+- The C bug found by the triage (msgpackdump ext8 length) is fixed on rust-port by
+  decision #23 (option 3). It is recorded in foundry/DIVERGENCE.md.
+- Next: an ASAN pass over the memory-only survivors, the gate on oracle/wave2, then
+  the oracle PR and an approval issue. No wave 2 porting until Chris approves.
+- Draft plan: foundry/plans/wave2.md.
 
 ## Open questions for Chris
-- None open (#19 and #20 approved 2026-12-17).
+- None open (#19, #20 approved 2026-12-17; #23 approved 2026-12-18, option 3).
+- To raise with the oracle PR: test/unit/os/fs_spec.lua `os_readv` tests silently skip
+  (FFI lacks `struct iovec`); fixing that means changing an existing test.
+- test/unit/hashtab_spec.lua (wave 1) is not stylua 2.7.0 clean (formatting only).
