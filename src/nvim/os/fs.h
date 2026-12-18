@@ -9,3 +9,4 @@
 #include "nvim/types_defs.h"  // IWYU pragma: keep
 
 #include "os/fs.h.generated.h"
+#include "os/fs.rs.h"  // the Linux code of os/fs.c: rust/mods/os_fs

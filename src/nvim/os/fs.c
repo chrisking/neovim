@@ -63,6 +63,11 @@
 
 #include "os/fs.c.generated.h"
 
+// On Linux everything here except the Windows-only functions at the end is in
+// rust/mods/os_fs (plan Q13): what this block still compiles is the Windows,
+// Apple and BSD code.
+#ifndef __linux__
+
 #ifdef HAVE_XATTR
 static const char e_xattr_erange[]
   = N_("E1506: Buffer too small to copy xattr value or key");
@@ -1431,6 +1436,8 @@ char *os_realpath(const char *name, char *buf, size_t len)
   uv_fs_req_cleanup(&request);
   return result == kLibuvSuccess ? buf : NULL;
 }
+
+#endif  // __linux__
 
 #ifdef MSWIN
 /// When "fname" is the name of a shortcut (*.lnk) resolve the file it points

@@ -20,6 +20,7 @@ args = "horizontal"
 # C types that are struct tags, not typedefs (e.g. libc's `struct tm`).
 [export.rename]
 "tm" = "struct tm"
+"iovec" = "struct iovec"
 "NvimString" = "String"
 "ObjectTypeT" = "ObjectType"
 "XDGVarTypeT" = "XDGVarType"

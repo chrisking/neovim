@@ -113,3 +113,10 @@ typedef enum {
 #include "nvim/option_vars.h"
 #include "nvim/state.h"
 #include "nvim/os/input.h"
+#include "nvim/os/fs.h"
+#include "nvim/path.h"
+#include "nvim/errors.h"
+#include "nvim/message.h"
+#include <sys/xattr.h>
+#include <sys/uio.h>
+#include <unistd.h>

@@ -126,3 +126,7 @@ fn   do_log_to_file|expand_env|fopen|fclose|fputs|fgets|popen|pclose|strerror|__
 type key_extra|typebuf_T|OptInt
 var  Columns|Rows|State|ch_before_blocking_events|curbuf|current_ui|did_cursorhold|do_profiling|mouse_col|mouse_grid|mouse_row|p_acl|p_mouset|p_ut|silent_mode|state_waiting|typebuf|typebuf_was_filled
 fn   before_blocking|get_mode|get_mouse_button|get_real_state|getout|input_unanswerable|ins_compl_active|ins_compl_autocomplete_elapsed|ins_compl_autocomplete_pending|nlua_is_deferred_safe|prof_input_end|prof_input_start|trans_special|trigger_cursorhold|typebuf_changed
+# os/fs
+type Directory|FileInfo|FileID|PathType|uv_stat_t|uv_dirent_t|uv_uid_t|uv_gid_t|vim_acl_T|nvim_stats_s
+var  EINVAL|EAGAIN|E2BIG|EACCES|ENOTSUP|EPERM|ERANGE|F_GETFD|F_SETFD|FD_CLOEXEC|O_RDWR|e_mkdir|e_noname|g_stats|p_verbose|stdin_fd
+fn   append_path|dir_of_file_exists|emsg|fdopen|getxattr|listxattr|setxattr|get_past_head|gettail_dir|getuid|memcnt|os_getenv|path_skip_sep|path_tail_with_sep|path_with_url|save_abs_path|smsg|uv_chdir|uv_cwd|uv_exepath|uv_fs_access|uv_fs_chmod|uv_fs_chown|uv_fs_close|uv_fs_copyfile|uv_fs_fchmod|uv_fs_fchown|uv_fs_fstat|uv_fs_fsync|uv_fs_lstat|uv_fs_mkdir|uv_fs_mkdtemp|uv_fs_open|uv_fs_realpath|uv_fs_rename|uv_fs_rmdir|uv_fs_scandir|uv_fs_scandir_next|uv_fs_stat|uv_fs_unlink|uv_fs_utime|uv_translate_sys_error|verbose_enter|verbose_leave|xmemcpyz|xmemdupz|xstrchrnul|xstrdup|FullName_save|vim_ispathsep|read|write|readv|abort

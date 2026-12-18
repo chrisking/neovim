@@ -48,3 +48,4 @@ nvim-mod-os-pty-proc-unix = { path = "../mods/os_pty_proc_unix" }
 nvim-mod-event-proc = { path = "../mods/event_proc" }
 nvim-mod-log = { path = "../mods/log" }
 nvim-mod-os-input = { path = "../mods/os_input" }
+nvim-mod-os-fs = { path = "../mods/os_fs" }
