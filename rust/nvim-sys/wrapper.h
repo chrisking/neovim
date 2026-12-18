@@ -78,3 +78,13 @@ typedef enum {
 typedef enum {
   NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
 } nvim_field_offsets;
+
+typedef enum {
+  NVIM_EXARG_ARG_OFFSET = offsetof(exarg_T, arg),
+} nvim_exarg_offsets;
+#include "nvim/option.h"
+#include "nvim/buffer.h"
+#include "nvim/profile.h"
+#include "nvim/os/shell.h"
+#include "nvim/ex_cmds_defs.h"
+#include <locale.h>

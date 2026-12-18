@@ -27,6 +27,7 @@ use nvim_mod_msgpack_rpc_server as _;
 use nvim_mod_msgpack_rpc_unpacker as _;
 use nvim_mod_os_dl as _;
 use nvim_mod_os_fileio as _;
+use nvim_mod_os_lang as _;
 use nvim_mod_os_mem as _;
 use nvim_mod_os_proc as _;
 use nvim_mod_os_signal as _;
