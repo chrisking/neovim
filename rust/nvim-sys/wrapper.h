@@ -100,3 +100,6 @@ typedef enum {
 #include <sys/wait.h>
 #include <sys/ioctl.h>
 #include <errno.h>
+#include "nvim/os/proc.h"
+#include "nvim/main.h"
+#include "nvim/ui_client.h"

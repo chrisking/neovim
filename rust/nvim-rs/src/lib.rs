@@ -13,6 +13,7 @@ use nvim_mod_base64 as _;
 use nvim_mod_event_libuv_proc as _;
 use nvim_mod_event_loop as _;
 use nvim_mod_event_multiqueue as _;
+use nvim_mod_event_proc as _;
 use nvim_mod_event_rstream as _;
 use nvim_mod_event_signal as _;
 use nvim_mod_event_socket as _;

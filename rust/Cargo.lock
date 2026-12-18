@@ -156,6 +156,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-event-proc"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-libuv-proc",
+ "nvim-mod-event-rstream",
+ "nvim-mod-event-stream",
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-event-rstream"
 version = "0.0.0"
 dependencies = [
@@ -346,6 +357,7 @@ dependencies = [
  "nvim-mod-event-libuv-proc",
  "nvim-mod-event-loop",
  "nvim-mod-event-multiqueue",
+ "nvim-mod-event-proc",
  "nvim-mod-event-rstream",
  "nvim-mod-event-signal",
  "nvim-mod-event-socket",

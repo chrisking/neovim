@@ -114,3 +114,7 @@ var  F_GETFL|F_SETFL|O_NONBLOCK|POLLIN|SIGCHLD|SIGCONT|TIOCSWINSZ|EINTR|WNOHANG|
 var  ICRNL|IXON|IUTF8|OPOST|ONLCR|TAB0|NL0|CR0|BS0|VT0|FF0|CS8|CREAD|ISIG|ICANON|IEXTEN|ECHO|ECHOE|ECHOK|ECHOCTL|ECHOKE
 var  VINTR|VQUIT|VERASE|VKILL|VEOF|VEOL|VEOL2|VSTART|VSTOP|VSUSP|VREPRINT|VWERASE|VLNEXT|VMIN|VTIME
 fn   pty_proc_init_child|forkpty|fcntl|dup|ioctl|kill|killpg|poll|ptsname|waitpid|cfsetispeed|cfsetospeed|os_set_cloexec|uv_disable_stdio_inheritance
+# event/proc
+type RStream|stream_read_cb|MultiQueue
+var  SIGHUP|exiting|ui_client_channel_id
+fn   os_exit|os_proc_tree_kill|pty_proc_close|pty_proc_close_master|pty_proc_flush_master|pty_proc_spawn|pty_proc_teardown|shell_free_argv|uv_recv_buffer_size|uv_unref|xrealloc|loop_poll_events

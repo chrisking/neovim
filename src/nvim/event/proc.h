@@ -48,4 +48,4 @@ static inline bool proc_is_stopped(Proc *proc)
   return exited || (proc->stopped_time != 0);
 }
 
-#include "event/proc.h.generated.h"
+#include "event/proc.rs.h"  // proc.c is fully ported: rust/mods/event_proc
