@@ -26,3 +26,4 @@ nvim-mod-event-multiqueue = { path = "../mods/event_multiqueue" }
 nvim-mod-hashtab = { path = "../mods/hashtab" }
 nvim-mod-os-mem = { path = "../mods/os_mem" }
 nvim-mod-os-dl = { path = "../mods/os_dl" }
+nvim-mod-os-time = { path = "../mods/os_time" }

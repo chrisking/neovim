@@ -7,3 +7,6 @@
 // must keep as-is so the names match the C side. They don't silence real warnings.
 
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
+
+pub mod event;
+pub mod log;

@@ -21,3 +21,12 @@
 #include "xdiff/xdiff.h"
 #include "nvim/event/defs.h"
 #include "nvim/hashtab_defs.h"
+#include <string.h>
+#include <time.h>
+#include "nvim/event/loop.h"
+#include "nvim/event/multiqueue.h"
+#include "nvim/globals.h"
+#include "nvim/main.h"
+#include "nvim/os/input.h"
+#include "nvim/os/os.h"
+#include "nvim/os/time_defs.h"

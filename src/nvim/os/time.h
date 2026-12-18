@@ -6,4 +6,4 @@
 
 #include "nvim/os/time_defs.h"  // IWYU pragma: keep
 
-#include "os/time.h.generated.h"
+#include "os/time.rs.h"  // os/time.c is fully ported: rust/mods/os_time

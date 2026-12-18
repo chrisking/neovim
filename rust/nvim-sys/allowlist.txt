@@ -35,3 +35,9 @@ fn   uv_get_total_memory
 # os/dl
 type uv_lib_t
 fn   uv_dlopen|uv_dlclose|uv_dlsym|uv_dlerror|semsg
+# os/time (and the event-loop helpers in nvim-sys/src/event.rs)
+type Loop|tm|time_t|Timestamp|uv_timespec64_t|uv_clock_id
+fn   loop_poll_events|multiqueue_empty|multiqueue_process_events|os_input_ready
+fn   uv_hrtime|uv_now|uv_clock_gettime|uv_err_name|uv_sleep
+fn   os_getenv_noalloc|strncmp|tzset|localtime_r|strftime|strptime|time|xstrlcpy|xstrlcat
+var  main_loop|got_int|NS_PER_SEC|LOGLVL_ERR|LOGLVL_DBG
