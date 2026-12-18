@@ -273,6 +273,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-os-signal"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-event-signal",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-os-stdpaths"
 version = "0.0.0"
 dependencies = [
@@ -333,6 +341,7 @@ dependencies = [
  "nvim-mod-os-fileio",
  "nvim-mod-os-mem",
  "nvim-mod-os-proc",
+ "nvim-mod-os-signal",
  "nvim-mod-os-stdpaths",
  "nvim-mod-os-time",
  "nvim-mod-os-users",

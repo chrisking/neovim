@@ -41,3 +41,4 @@ nvim-mod-os-proc = { path = "../mods/os_proc" }
 nvim-mod-msgpack-rpc-unpacker = { path = "../mods/msgpack_rpc_unpacker" }
 nvim-mod-event-socket = { path = "../mods/event_socket" }
 nvim-mod-msgpack-rpc-server = { path = "../mods/msgpack_rpc_server" }
+nvim-mod-os-signal = { path = "../mods/os_signal" }

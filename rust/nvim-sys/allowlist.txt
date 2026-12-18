@@ -93,3 +93,8 @@ fn   os_path_exists|os_remove|path_tail|try_getdigits|uv_accept|uv_freeaddrinfo|
 # msgpack_rpc/server
 type VimVarIndex
 fn   channel_from_connection|fix_fname|ga_clear|get_vim_var_str|os_get_pid|os_unsetenv|set_vim_var_string|xcalloc
+# os/signal
+var  SIG_SETMASK|SIGHUP|SIGPIPE|SIGPWR|SIGQUIT|SIGTSTP|SIGUSR1|SIGWINCH|curbuf|v_dying|p_awa
+opaque buf_T
+type auto_event|event_T|sigset_t|nvim_field_offsets
+fn   apply_autocmds|autowrite_all|ml_sync_all|preserve_exit|pthread_sigmask|set_vim_var_nr|sigemptyset

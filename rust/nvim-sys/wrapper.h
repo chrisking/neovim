@@ -67,3 +67,14 @@ typedef enum {
 } nvim_uv_pipe_flags;
 #include "nvim/channel.h"
 #include "nvim/eval/vars.h"
+#include "nvim/autocmd.h"
+#include "nvim/ex_cmds2.h"
+#include "nvim/memline.h"
+#include "nvim/buffer_defs.h"
+#include <pthread.h>
+
+// Field offsets in structs that stay opaque to Rust (buf_T pulls in types
+// whose flexible array members bindgen's output cannot compile).
+typedef enum {
+  NVIM_BUF_B_FNAME_OFFSET = offsetof(buf_T, b_fname),
+} nvim_field_offsets;
