@@ -140,9 +140,33 @@ that survived.
   - os/fs.c:463: assert-only.
   - msgpack_rpc/channel.c:537: log-only.
 - MEMORY-ONLY mutants (deleted frees and closes; see the appendices) can only be killed under
-  ASAN/LSan. They are queued for `foundry/bin/mutate --asan --survivors`. Results will be added
-  here; they don't block the oracle, because the test suites can't observe them without a
+  ASAN/LSan. They don't block the oracle, because the test suites can't observe them without a
   sanitizer.
+
+  **ASAN/UBSan results (2026-12-18, `foundry/bin/mutate --asan --survivors`, base 43017252d8,
+  functional + old tests, two slots, 08:03-11:02):** 16 of 21 killed.
+  - Killed (16): signal.c:88, :92, :98 (the :98 flake noted in Appendix B is gone); socket.c:170;
+    proc.c:93; dl.c:51, :59; log.c:85; wstream.c:181; fs.c:402; libuv_proc.c:175;
+    msgpack_rpc/channel.c:270; msgpack_rpc/server.c:146; input.c:163 (stack-buffer-overflow);
+    stdpaths.c:141; stream.c:34.
+  - Survived (5), with reasons:
+    - socket.c:352, delete and const variants of the wait-for-close after a failed connect. No
+      suite test fails a connect and keeps the loop alive long enough for the stale handle to
+      matter. The ASAN probe in Appendix C (two `sockconnect('tcp', 'localhost:<closed port>')`
+      calls, then exit) would be a new oracle test. Proposed for a later oracle round; it needs
+      Chris's approval.
+    - proc.c:83, `uv_close(&proc->in.uv.pipe)` deleted. The stdin pipe of a stopped job stays
+      open until loop_close's uv_walk closes it at exit, so neither ASAN nor LSan sees it.
+      EQUIVALENT in practice.
+    - os/env.c:938, `xfree(kos_env_path)` deleted in vim_getenv. A leak only when $VIMRUNTIME is
+      unset and $VIM is set to a directory that has a `runtime` subdirectory. The suites always
+      set $VIMRUNTIME. The os_env/env.vim diffrun session takes this path (behaviour, not the
+      leak). LSan would need a test that unsets $VIMRUNTIME; proposed with the socket test.
+    - wstream.c:122, `wstream_release_wbuffer(buffer)` deleted on the write-error path. The
+      error path needs a failed `uv_write` (peer gone with data queued). No test reaches it.
+      Leak only.
+  The port keeps all five lines' behaviour (the frees and closes are all present in the Rust
+  code).
 
 ## 5. Found along the way
 - **C bug, fixed on rust-port (#23, option 3):** `mpack_ext()` left out the ext8 length byte,
