@@ -12,6 +12,7 @@ use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
 use nvim_mod_event_multiqueue as _;
 use nvim_mod_event_signal as _;
+use nvim_mod_event_stream as _;
 use nvim_mod_event_time as _;
 use nvim_mod_garray as _;
 use nvim_mod_hashtab as _;

@@ -60,3 +60,19 @@ macro_rules! dlog {
         }
     };
 }
+
+/// `ILOG(...)` for Rust. Like C, compiled in only for Debug builds.
+#[macro_export]
+macro_rules! ilog {
+    ($func:literal, $($arg:tt)*) => {
+        if cfg!(debug_assertions) {
+            $crate::log::logmsg_str(
+                $crate::LOGLVL_INF as ::core::ffi::c_int,
+                ::core::ffi::CStr::from_bytes_with_nul(concat!($func, "\0").as_bytes()).unwrap(),
+                line!(),
+                true,
+                &::std::format!($($arg)*),
+            );
+        }
+    };
+}

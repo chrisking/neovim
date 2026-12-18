@@ -58,3 +58,7 @@ fn   alloc_block|free_block|os_close|os_file_mkdir|os_fsync|os_open|os_open_stdi
 # event/time, event/signal
 type TimeWatcher|time_watcher|time_cb|SignalWatcher|signal_watcher|signal_cb|signal_close_cb|uv_timer_t|uv_signal_t|uv_handle_t
 fn   uv_timer_init|uv_timer_start|uv_timer_stop|uv_update_time|uv_close|uv_signal_init|uv_signal_start|uv_signal_stop
+# event/stream
+type Stream|stream|stream_close_cb|uv_pipe_t|uv_stream_t|uv_loop_t|uv_handle_type|uv_run_mode|uv_idle_t
+fn   uv_loop_init|uv_pipe_init|uv_pipe_open|uv_stream_set_blocking|uv_run|uv_loop_close|uv_guess_handle|uv_idle_init|uv_stream_get_write_queue_size|uv_is_closing
+var  exiting|LOGLVL_INF
