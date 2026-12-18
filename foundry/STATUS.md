@@ -29,9 +29,9 @@ calls the Rust base64. RULES.md §4 records the rule.
 **One combined PR (#20, option 1):** branch `port/wave1` merges the nine port branches,
 each module still its own commit, with nine evidence packs and one gate on the merged tree.
 
-Next: the wave 2 mutation pool (8 slots) is still running, so the machine isn't quiet.
-When it finishes, run foundry/bin/gate on `port/wave1`, fill
-in the evidence packs and open the PR.
+**Gate passed on `port/wave1` (2026-12-17, 16a48901f2):** functional 10525/80 skip,
+unit 828, old 5029/642/0, abi-check 10 modules + `hash_removed`. PR open, waiting for
+Chris. Meanwhile the wave 2 mutation pool runs (memory-capped, resumable).
 
 In flight:
 - Wave 2 mutation reports (os/fs, os/shell, os/env, channel, msgpack_rpc/channel, ...).
