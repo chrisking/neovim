@@ -11,7 +11,7 @@ sha256, ugrid, garray, arabic, linematch, multiqueue, hashtab). `lua/base64` sta
 C boundary (#19). Gate on 16a48901f2: functional 10525/80 skip, unit 828,
 old 5029/642/0.
 
-**Wave 2 (OS, event loop, channels, RPC): port step, 17 of 29 modules in.** The oracle (#24) and the plan
+**Wave 2 (OS, event loop, channels, RPC): port step, 21 of 29 modules in.** The oracle (#24) and the plan
 answers (#25) were approved on 2026-12-18. Modules are stacked on `port/wave2`
 (worktree ../neovim-port-w2), one commit each, for one combined PR (as #20). Each
 module passes clippy, abi-check, its oracle specs and a diffrun session against
@@ -37,11 +37,18 @@ pure C (18fe74e2cb):
 | event/socket | event_socket/servers.vim, same |
 | msgpack_rpc/server | msgpack_server/list.vim, same |
 | os/signal | os_signal/signals.vim + autowrite.vim, same |
+| os/lang (Linux code, Q13) | os_lang/language.vim, same |
+| event/libuv_proc | event_libuv_proc/spawn.vim, same |
+| os/pty_proc_unix (Linux parent side; child stays in C, Q9) | os_pty_proc/pty.vim, same |
+| event/proc | event_proc/stop.vim, same |
 
 Shared pieces added to nvim-sys: event-loop helpers (`LOOP_PROCESS_EVENTS_UNTIL`),
 `create_event`, `elog!`/`dlog!`/`ilog!` (plan Q1/Q2) and an `EXITFREE` constant read
-from the C flags. Ported crates call each other directly (wstream/rstream -> stream).
-Next: os/lang, event/libuv_proc, os/pty_proc_unix (parent half), event/proc, log (plan order (a)). The ASAN pass over the memory-only survivors is
+from the C flags (plus a `gcov_flush()` for USE_GCOV builds). Ported crates call each
+other directly (wstream/rstream -> stream, proc -> libuv_proc/rstream/stream).
+os/pty_proc_unix keeps C's `cfsetispeed(termios, 38400)` (not `B38400`): glibc
+rejects it and pty jobs start at "speed 0 baud"; the diffrun session pins it.
+Next: log, os/input, os/fs, os/env, msgpack_rpc/channel, channel, os/shell. The ASAN pass over the memory-only survivors is
 running on two slots.
 
 ## Open questions for Chris
