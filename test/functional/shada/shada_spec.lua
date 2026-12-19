@@ -338,6 +338,27 @@ describe('ShaDa support code', function()
       t.ok(oldfiles[1] == file or oldfiles[1] == file_upper)
     end
   end)
+
+  it('deduplicates a short path and the same path with a trailing slash', function()
+    -- Both names hash the same only if hash_path_t() stops at the trailing
+    -- separator of a one-char component. Use a top-level path: the default
+    -- 'shada' excludes /tmp, and the file need not exist.
+    skip(is_os('win'), 'POSIX path')
+    nvim_command('edit /q')
+    api.nvim_buf_set_lines(0, 0, -1, true, { '1' })
+    nvim_command('mark a')
+    nvim_command(('wshada! %s'):format(dirshada))
+    nvim_command('bw!')
+    nvim_command('edit /q/')
+    api.nvim_buf_set_lines(0, 0, -1, true, { '123' })
+    nvim_command('mark b')
+    nvim_command(('wshada %s'):format(dirshada))
+    nvim_command('bw!')
+    nvim_command(('rshada! %s'):format(dirshada))
+    local oldfiles = api.nvim_get_vvar('oldfiles')
+    eq(1, #oldfiles)
+    t.ok(oldfiles[1] == '/q' or oldfiles[1] == '/q/')
+  end)
 end)
 
 describe('ShaDa support code', function()

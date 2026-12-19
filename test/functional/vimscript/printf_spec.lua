@@ -99,3 +99,30 @@ describe('printf()', function()
     check_printf('function("tr", ["a"])')
   end)
 end)
+
+describe('printf() errors and precision', function()
+  setup(clear)
+
+  it('E1510 names the whole positional precision index', function()
+    eq(
+      'Vim(call):E1510: Value too large: 2000000',
+      pcall_err(command, "call printf('%1$.*2000000$d', 1, 2)")
+    )
+  end)
+
+  it('E1510 names the positional field width argument', function()
+    eq(
+      'Vim(call):E1510: Value too large: 2',
+      pcall_err(command, "call printf('%1$*2$d', 1, 2000000)")
+    )
+  end)
+
+  it('E1510 for a large * field width does not include following text', function()
+    eq('Vim(call):E1510: Value too large: ', pcall_err(command, "call printf('%*d9', 2000000, 1)"))
+  end)
+
+  it('does not limit %e precision by the exponent', function()
+    eq(107, eval("strlen(printf('%.100e', 1.0e300))"))
+    eq(107, eval("strlen(printf('%.100E', 1.0e300))"))
+  end)
+end)

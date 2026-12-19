@@ -493,3 +493,19 @@ TestHL2        xxx guibg=Green
     )
   end)
 end)
+
+describe(':verbose', function()
+  t.before_each(clear)
+
+  it('truncates a long return value whose first character has many composing chars', function()
+    exec([[
+      function! F()
+        return "a" .. repeat("\u0301", 239) .. "b" .. repeat("\u0301", 5000) .. repeat("x", 100)
+      endfunction
+    ]])
+    local out = exec_capture('12verbose call F()')
+    n.assert_alive()
+    -- The quote, "a" and 239 composing chars fill the 480-byte buffer exactly.
+    t.matches("\nF returning 'a" .. ('\204\129'):rep(238) .. '<cc>\n', out)
+  end)
+end)
