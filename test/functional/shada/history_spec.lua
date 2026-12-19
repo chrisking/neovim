@@ -290,4 +290,27 @@ describe('ShaDa support code', function()
     local err = pcall_err(nvim_command, '~&')
     eq('Vim(~):E33: No previous substitute regular expression', err)
   end)
+
+  -- :rshada used to resize the history tables (init_history() via
+  -- hist_get_array()) in the middle of merging them, so the mergers for the
+  -- later history types read freed entries.
+  it('merges every history type correctly after &history shrank', function()
+    nvim_command("set shada='0 history=10")
+    for i = 1, 8 do
+      fn.histadd('/', 'search' .. i)
+      fn.histadd(':', 'cmd' .. i)
+      fn.histadd('=', 'expr' .. i)
+      fn.histadd('@', 'input' .. i)
+    end
+    nvim_command('wshada!')
+    nvim_command('set history=3')
+    nvim_command('rshada')
+    for _, h in ipairs({ { ':', 'cmd' }, { '/', 'search' }, { '=', 'expr' }, { '@', 'input' } }) do
+      eq(
+        { h[2] .. '6', h[2] .. '7', h[2] .. '8' },
+        { fn.histget(h[1], -3), fn.histget(h[1], -2), fn.histget(h[1], -1) }
+      )
+    end
+    assert_alive()
+  end)
 end)
