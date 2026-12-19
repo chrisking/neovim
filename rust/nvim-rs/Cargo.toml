@@ -53,3 +53,4 @@ nvim-mod-os-env = { path = "../mods/os_env" }
 nvim-mod-msgpack-rpc-channel = { path = "../mods/msgpack_rpc_channel" }
 nvim-mod-channel = { path = "../mods/channel" }
 nvim-mod-os-shell = { path = "../mods/os_shell" }
+nvim-mod-profile = { path = "../mods/profile" }

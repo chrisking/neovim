@@ -11,4 +11,4 @@
   if (time_fd != NULL) time_msg(s, NULL); \
 } while (0)
 
-#include "profile.h.generated.h"
+#include "profile.rs.h"  // profile.c is fully ported: rust/mods/profile

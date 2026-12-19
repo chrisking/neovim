@@ -176,3 +176,41 @@ typedef enum {
 typedef enum {
   NVIM_WIN_W_CURSOR_LNUM_OFFSET = offsetof(win_T, w_cursor.lnum),
 } nvim_win_offsets;
+#include "nvim/runtime.h"
+#include "nvim/eval/userfunc.h"
+#include "nvim/debugger.h"
+#include "nvim/hashtab.h"
+#include "nvim/keycodes.h"
+// profile: ufunc_T, funccall_T and expand_T stay opaque to Rust (ufunc_T ends
+// in a flexible array, funccall_T embeds dicts and lists); offsets of the
+// fields profile.c uses.
+typedef enum {
+  NVIM_UF_LINES_OFFSET = offsetof(ufunc_T, uf_lines),
+  NVIM_UF_PROFILING_OFFSET = offsetof(ufunc_T, uf_profiling),
+  NVIM_UF_PROF_INITIALIZED_OFFSET = offsetof(ufunc_T, uf_prof_initialized),
+  NVIM_UF_TM_COUNT_OFFSET = offsetof(ufunc_T, uf_tm_count),
+  NVIM_UF_TM_TOTAL_OFFSET = offsetof(ufunc_T, uf_tm_total),
+  NVIM_UF_TM_SELF_OFFSET = offsetof(ufunc_T, uf_tm_self),
+  NVIM_UF_TM_CHILDREN_OFFSET = offsetof(ufunc_T, uf_tm_children),
+  NVIM_UF_TML_COUNT_OFFSET = offsetof(ufunc_T, uf_tml_count),
+  NVIM_UF_TML_TOTAL_OFFSET = offsetof(ufunc_T, uf_tml_total),
+  NVIM_UF_TML_SELF_OFFSET = offsetof(ufunc_T, uf_tml_self),
+  NVIM_UF_TML_START_OFFSET = offsetof(ufunc_T, uf_tml_start),
+  NVIM_UF_TML_CHILDREN_OFFSET = offsetof(ufunc_T, uf_tml_children),
+  NVIM_UF_TML_WAIT_OFFSET = offsetof(ufunc_T, uf_tml_wait),
+  NVIM_UF_TML_IDX_OFFSET = offsetof(ufunc_T, uf_tml_idx),
+  NVIM_UF_TML_EXECED_OFFSET = offsetof(ufunc_T, uf_tml_execed),
+  NVIM_UF_SCRIPT_CTX_OFFSET = offsetof(ufunc_T, uf_script_ctx),
+  NVIM_UF_NAME_OFFSET = offsetof(ufunc_T, uf_name),
+  NVIM_FC_FUNC_OFFSET = offsetof(funccall_T, fc_func),
+  NVIM_FC_PROF_CHILD_OFFSET = offsetof(funccall_T, fc_prof_child),
+  NVIM_XP_PATTERN_OFFSET = offsetof(expand_T, xp_pattern),
+  NVIM_XP_CONTEXT_OFFSET = offsetof(expand_T, xp_context),
+} nvim_profile_offsets;
+// The xp_context values are an anonymous enum; named copy for bindgen.
+typedef enum {
+  NVIM_EXPAND_NOTHING = EXPAND_NOTHING,
+  NVIM_EXPAND_FILES = EXPAND_FILES,
+  NVIM_EXPAND_USER_FUNC = EXPAND_USER_FUNC,
+  NVIM_EXPAND_PROFILE = EXPAND_PROFILE,
+} nvim_expand_context;

@@ -44,5 +44,6 @@ use nvim_mod_os_signal as _;
 use nvim_mod_os_stdpaths as _;
 use nvim_mod_os_time as _;
 use nvim_mod_os_users as _;
+use nvim_mod_profile as _;
 use nvim_mod_sha256 as _;
 use nvim_mod_tui_ugrid as _;
