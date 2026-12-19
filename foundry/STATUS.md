@@ -16,20 +16,26 @@ Gate on 4767ef5a9e: functional 10570/80 skip, unit 840, old 5029/642/0; 303 func
 in Rust, 7 stay in C (platform-only, the logmsg shim, the pty child). Evidence packs
 are in foundry/evidence/.
 
-**Wave 3 (13 modules): oracle merged (#29, #30); port step**, on `port/wave3`
-(worktree ../neovim-port-w3).
-- Ported and integrated: profile, fuzzy, cmdhist, digraph, keycodes (keycodes_table.c
-  stays a C boundary), map + map_glyph_cache, charset, path, mbyte.
-- In progress: strings, memory (agents), then message last (plan Q12).
-- Integrated checks at 38ca1edabd: unit 840, oldtest 5029/0 errors, every wave 3
-  diffrun session `same`.
-- C bugs found by porting, all upstream too, fixed in C on `oracle/wave3-cbugs` with a
-  test and a DIVERGENCE.md row each and merged into port/wave3:
-  #28 (usercmd, 'comments', keymap_unload, trunc_string), #33 (histget INT_MIN; the
-  :rshada use-after-free is fixed on port/wave3), #34 (mapset long lhs, 'cinoptions',
-  'path' `**N`). The C-fix PR is still to open.
-- Timing above the 5% line (plan Q7): mbyte toupper()/tolower() about +9% (lost LTO
-  inlining across the C/Rust boundary). Re-measure on a quiet machine for the PR.
+**Wave 3 (13 modules): ported; port PR open** from `port/wave3` (worktree
+../neovim-port-w3). Oracle merged in #29 (approved in #30).
+- All 13 modules in Rust: profile, fuzzy, cmdhist, digraph, keycodes, map,
+  map_glyph_cache, charset, path, mbyte, strings, memory, message. That is 576
+  functions (468 plus 105 map instantiations plus 3 printf entry points).
+- New C boundary files (OWNERSHIP `C-boundary`): keycodes_table.c (Q5),
+  strings_printf_shim.c and message_shim.c (Q1), memory_exitfree.c (Q3).
+- Every wave 0–3 diffrun session (52) is identical to pure C at the head. Evidence
+  packs are in foundry/evidence/ (13 new).
+- C bugs found by porting, all upstream too, each fixed with a test and a
+  DIVERGENCE.md row:
+  - #28, #33 and #34 (8 bugs) in PR #36;
+  - #35 (printf negative `*` width) in PR #38;
+  - #33 `:rshada` use-after-free in PR #41.
+
+  All three PRs are merged.
+- **Open before wave 3 counts as resolved: #40.** `json_encode()` is about 21% slower
+  than C. About 2/3 of that is the two-pass printf shim path and 1/3 is
+  `utf_printable`. Chris chose to accept it for the PR (`/approve a`) and pick it up
+  before declaring wave 3 done. All other timing cases are within 5% or faster.
 - Still reachable upstream aborts (strict getdigits_int on user input), not in wave 3
   modules: `:sign place 2147483648`, and similar parses in syntax.c, diff.c, window.c,
   spellfile.c, change.c, debugger.c. Recorded for their waves.
