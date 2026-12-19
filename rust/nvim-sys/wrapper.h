@@ -381,3 +381,89 @@ typedef enum {
 } nvim_mbyte_offsets;
 #include "nvim/plines.h"
 #include "nvim/memfile.h"
+#include "nvim/api/private/helpers.h"
+#include "nvim/autocmd.h"
+#include "nvim/dialog.h"
+#include "nvim/eval/typval.h"
+#include "nvim/ex_eval.h"
+#include "nvim/ex_getln.h"
+#include "nvim/fileio.h"
+#include "nvim/grid.h"
+#include "nvim/highlight.h"
+#include "nvim/highlight_group.h"
+#include "nvim/indent.h"
+#include "nvim/input.h"
+#include "nvim/mouse.h"
+#include "nvim/register.h"
+#include "nvim/runtime.h"
+#include "nvim/state.h"
+#include "nvim/ui.h"
+#include "nvim/ui_compositor.h"
+#include "options_keysets.generated.h"
+// message: constants from #defines and anonymous enums, named for bindgen.
+typedef enum {
+  NVIM_MSG_MB_MAXCHAR = MB_MAXCHAR,
+  NVIM_MSG_MB_MAXBYTES = MB_MAXBYTES,
+  NVIM_MSG_MAX_SCHAR_SIZE = MAX_SCHAR_SIZE,
+  NVIM_MSG_MSG_BUF_LEN = MSG_BUF_LEN,
+  NVIM_MSG_MODE_CMDLINE = MODE_CMDLINE,
+  NVIM_MSG_MODE_HITRETURN = MODE_HITRETURN,
+  NVIM_MSG_MODE_ASKMORE = MODE_ASKMORE,
+  NVIM_MSG_MODE_SETWSIZE = MODE_SETWSIZE,
+  NVIM_MSG_MODE_EXTERNCMD = MODE_EXTERNCMD,
+  NVIM_MSG_UPD_VALID = UPD_VALID,
+  NVIM_MSG_UPD_NOT_VALID = UPD_NOT_VALID,
+  NVIM_MSG_FLUSH_MINIMAL = FLUSH_MINIMAL,
+  NVIM_MSG_MOUSE_SETPOS = MOUSE_SETPOS,
+  NVIM_MSG_AUGROUP_ALL = AUGROUP_ALL,
+  NVIM_MSG_ZINDEX_MESSAGES = kZIndexMessages,
+  NVIM_MSG_K_IGNORE = K_IGNORE,
+  NVIM_MSG_K_EVENT = K_EVENT,
+  NVIM_MSG_K_BS = K_BS,
+  NVIM_MSG_K_UP = K_UP,
+  NVIM_MSG_K_DOWN = K_DOWN,
+  NVIM_MSG_K_PAGEUP = K_PAGEUP,
+  NVIM_MSG_K_PAGEDOWN = K_PAGEDOWN,
+  NVIM_MSG_K_LEFTMOUSE = K_LEFTMOUSE,
+  NVIM_MSG_K_LEFTDRAG = K_LEFTDRAG,
+  NVIM_MSG_K_LEFTRELEASE = K_LEFTRELEASE,
+  NVIM_MSG_K_MIDDLEMOUSE = K_MIDDLEMOUSE,
+  NVIM_MSG_K_MIDDLEDRAG = K_MIDDLEDRAG,
+  NVIM_MSG_K_MIDDLERELEASE = K_MIDDLERELEASE,
+  NVIM_MSG_K_RIGHTMOUSE = K_RIGHTMOUSE,
+  NVIM_MSG_K_RIGHTDRAG = K_RIGHTDRAG,
+  NVIM_MSG_K_RIGHTRELEASE = K_RIGHTRELEASE,
+  NVIM_MSG_K_X1MOUSE = K_X1MOUSE,
+  NVIM_MSG_K_X2MOUSE = K_X2MOUSE,
+  NVIM_MSG_K_MOUSELEFT = K_MOUSELEFT,
+  NVIM_MSG_K_MOUSERIGHT = K_MOUSERIGHT,
+  NVIM_MSG_K_MOUSEDOWN = K_MOUSEDOWN,
+  NVIM_MSG_K_MOUSEUP = K_MOUSEUP,
+  NVIM_MSG_K_MOUSEMOVE = K_MOUSEMOVE,
+  NVIM_MSG_MOD_MASK_SHIFT = MOD_MASK_SHIFT,
+  NVIM_MSG_KS_MODIFIER = KS_MODIFIER,
+  NVIM_MSG_K_SPECIAL = K_SPECIAL,
+  NVIM_MSG_KS_SPECIAL = KS_SPECIAL,
+  NVIM_MSG_KS_ZERO = KS_ZERO,
+  NVIM_MSG_K_ZERO = K_ZERO,
+  NVIM_MSG_KEYSET_MOPT_WAIT = KEYSET_OPTIDX_mopt__wait,
+  NVIM_MSG_KEYSET_MOPT_HISTORY = KEYSET_OPTIDX_mopt__history,
+  NVIM_MSG_BO_FLAG_SHELL = kOptBoFlagShell,
+  NVIM_MSG_BO_FLAG_MESS = kOptBoFlagMess,
+  NVIM_MSG_RDB_FLAG_NOTHROTTLE = kOptRdbFlagNothrottle,
+  NVIM_MSG_SHM_TRUNC = kShmTrunc,
+  NVIM_MSG_SHM_TRUNCALL = kShmTruncall,
+  NVIM_MSG_OPT_MESSAGESOPT = kOptMessagesopt,
+} nvim_message_consts;
+// message: fields of win_T, buf_T and exarg_T, which stay opaque to Rust.
+typedef enum {
+  NVIM_MSG_WIN_W_P_LCS_CHARS_OFFSET = offsetof(win_T, w_p_lcs_chars),
+  NVIM_MSG_WIN_W_P_FCS_CHARS_OFFSET = offsetof(win_T, w_p_fcs_chars),
+  NVIM_MSG_WIN_W_P_LIST_OFFSET = offsetof(win_T, w_p_list),
+  NVIM_MSG_BUF_B_P_TS_OFFSET = offsetof(buf_T, b_p_ts),
+  NVIM_MSG_BUF_B_P_VTS_ARRAY_OFFSET = offsetof(buf_T, b_p_vts_array),
+  NVIM_MSG_EXARG_ARG_OFFSET = offsetof(exarg_T, arg),
+  NVIM_MSG_EXARG_ADDR_COUNT_OFFSET = offsetof(exarg_T, addr_count),
+  NVIM_MSG_EXARG_LINE2_OFFSET = offsetof(exarg_T, line2),
+  NVIM_MSG_EXARG_SKIP_OFFSET = offsetof(exarg_T, skip),
+} nvim_message_offsets;

@@ -49,6 +49,9 @@ fn main() {
     }
     // Defines that change behaviour but have no value bindgen can see.
     let exitfree = clang_args.iter().any(|a| a == "-DEXITFREE");
+    let abort_internal = clang_args
+        .iter()
+        .any(|a| a == "-DABORT_ON_INTERNAL_ERROR" || a.starts_with("-DABORT_ON_INTERNAL_ERROR="));
     let gcov = clang_args.iter().any(|a| a == "-DUSE_GCOV");
     let unit_testing = clang_args.iter().any(|a| a == "-DUNIT_TESTING");
     let gcov_flush = if gcov {
@@ -88,6 +91,9 @@ fn main() {
         format!(
             "/// C's EXITFREE (sanitizer and IWYU builds): free everything at exit.\n\
              pub const EXITFREE: bool = {exitfree};\n\
+             /// C's ABORT_ON_INTERNAL_ERROR (no build defines it): iemsg() and\n\
+             /// siemsg() abort after the message.\n\
+             pub const ABORT_ON_INTERNAL_ERROR: bool = {abort_internal};\n\
              {gcov_flush}\
              {unit_testing_macros}"
         ),

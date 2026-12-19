@@ -13,6 +13,7 @@ pub mod abi;
 pub mod ascii;
 pub mod event;
 pub mod intl;
+pub mod keyset;
 pub mod log;
 pub mod map;
 pub mod mbyte;

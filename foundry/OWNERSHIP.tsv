@@ -56,6 +56,7 @@ path	3	A	2493	90.2	C	assessed	-
 digraph	3	A	2227	97.8	C	assessed	-	
 mbyte	3	B	3064	84.8	C	assessed	-	
 message	3	A	3799	94.7	C	assessed	-	
+message_shim	3	A	183	-	C-boundary	c-boundary	-	the 8 exported C-variadics (smsg, smsg_keep, semsg, semsg_multiline, siemsg, msg_schedule_semsg, msg_schedule_semsg_multiline, swmsg) + static semsgv and their buffers stay C (plan Q1); format, then call Rust message
 buffer_updates	4	A	419	97.0	C	assessed	-	
 extmark	4	A	798	99.5	C	assessed	-	
 decoration_provider	4	A	362	92.7	C	assessed	-	

@@ -321,6 +321,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-message"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-msgpack-rpc-channel"
 version = "0.0.0"
 dependencies = [
@@ -524,6 +531,7 @@ dependencies = [
  "nvim-mod-math",
  "nvim-mod-mbyte",
  "nvim-mod-memory",
+ "nvim-mod-message",
  "nvim-mod-msgpack-rpc-channel",
  "nvim-mod-msgpack-rpc-packer",
  "nvim-mod-msgpack-rpc-server",
