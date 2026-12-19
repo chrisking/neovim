@@ -58,3 +58,4 @@ typedef enum {
 #endif
 
 #include "path.h.generated.h"
+#include "path.rs.h"  // path.c is ported on Linux: rust/mods/path (plan Q15)

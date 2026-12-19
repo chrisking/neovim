@@ -61,3 +61,4 @@ nvim-mod-keycodes = { path = "../mods/keycodes" }
 nvim-mod-map = { path = "../mods/map" }
 nvim-mod-map-glyph-cache = { path = "../mods/map_glyph_cache" }
 nvim-mod-charset = { path = "../mods/charset" }
+nvim-mod-path = { path = "../mods/path" }

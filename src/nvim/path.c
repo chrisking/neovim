@@ -42,6 +42,8 @@
 
 #include "path.c.generated.h"
 
+#ifndef __linux__  // Linux: rust/mods/path (plan Q15)
+
 /// Checks whether two paths refer to the same file.
 ///
 /// @param s1 First path. Environment variables in this path may be expanded.
@@ -2491,3 +2493,5 @@ void path_guess_exepath(const char *argv0, char *buf, size_t bufsize)
   }
   xfree(path);
 }
+
+#endif  // __linux__

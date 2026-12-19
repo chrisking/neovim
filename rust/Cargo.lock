@@ -443,6 +443,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-path"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-profile"
 version = "0.0.0"
 dependencies = [
@@ -512,6 +519,7 @@ dependencies = [
  "nvim-mod-os-stdpaths",
  "nvim-mod-os-time",
  "nvim-mod-os-users",
+ "nvim-mod-path",
  "nvim-mod-profile",
  "nvim-mod-sha256",
  "nvim-mod-tui-ugrid",

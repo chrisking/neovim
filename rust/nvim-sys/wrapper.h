@@ -300,3 +300,34 @@ typedef enum {
   NVIM_BUF_B_P_ISK_OFFSET = offsetof(buf_T, b_p_isk),
   NVIM_BUF_B_P_LISP_OFFSET = offsetof(buf_T, b_p_lisp),
 } nvim_charset_offsets;
+#include "nvim/cmdexpand.h"
+#include "nvim/path.h"
+// path: constants from anonymous enums, named for bindgen.
+typedef enum {
+  NVIM_EW_DIR = EW_DIR,
+  NVIM_EW_FILE = EW_FILE,
+  NVIM_EW_NOTFOUND = EW_NOTFOUND,
+  NVIM_EW_ADDSLASH = EW_ADDSLASH,
+  NVIM_EW_KEEPALL = EW_KEEPALL,
+  NVIM_EW_SILENT = EW_SILENT,
+  NVIM_EW_EXEC = EW_EXEC,
+  NVIM_EW_PATH = EW_PATH,
+  NVIM_EW_ICASE = EW_ICASE,
+  NVIM_EW_NOERROR = EW_NOERROR,
+  NVIM_EW_NOTWILD = EW_NOTWILD,
+  NVIM_EW_KEEPDOLLAR = EW_KEEPDOLLAR,
+  NVIM_EW_ALLLINKS = EW_ALLLINKS,
+  NVIM_EW_SHELLCMD = EW_SHELLCMD,
+  NVIM_EW_DODOT = EW_DODOT,
+  NVIM_EW_EMPTYOK = EW_EMPTYOK,
+  NVIM_EW_NOTENV = EW_NOTENV,
+  NVIM_EW_CDPATH = EW_CDPATH,
+  NVIM_EW_NOBREAK = EW_NOBREAK,
+  NVIM_WILD_ICASE = WILD_ICASE,
+  NVIM_WILD_ADD_SLASH = WILD_ADD_SLASH,
+} nvim_path_consts;
+// path: fields of buf_T, which stays opaque to Rust.
+typedef enum {
+  NVIM_BUF_B_FFNAME_OFFSET = offsetof(buf_T, b_ffname),
+  NVIM_BUF_B_P_PATH_OFFSET = offsetof(buf_T, b_p_path),
+} nvim_path_offsets;
