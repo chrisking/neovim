@@ -26,6 +26,7 @@ use nvim_mod_event_wstream as _;
 use nvim_mod_fuzzy as _;
 use nvim_mod_garray as _;
 use nvim_mod_hashtab as _;
+use nvim_mod_keycodes as _;
 use nvim_mod_linematch as _;
 use nvim_mod_log as _;
 use nvim_mod_math as _;

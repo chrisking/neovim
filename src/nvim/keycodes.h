@@ -511,4 +511,5 @@ extern const struct modmasktable {
   char name;  ///< Single letter name of modifier.
 } mod_mask_table[];
 
-#include "keycodes.h.generated.h"
+#include "keycodes.rs.h"  // keycodes.c is fully ported: rust/mods/keycodes
+#include "keycodes_table.h.generated.h"  // the generated key names table stays C (Q5)

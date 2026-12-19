@@ -44,6 +44,7 @@ map	3	B	254	85.5	C	assessed	-
 map_glyph_cache	3	B	109	84.5	C	assessed	-	
 memory	3	B	1036	80.9	C	assessed	-	
 keycodes	3	A	925	94.2	C	assessed	-	
+keycodes_table	3	A	56	-	C-boundary	c-boundary	-	generated key_names_table + perfect hash (keycode_names.generated.h) stay C until wave 7 (plan Q5); exports get_special_key_code_hash, keycode_names_count, keycode_names_entry to Rust keycodes
 charset	3	A	1339	92.5	C	assessed	-	
 cmdhist	3	A	762	95.9	C	assessed	-	
 fuzzy	3	A	974	95.7	C	assessed	-	

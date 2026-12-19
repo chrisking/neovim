@@ -167,3 +167,7 @@ fn   get_cmdline_firstc|strncasecmp|vim_regcomp|vim_regexec|vim_regfree|check_se
 type nvim_digraph_consts|nvim_digraph_offsets|LineGetter|BoolVarValue|hlf_T|EvalFuncData|listitem_T|typval_T|garray_T
 var  p_dg|p_cpo|p_enc|no_mapping|allow_keys|cmdline_star|emsg_skip|msg_col|Columns|got_int|curbuf|curwin|e_number_exp
 fn   plain_vgetc|char2cells|putcmdline|add_to_showcmd|utf_char2bytes|utf8proc_grapheme_break|semsg|emsg|skipwhite|skiptowhite|getdigits_int|msg_putchar|msg_outtrans|msg_ext_set_kind|msg_advance|vim_snprintf|tv_list_alloc|tv_list_alloc_ret|tv_list_append_list|tv_list_append_string|tv_get_string_buf_chk|tv_get_string_chk|tv_check_for_opt_bool_arg|tv_get_bool|mb_cptr2char_adv|source_runtime|do_cmdline_cmd|getline_equal|getsourceline|ga_init|ga_grow|ga_clear|xmemdupz|xstrdup|xmalloc|xfree|do_map|status_redraw_curbuf|eval_to_string|gettext
+# keycodes
+type keychord|modmasktable|key_extra|sctx_T|nvim_keycodes_consts
+var  K_SPECIAL|KS_ZERO|KS_SPECIAL|KS_EXTRA|KS_MODIFIER|KS_KEY|MOD_MASK_.*|MAX_KEY_NAME_LEN|current_sctx|e_invarg|e_usingsid
+fn   get_special_key_code_hash|keycode_names_count|keycode_names_entry|utf_char2len|utf_char2bytes|utfc_ptr2len_len|utfc_ptr2len|utf_ptr2char|utf_ptr2len|vim_isprintc|transchar|vim_str2nr|emsg|gettext|get_var_value|vim_strchr|strncasecmp|snprintf|xmalloc|xrealloc

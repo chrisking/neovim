@@ -6,7 +6,8 @@
 #     with the real C flags. Conflicting redeclarations are a compile error, so
 #     any difference in types, constness or arity fails;
 #  3. if the crate has abi-data.txt (data symbols the C file exported), each one must
-#     still be in build/bin/nvim with the same size, as writable data.
+#     still be in build/bin/nvim with the same size, as writable data (frozen class
+#     B or D) or as read-only data (frozen class R, e.g. a const table).
 # Run from the repo root after a build.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
@@ -61,8 +62,10 @@ for manifest in "${mods[@]}"; do
     while read -r sym size class; do
       [[ -z "$sym" || "$sym" == \#* ]] && continue
       got="$(nm -S -t d build/bin/nvim | awk -v s="$sym" '$4 == s { print $2 + 0, $3 }')"
+      if [[ "$class" == [Rr] ]]; then want='[Rr]' kind=read-only; else want='[BbDd]' kind=writable; fi
+      # shellcheck disable=SC2254  # $want is a glob on purpose
       case "$got" in
-        "$size "[BbDd]) echo "ok   $cmod: data symbol $sym ($size bytes, writable)" ;;
+        "$size "$want) echo "ok   $cmod: data symbol $sym ($size bytes, $kind)" ;;
         "") echo "FAIL $cmod: data symbol $sym missing from build/bin/nvim"; fail=1 ;;
         *) echo "FAIL $cmod: data symbol $sym is '$got', expected $size bytes, class $class"; fail=1 ;;
       esac

@@ -267,3 +267,27 @@ typedef enum {
   NVIM_EXARG_COOKIE_OFFSET = offsetof(exarg_T, cookie),
   NVIM_EXARG_SKIP_OFFSET = offsetof(exarg_T, skip),
 } nvim_digraph_offsets;
+#include "nvim/keycodes.h"
+#include "nvim/mouse.h"
+#include "nvim/mbyte.h"
+#include "nvim/charset.h"
+// keycodes: constants from anonymous enums, named for bindgen.
+typedef enum {
+  NVIM_FSK_KEYCODE = FSK_KEYCODE,
+  NVIM_FSK_KEEP_X_KEY = FSK_KEEP_X_KEY,
+  NVIM_FSK_IN_STRING = FSK_IN_STRING,
+  NVIM_FSK_SIMPLIFY = FSK_SIMPLIFY,
+  NVIM_REPTERM_FROM_PART = REPTERM_FROM_PART,
+  NVIM_REPTERM_DO_LT = REPTERM_DO_LT,
+  NVIM_REPTERM_NO_SPECIAL = REPTERM_NO_SPECIAL,
+  NVIM_REPTERM_NO_SIMPLIFY = REPTERM_NO_SIMPLIFY,
+  NVIM_MB_MAXBYTES = MB_MAXBYTES,
+  NVIM_MOUSE_LEFT = MOUSE_LEFT,
+  NVIM_MOUSE_MIDDLE = MOUSE_MIDDLE,
+  NVIM_MOUSE_RIGHT = MOUSE_RIGHT,
+  NVIM_MOUSE_RELEASE = MOUSE_RELEASE,
+  NVIM_MOUSE_X1 = MOUSE_X1,
+  NVIM_MOUSE_X2 = MOUSE_X2,
+  NVIM_CPO_BSLASH = kCpoBslash,
+  NVIM_STR2NR_ALL = STR2NR_ALL,
+} nvim_keycodes_consts;

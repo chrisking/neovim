@@ -1,0 +1,5 @@
+# Frozen: data symbols that src/nvim/keycodes.c exported (base 877333799b), from
+# `nm -S build/bin/nvim` of the C build: name, size in bytes, nm class.
+# foundry/bin/abi-check checks that the Rust build still exports each one, with the
+# same size, as read-only data (class R: a const table). Never edit.
+mod_mask_table 60 R

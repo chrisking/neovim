@@ -257,6 +257,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-keycodes"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-linematch"
 version = "0.0.0"
 dependencies = [
@@ -459,6 +466,7 @@ dependencies = [
  "nvim-mod-fuzzy",
  "nvim-mod-garray",
  "nvim-mod-hashtab",
+ "nvim-mod-keycodes",
  "nvim-mod-linematch",
  "nvim-mod-log",
  "nvim-mod-math",
