@@ -803,7 +803,11 @@ two_count:
           return FAIL;
         }
 
-        *def = getdigits_int(&p, true, 0);
+        intmax_t n;
+        if (!try_getdigits(&p, &n) || n < INT_MIN || n > INT_MAX) {
+          goto invalid_count;
+        }
+        *def = (int)n;
         *argt |= EX_ZEROR;
 
         if (p != val + vallen || vallen == 0) {
@@ -829,7 +833,11 @@ invalid_count:
           goto two_count;
         }
 
-        *def = getdigits_int(&p, true, 0);
+        intmax_t n;
+        if (!try_getdigits(&p, &n) || n < INT_MIN || n > INT_MAX) {
+          goto invalid_count;
+        }
+        *def = (int)n;
 
         if (p != val + vallen) {
           goto invalid_count;

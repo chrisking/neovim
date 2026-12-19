@@ -858,8 +858,18 @@ const char *validate_comments(optset_T *args)
   const char *errmsg = NULL;
   for (char *s = args->os_newval.data.string.data; *s;) {
     while (*s && *s != ':') {
-      if (vim_strchr(COM_ALL, (uint8_t)(*s)) == NULL
-          && !ascii_isdigit(*s) && *s != '-') {
+      if (ascii_isdigit(*s) || *s == '-') {
+        // An offset is parsed with getdigits_int(): it must be a number that
+        // fits in an int, and a lone '-' would never be skipped.
+        char *end = s;
+        intmax_t n;
+        if (!try_getdigits(&end, &n) || end == s || n < INT_MIN || n > INT_MAX) {
+          return e_invarg;
+        }
+        s = end;
+        continue;
+      }
+      if (vim_strchr(COM_ALL, (uint8_t)(*s)) == NULL) {
         errmsg = illegal_char(args->os_errbuf, (uint8_t)(*s));
         break;
       }

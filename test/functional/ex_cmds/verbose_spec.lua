@@ -505,7 +505,35 @@ describe(':verbose', function()
     ]])
     local out = exec_capture('12verbose call F()')
     n.assert_alive()
-    -- The quote, "a" and 239 composing chars fill the 480-byte buffer exactly.
-    t.matches("\nF returning 'a" .. ('\204\129'):rep(238) .. '<cc>\n', out)
+    -- The quote, "a" and 239 composing chars would fill the 480-byte buffer.
+    -- trunc_string() used to cut the line there, dropping the "..." and the
+    -- end of the value. It now drops composing chars to make room for them.
+    eq(
+      "F returning 'a" .. ('\204\129'):rep(199) .. '...' .. ('x'):rep(74) .. "'",
+      out:match('\n(F returning [^\n]*)')
+    )
+  end)
+
+  it('keeps the "..." and the end of a truncated value with many composing chars', function()
+    exec([[
+      function! G()
+        return "a" .. repeat("\u0301", 239) .. "\x80\x80" .. repeat("x", 74)
+      endfunction
+      function! H()
+        return "a" .. repeat("\u0301", 230) .. "\x80\x80" .. "b" .. repeat("\u0301", 100)
+          \ .. repeat("x", 70)
+      endfunction
+    ]])
+    -- G: the cut-off part is only "<80><80>" (the text "fits" by cells), but
+    -- the bytes still overflow the buffer.
+    eq(
+      "G returning 'a" .. ('\204\129'):rep(199) .. '...' .. ('x'):rep(74) .. "'",
+      exec_capture('12verbose call G()'):match('\n(G returning [^\n]*)')
+    )
+    eq(
+      "H returning 'a" .. ('\204\129'):rep(204) .. '...' .. ('x'):rep(65) .. "'",
+      exec_capture('12verbose call H()'):match('\n(H returning [^\n]*)')
+    )
+    n.assert_alive()
   end)
 end)
