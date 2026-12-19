@@ -29,15 +29,15 @@ use nvim_sys::{
     ShellOpts, backslash_halve, backslash_halve_save, buf_T, concat_str, copy_option_part, curbuf,
     emsg_off, emsg_silent, eval_to_string, eval_vars, expand_env_esc, expand_env_save_opt,
     file_pat_to_reg_pat, ga_clear_strings, ga_concat_strings, ga_grow, ga_init,
-    ga_remove_duplicate_strings, garray_T, get_cmd_output, getdigits_int, globpath, got_int,
-    linenr_T, match_file_list, mb_isalpha, mb_strcmp_ic, nvim_path_consts, nvim_path_offsets,
-    os_breakcheck, os_can_exe, os_closedir, os_dirname, os_expand_wildcards, os_file_is_readable,
-    os_fileid, os_fileid_equal, os_fileinfo, os_fileinfo_id_equal, os_fileinfo_link, os_getenv,
-    os_isdir, os_path_exists, os_realpath, os_scandir, os_scandir_next, p_cdpath, p_fic, p_path,
-    p_su, p_wig, qsort, regmatch_T, rem_backslash, skipwhite, strcasecmp, strchrsub, strcmp,
-    strncmp, utf_fold, utf_head_off, utf_ptr2char, utfc_ptr2len, vim_env_iter, vim_regcomp,
-    vim_regexec, vim_regfree, vim_snprintf, xcalloc, xfree, xmalloc, xmemcpyz, xmemdupz, xrealloc,
-    xstrdup, xstrlcat, xstrlcpy,
+    ga_remove_duplicate_strings, garray_T, get_cmd_output, getdigits, globpath, got_int, linenr_T,
+    match_file_list, mb_isalpha, mb_strcmp_ic, nvim_path_consts, nvim_path_offsets, os_breakcheck,
+    os_can_exe, os_closedir, os_dirname, os_expand_wildcards, os_file_is_readable, os_fileid,
+    os_fileid_equal, os_fileinfo, os_fileinfo_id_equal, os_fileinfo_link, os_getenv, os_isdir,
+    os_path_exists, os_realpath, os_scandir, os_scandir_next, p_cdpath, p_fic, p_path, p_su, p_wig,
+    qsort, regmatch_T, rem_backslash, skipwhite, strcasecmp, strchrsub, strcmp, strncmp, utf_fold,
+    utf_head_off, utf_ptr2char, utfc_ptr2len, vim_env_iter, vim_regcomp, vim_regexec, vim_regfree,
+    vim_snprintf, xcalloc, xfree, xmalloc, xmemcpyz, xmemdupz, xrealloc, xstrdup, xstrlcat,
+    xstrlcpy,
 };
 
 /// `PathCmpFlags` (path.h), the typedef'd enum `path_equal` takes.
@@ -1294,8 +1294,10 @@ unsafe fn add_path_expand_limiter(
 
         // Get the limit, like vim_findfile_init()
         let mut end = p.wrapping_add(2);
+        // An out-of-range limit reads as 255, which is ignored below, like
+        // vim_findfile_init() does.
         // SAFETY: `end` points into the string.
-        let limit = i64::from(unsafe { getdigits_int(&mut end, true, 0) });
+        let limit: i64 = unsafe { getdigits(&mut end, false, 255) };
         let mut rest = end;
         // SAFETY: as above.
         let rest_c = unsafe { rd(rest) };

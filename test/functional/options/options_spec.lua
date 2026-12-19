@@ -3,7 +3,7 @@ local t = require('test.testutil')
 local n = require('test.functional.testnvim')()
 local Screen = require('test.functional.ui.screen')
 
-local describe, it, before_each, setup = t.describe, t.it, t.before_each, t.setup
+local describe, it, before_each, setup, finally = t.describe, t.it, t.before_each, t.setup, t.finally
 local command, clear = n.command, n.clear
 local poke_eventloop = n.poke_eventloop
 local source, expect = n.source, n.expect
@@ -81,6 +81,31 @@ describe('options :set', function()
   it('foldcolumn and signcolumn to empty string is disallowed', function()
     matches("E474: Invalid value ''.*fdc=", pcall_err(command, 'set fdc='))
     matches('E474: Invalid argument: scl=', pcall_err(command, 'set scl='))
+  end)
+
+  it("'cinoptions' rejects numbers that do not fit in an int", function()
+    command('set cinoptions=>4')
+    for _, bad in ipairs({ '>2147483648', '>-2147483648', 'n99999999999999999999', '>1,e4294967296s' }) do
+      matches('E474: Invalid argument', pcall_err(command, 'set cinoptions=' .. bad))
+      eq('>4', eval('&cinoptions'))
+    end
+    command('set cinoptions=>2147483647,n-2147483647')
+    eq('>2147483647,n-2147483647', eval('&cinoptions'))
+  end)
+
+  it("'path' treats an out-of-range **N limit like **", function()
+    n.mkdir_p('Xpathlimit/a/b')
+    t.write_file('Xpathlimit/a/b/Xdeepfile', '')
+    finally(function()
+      n.rmdir('Xpathlimit')
+    end)
+    command('set path=Xpathlimit/**')
+    local want = eval([[getcompletion('Xdeep', 'file_in_path')]])
+    eq(1, #want)
+    for _, lim in ipairs({ '2147483648', '99999999999999999999', '-2147483649' }) do
+      command('set path=Xpathlimit/**' .. lim)
+      eq(want, eval([[getcompletion('Xdeep', 'file_in_path')]]))
+    end
   end)
 end)
 
