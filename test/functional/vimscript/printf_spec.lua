@@ -121,6 +121,26 @@ describe('printf() errors and precision', function()
     eq('Vim(call):E1510: Value too large: ', pcall_err(command, "call printf('%*d9', 2000000, 1)"))
   end)
 
+  it('applies the field width limit to negative * widths', function()
+    eq('Vim(call):E1510: Value too large: ', pcall_err(command, "call printf('%*d', -2000000, 1)"))
+    eq(
+      'Vim(call):E1510: Value too large: ',
+      pcall_err(command, "call printf('%*d', -2147483648, 1)")
+    )
+    eq(
+      'Vim(call):E1510: Value too large: ',
+      pcall_err(command, "call printf('%*d%*d', -2147483648, 1, -2147483648, 1)")
+    )
+    eq(
+      'Vim(call):E1510: Value too large: 2',
+      pcall_err(command, "call printf('%1$*2$d', 1, -2000000)")
+    )
+    -- the limit itself is still allowed, left-justified
+    eq(1048576, eval("strlen(printf('%*d', -1048576, 1))"))
+    eq('1  |', eval("printf('%*d|', -3, 1)"))
+    eq(2, eval('1 + 1'))
+  end)
+
   it('does not limit %e precision by the exponent', function()
     eq(107, eval("strlen(printf('%.100e', 1.0e300))"))
     eq(107, eval("strlen(printf('%.100E', 1.0e300))"))
