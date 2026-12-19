@@ -30,6 +30,7 @@ args = "horizontal"
 "ChannelStdinModeT" = "ChannelStdinMode"
 "EventT" = "event_T"
 "SsizeT" = "ssize_t"
+"HistoryTypeT" = "HistoryType"
 
 # Platform-gated items (plan Q13: Rust carries the Linux code only; C keeps
 # the rest behind the matching #ifdef).

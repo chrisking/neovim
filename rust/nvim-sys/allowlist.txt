@@ -158,3 +158,8 @@ fn   os_fopen|fopen|fclose|fprintf|snprintf|setvbuf|qsort|vim_fgets|func_tbl_get
 type listitem_T|listitem_S|pos_T|colnr_T|fuzmatch_str_T|EvalFuncData|Direction|ListLenSpecials|nvim_dict_offsets|nvim_fuzzy_consts
 var  p_ws|curbuf|e_listarg|e_invarg2|e_invargval|e_invargNval
 fn   callback_call|callback_free|ctrl_x_mode_whole_line|find_line_end|find_word_end|find_word_start|ga_clear|ga_grow|ga_init|gettext|mb_charlen|mb_islower|mb_isupper|mb_tolower|mb_toupper|ml_get_buf|ml_get_buf_len|qsort|semsg|skipwhite|strncmp|tv_check_for_nonnull_dict_arg|tv_clear|tv_dict_find|tv_dict_get_callback|tv_dict_get_string|tv_dict_has_key|tv_dict_unref|tv_get_number_chk|tv_get_string|tv_list_alloc|tv_list_alloc_ret|tv_list_append_list|tv_list_append_number|tv_list_append_tv|tv_list_find|utf_ptr2char|utfc_ptr2len|vim_iswordc|vim_iswordp|xcalloc|xfree|xmalloc|xstrdup
+# cmdhist
+type histentry_T|HistoryType|EvalFuncData|regmatch_T|cmdmod_T|nvim_cmdhist_consts
+opaque regprog_T|regprog
+var  RE_MAGIC|RE_STRING|cmdmod|maptick|p_hi|Columns|IObuff|IOSIZE|got_int|e_trailing_arg|e_val_too_large
+fn   get_cmdline_firstc|strncasecmp|vim_regcomp|vim_regexec|vim_regfree|check_secure|tv_get_string_chk|tv_get_string_buf|tv_get_number|tv_get_number_chk|msg_ext_set_kind|msg|gettext|semsg|get_list_range|msg_puts_title|message_filtered|msg_putchar|mb_string2cells|trunc_string|xstrlcpy|msg_outtrans|xstrnsave|os_time|xmalloc|xfree

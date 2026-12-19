@@ -230,3 +230,13 @@ typedef enum {
   NVIM_DICT_DV_REFCOUNT_OFFSET = offsetof(dict_T, dv_refcount),
   NVIM_DICTITEM_DI_TV_OFFSET = offsetof(dictitem_T, di_tv),
 } nvim_dict_offsets;
+#include "nvim/cmdhist.h"
+#include "nvim/ex_getln.h"
+#include "nvim/regexp.h"
+#include "nvim/types_defs.h"
+// cmdhist: constants from anonymous enums, named for bindgen.
+typedef enum {
+  NVIM_HIST_COUNT = HIST_COUNT,
+  NVIM_CMOD_KEEPPATTERNS = CMOD_KEEPPATTERNS,
+  NVIM_NUMBUFLEN = NUMBUFLEN,
+} nvim_cmdhist_consts;

@@ -55,3 +55,4 @@ nvim-mod-channel = { path = "../mods/channel" }
 nvim-mod-os-shell = { path = "../mods/os_shell" }
 nvim-mod-profile = { path = "../mods/profile" }
 nvim-mod-fuzzy = { path = "../mods/fuzzy" }
+nvim-mod-cmdhist = { path = "../mods/cmdhist" }
