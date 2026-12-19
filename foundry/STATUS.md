@@ -32,6 +32,7 @@ keycodes, cmdhist, map, map_glyph_cache): oracle step**, on `oracle/wave3`
 ## Open questions for Chris
 - #28 (open): three C bugs found by wave 3 triage — pin current behaviour or fix?
 - #30 (open): approve the wave 3 oracle (#29) and plan answers.
+- #31 (open): mutate tool improvements (--asan, --survivors), gated, ready to merge.
 - To raise with the oracle PR: test/unit/os/fs_spec.lua `os_readv` tests silently skip
   (FFI lacks `struct iovec`); fixing that means changing an existing test.
 - test/unit/hashtab_spec.lua (wave 1) is not stylua 2.7.0 clean (formatting only).
