@@ -939,6 +939,11 @@ static void shada_read(FileDescriptor *const sd_reader, const int flags)
   }
   HistoryMergerState hms[HIST_COUNT];
   if (srni_flags & kSDReadHistory) {
+    // Size the history tables for 'history' before the mergers take pointers
+    // into them: hist_get_array() below calls init_history(), which would
+    // otherwise reallocate every table (and free the entries that no longer
+    // fit) while the mergers for the later history types still use them.
+    init_history();
     for (int i = 0; i < HIST_COUNT; i++) {
       hms_init(&hms[i], (uint8_t)i, (size_t)p_hi, true, true);
     }
