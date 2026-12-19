@@ -50,7 +50,7 @@ In numbers, with wave 3 included:
 | Rust code in `rust/mods/` (one crate per ported C file) | about 53,000 lines (31,000 in wave 3) |
 | `unsafe` blocks / `unsafe fn`, each with a `// SAFETY:` comment | 6,447 / 1,070 |
 | Neovim tests passing, unchanged from pure C | about 10,600 functional, 840 unit, 5,029 legacy |
-| Scripted sessions comparing Rust against pure C | 53 sessions, all identical |
+| Scripted sessions comparing Rust against pure C | 52 sessions, all identical |
 | Upstream bugs found and fixed along the way | 11 (see below) |
 
 Most of the `unsafe` code is the boundary with the C that remains. Rust has to work with
