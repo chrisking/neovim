@@ -274,6 +274,15 @@ describe('mapset()', function()
     eq(23, exec_lua([[return GlobalCount]]))
   end)
 
+  it('gives E474 and keeps mappings when lhs is too long', function()
+    command('nnoremap q old')
+    command([[let g:d = maparg('q', 'n', 0, 1)]])
+    command([[let g:d.lhs = 'q' .. repeat('z', 65)]])
+    eq('Vim(call):E474: Invalid argument', pcall_err(command, 'call mapset(g:d)'))
+    eq('\nn  q           * old', exec_capture('nmap q'))
+    eq(2, eval('1 + 1'))
+  end)
+
   it('does not leak memory if lhs is missing', function()
     eq(
       'Vim:E460: Entries missing in mapset() dict argument',

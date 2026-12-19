@@ -119,6 +119,36 @@ describe("'keymap' / :lmap", function()
     eq('', call('maparg', '2', 'l'))
   end)
 
+  it("'keymap' mappings with long keys are removed when 'keymap' is emptied", function()
+    -- keymap_unload() used to build its :lunmap in a 30-byte buffer, so a key
+    -- of 21 or more characters was cut short and its mapping stayed.
+    -- 50 characters is the longest key a mapping accepts (MAXMAPLEN).
+    local long = ('abcdefghij'):rep(5)
+    n.mkdir_p('Xkeymap_rtp/keymap')
+    t.finally(function()
+      n.rmdir('Xkeymap_rtp')
+    end)
+    t.write_file('Xkeymap_rtp/keymap/Xlongkey.vim', table.concat({
+      'loadkeymap',
+      long .. ' L',
+      'abcdefghijklmnopqrstu X',
+      'abcdefghijklmnopqrst Y',
+      'q Z',
+    }, '\n') .. '\n', true)
+    local keys = { long, 'abcdefghijklmnopqrstu', 'abcdefghijklmnopqrst', 'q' }
+    local function lmaps()
+      local r = {}
+      for _, k in ipairs(keys) do
+        table.insert(r, call('maparg', k, 'l'))
+      end
+      return r
+    end
+    command('set runtimepath^=Xkeymap_rtp keymap=Xlongkey')
+    eq({ 'L', 'X', 'Y', 'Z' }, lmaps())
+    command('set keymap=')
+    eq({ '', '', '', '' }, lmaps())
+  end)
+
   describe("'iminsert' option", function()
     it('Uses :lmap in insert mode when ON', function()
       feed('il<esc>')

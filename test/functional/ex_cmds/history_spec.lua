@@ -22,6 +22,20 @@ describe('command-line history', function()
     eq('b', fn.histget(':', -3))
   end)
 
+  -- calc_hist_idx() and :history negated the index, which overflows for INT_MIN
+  -- and read far outside the history table.
+  it('treats the most negative index as out of range', function()
+    command('set history=3')
+    for _, cmd in ipairs({ 'a', 'b' }) do
+      fn.histadd(':', cmd)
+    end
+    eq('', fn.histget(':', -2147483648))
+    eq(0, fn.histdel(':', -2147483648))
+    eq('b', fn.histget(':', -1))
+    eq('a', fn.histget(':', -2))
+    n.assert_alive()
+  end)
+
   it(':history truncates a long entry in the middle to fit the screen', function()
     eq(80, n.api.nvim_get_option_value('columns', {}))
     local nums = {}

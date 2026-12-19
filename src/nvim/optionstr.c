@@ -829,11 +829,43 @@ int expand_set_chars_option(optexpand_T *args, int *numMatches, char ***matches)
                                 matches);
 }
 
+/// Check that every number in a 'cinoptions' value fits in an int, so that
+/// parse_cino() can read it.  Walks the value the same way parse_cino() does.
+static bool check_cinoptions(char *val)
+{
+  for (char *p = val; *p != NUL;) {
+    p++;  // skip the option letter
+    if (*p == '-') {
+      p++;
+    }
+    intmax_t n;
+    if (!try_getdigits(&p, &n) || n < INT_MIN || n > INT_MAX) {
+      return false;
+    }
+    if (*p == '.') {
+      p++;
+      while (ascii_isdigit(*p)) {
+        p++;
+      }
+    }
+    if (*p == 's') {
+      p++;
+    }
+    if (*p == ',') {
+      p++;
+    }
+  }
+  return true;
+}
+
 /// The 'cinoptions' option is changed.
 const char *did_set_cinoptions(optset_T *args)
 {
   buf_T *buf = args->os_buf;
   // TODO(vim): recognize errors
+  if (!check_cinoptions(buf->b_p_cino)) {
+    return e_invarg;
+  }
   parse_cino(buf);
 
   return NULL;
@@ -857,9 +889,23 @@ const char *validate_comments(optset_T *args)
 {
   const char *errmsg = NULL;
   for (char *s = args->os_newval.data.string.data; *s;) {
+    bool bad_offset = false;
     while (*s && *s != ':') {
-      if (vim_strchr(COM_ALL, (uint8_t)(*s)) == NULL
-          && !ascii_isdigit(*s) && *s != '-') {
+      if (ascii_isdigit(*s) || *s == '-') {
+        // An offset is parsed with getdigits_int(): it must be a number that
+        // fits in an int, and a lone '-' would never be skipped.  Report it
+        // only when the flags are otherwise valid, so E524/E525 come first.
+        char *end = s;
+        intmax_t n;
+        if (!try_getdigits(&end, &n) || end == s || n < INT_MIN || n > INT_MAX) {
+          bad_offset = true;
+          s++;
+        } else {
+          s = end;
+        }
+        continue;
+      }
+      if (vim_strchr(COM_ALL, (uint8_t)(*s)) == NULL) {
         errmsg = illegal_char(args->os_errbuf, (uint8_t)(*s));
         break;
       }
@@ -869,6 +915,8 @@ const char *validate_comments(optset_T *args)
       errmsg = N_("E524: Missing colon");
     } else if (*s == ',' || *s == NUL) {
       errmsg = N_("E525: Zero length string");
+    } else if (bad_offset && errmsg == NULL) {
+      errmsg = e_invarg;
     }
     if (errmsg != NULL) {
       break;

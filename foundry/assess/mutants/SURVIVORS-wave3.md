@@ -82,11 +82,15 @@ vimscript/fnamemodify, vimscript/printf (all under test/functional/).
 Where the triage proposed an oldtest (test/old/testdir/*.vim), the test is a functional spec
 instead: kill-check runs functional and unit specs only.
 
-## 3. Not yet killed: waiting on #28
-- digraph.c:2162 (keymap_unload buffer) and message.c:617 (trunc_string tail). Their tests
-  follow Chris's pin-or-fix answer.
-- charset.c:962 is killed by an in-range test (offset -2147483648). The out-of-range abort
-  (C bug 1) gets a test only after #28 is answered.
+## 3. Resolved by the #28 fixes (Chris chose 1b 2b 3b)
+- All three C bugs are fixed on rust-port and listed in foundry/DIVERGENCE.md, each with a
+  test of the fixed behaviour that fails on the old C.
+- digraph.c:2162 and message.c:617 no longer exist as mutants: the lines they changed were
+  rewritten by the fixes. The port is held to the fixed behaviour by the new tests.
+- message.c:576 is still killed with the fix in place (checked by hand: its test, updated to
+  the fixed output, fails with `e <= buflen`).
+- Found while fixing bug 1: a 'comments' offset of `-` with no digits made `get_c_indent()`
+  loop forever. 'comments' validation now rejects it too.
 
 ## 4. Corrections to the triage found while writing tests
 - digraph.c:1547 (`add_to_showcmd` in get_digraph): Insert-mode CTRL-K goes through

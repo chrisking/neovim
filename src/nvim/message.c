@@ -605,33 +605,36 @@ void trunc_string(const char *s, char *buf, int room_in, int buflen)
     i = half;
   }
 
-  if (i <= e + 3) {
+  size_t slen = strlen(s);
+  if (i <= e + 3 && slen < (size_t)buflen) {
     // text fits without truncating
     if (s != buf) {
-      len = (int)strlen(s);
-      if (len >= buflen) {
-        len = buflen - 1;
-      }
-      len = len - e + 1;
-      if (len < 1) {
-        buf[e - 1] = NUL;
-      } else {
-        memmove(buf + e, s + e, (size_t)len);
-      }
+      memmove(buf + e, s + e, slen - (size_t)e + 1);
     }
-  } else if (e + 3 < buflen) {
-    // set the middle and copy the last part
-    memmove(buf + e, "...", 3);
-    len = (int)strlen(s + i) + 1;
-    if (len >= buflen - e - 3) {
-      len = buflen - e - 3 - 1;
-    }
-    memmove(buf + e + 3, s + i, (size_t)len);
-    buf[e + 3 + len - 1] = NUL;
-  } else {
-    // can't fit in the "...", just truncate it
-    buf[buflen - 1] = NUL;
+    return;
   }
+
+  if (buflen < 4) {
+    // can't fit in the "...", just truncate it
+    if (buflen > 0) {
+      buf[buflen - 1] = NUL;
+    }
+    return;
+  }
+
+  // The first part is limited by "buflen" bytes as well as by cells, so with
+  // many composing characters it can fill "buf".  Make room for the "...", the
+  // whole last part and the NUL: drop codepoints from the end of the first
+  // part (keeping a base character with as many of its composing characters
+  // as fit), then characters from the start of the last part.
+  while (e > 0 && (size_t)e + 3 + strlen(s + i) + 1 > (size_t)buflen) {
+    e -= utf_cp_bounds(s, s + e - 1).begin_off + 1;
+  }
+  while (s[i] != NUL && (size_t)e + 3 + strlen(s + i) + 1 > (size_t)buflen) {
+    i += utfc_ptr2len(s + i);
+  }
+  memmove(buf + e, "...", 3);
+  memmove(buf + e + 3, s + i, strlen(s + i) + 1);
 }
 
 /// Shows a printf-style message with highlight id.

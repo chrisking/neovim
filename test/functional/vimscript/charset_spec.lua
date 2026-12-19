@@ -72,6 +72,46 @@ describe("'comments' with cindent", function()
     eq({ 0, 1 }, eval('[indent(2), indent(3)]'))
     assert_alive()
   end)
+
+  -- Offsets are read with getdigits_int(): an offset outside int range used to
+  -- abort on its assert, and a lone '-' made the parser loop forever.
+  it('rejects an offset that is not a number in int range', function()
+    local before = eval('&l:comments')
+    for _, c in ipairs({
+      's-2147483649:/*,mb:*,ex:*/',
+      's1:/*,mb:*,ex99999999999:*/',
+      's-:/*,mb:*,ex:*/',
+      'b-x:#',
+    }) do
+      eq(
+        'Vim(setlocal):E474: Invalid argument: comments=' .. c,
+        pcall_err(command, 'setlocal comments=' .. c)
+      )
+    end
+    eq(before, eval('&l:comments'))
+    assert_alive()
+  end)
+end)
+
+describe(':command', function()
+  before_each(clear)
+
+  it('rejects a -count or -range default outside int range', function()
+    for _, a in ipairs({
+      '-count=2147483648',
+      '-count=-2147483649',
+      '-range=2147483648',
+      '-range=99999999999999999999',
+    }) do
+      eq(
+        'Vim(command):E178: Invalid default value for count',
+        pcall_err(command, 'command ' .. a .. ' Foo echo 1')
+      )
+    end
+    command('command -count=2147483647 Foo echo 1')
+    eq('2147483647', n.api.nvim_get_commands({}).Foo.count)
+    assert_alive()
+  end)
 end)
 
 describe('error messages for :set', function()

@@ -2159,7 +2159,9 @@ void keymap_ga_clear(garray_T *kmap_ga)
 /// Stop using 'keymap'.
 static void keymap_unload(void)
 {
-  char buf[KMAP_MAXLEN + 10];
+  // "<buffer> " plus a "from" of up to KMAP_LLEN bytes (as accepted by
+  // keymap_init()) plus NUL.
+  char buf[KMAP_LLEN + 11];
   char *save_cpo = p_cpo;
 
   if (!(curbuf->b_kmap_state & KEYMAP_LOADED)) {
