@@ -380,3 +380,4 @@ typedef enum {
   NVIM_UTF8PROC_PROP_TITLECASE_OFFSET = offsetof(utf8proc_property_t, titlecase_seqindex),
 } nvim_mbyte_offsets;
 #include "nvim/plines.h"
+#include "nvim/memfile.h"

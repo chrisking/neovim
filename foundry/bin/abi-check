@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 # For every rust/mods/<m> crate:
 #  1. each function in build/include/<m>.rs.h must also be in the frozen abi.h
-#     (no new exported functions, no renames);
+#     (no new exported functions, no renames), unless the crate lists it in
+#     abi-new.txt (a static the plan decided to export, e.g. arena_free_reuse_blks);
 #  2. compile nvim/<m>.h (which pulls in the cbindgen prototypes) followed by abi.h
 #     with the real C flags. Conflicting redeclarations are a compile error, so
 #     any difference in types, constness or arity fails;
 #  3. if the crate has abi-data.txt (data symbols the C file exported), each one must
 #     still be in build/bin/nvim with the same size, as writable data (frozen class
-#     B or D) or as read-only data (frozen class R, e.g. a const table).
+#     B or D) or as read-only data (frozen class R, e.g. a const table);
+#  3b. if the C header has an "// abi-attrs begin" ... "// abi-attrs end" block
+#     (hand-written attribute redeclarations, plan wave 3 Q13: cbindgen can't emit
+#     FUNC_ATTR_*), each declaration in it must be the abi.h line of that function
+#     (without DLLEXPORT), and the block must cover every Rust-exported function whose
+#     abi.h line has a FUNC_ATTR_. Step 2 compiles the block with the cbindgen
+#     prototypes, so a type that differs from Rust's is a compile error.
 # Then, for functions that a Rust macro defines (cbindgen can't expand macros, so they
 # are in no .rs.h; e.g. map.c's per-type shims, whose C prototypes come from the
 # MH_DECLS/KEY_DECLS/MAP_DECLS macros in map_defs.h):
@@ -54,7 +61,9 @@ for manifest in "${mods[@]}"; do
   [[ -f "$rsh" ]] || { echo "FAIL $cmod: $rsh missing (build first)"; fail=1; continue; }
   fns() { grep -oE '^[A-Za-z_][A-Za-z0-9_ *]*[ *]([A-Za-z_][A-Za-z0-9_]*)\(' "$1" \
             | sed -E 's/.*[ *]([A-Za-z_][A-Za-z0-9_]*)\($/\1/' | sort -u; }
-  extra="$(comm -23 <(fns "$rsh") <(fns "$dir/abi.h"))"
+  allowed_new=""
+  [[ -f "$dir/abi-new.txt" ]] && allowed_new="$(grep -vE '^[[:space:]]*(#|$)' "$dir/abi-new.txt" | sort -u)"
+  extra="$(comm -23 <(fns "$rsh") <(fns "$dir/abi.h") | comm -23 - <(echo "$allowed_new"))"
   if [[ -n "$extra" ]]; then
     echo "FAIL $cmod: exported from Rust but not in the original C: $extra"; fail=1
   fi
@@ -67,6 +76,37 @@ for manifest in "${mods[@]}"; do
     echo "FAIL $cmod: prototypes differ from the original C"; echo "$out" | sed 's/^/     /'; fail=1
   fi
   rm -f "$tu"
+  hdr_src="src/$chdr"
+  if [[ -f "$hdr_src" ]] && grep -q '^// abi-attrs begin' "$hdr_src"; then
+    if out="$(python3 -I - "$hdr_src" "$dir/abi.h" "$rsh" <<'PY'
+import re, sys
+hdr, abi, rsh = (open(p).read().splitlines() for p in sys.argv[1:4])
+name = lambda l: re.search(r'([A-Za-z_][A-Za-z0-9_]*)\(', l).group(1)
+block = hdr[hdr.index("// abi-attrs begin") + 1:hdr.index("// abi-attrs end")]
+decls = [l for l in block if l and not l.startswith(("#", "//"))]
+orig = {name(l): l[len("DLLEXPORT "):] for l in abi if l.startswith("DLLEXPORT ")}
+rust = {m.group(1) for l in rsh for m in [re.match(r'^[A-Za-z_][A-Za-z0-9_ *]*[ *]([A-Za-z_][A-Za-z0-9_]*)\(', l)] if m}
+bad = []
+seen = set()
+for d in decls:
+    n = name(d)
+    seen.add(n)
+    if n not in rust:
+        bad.append(f"{n}: in the attribute block but not exported from Rust")
+    elif orig.get(n) != d:
+        bad.append(f"{n}: attribute block line differs from abi.h:\n  {d}\n  {orig.get(n)}")
+for n in sorted(rust & orig.keys()):
+    if "FUNC_ATTR_" in orig[n] and n not in seen:
+        bad.append(f"{n}: has attributes in abi.h but is missing from the attribute block")
+print("\n".join(bad) if bad else len(decls))
+sys.exit(1 if bad else 0)
+PY
+)"; then
+      echo "ok   $cmod: $out attribute redeclaration(s) in $chdr match abi.h"
+    else
+      echo "FAIL $cmod: attribute block in $chdr"; echo "$out" | sed 's/^/     /'; fail=1
+    fi
+  fi
   if [[ -f "$dir/abi-data.txt" ]]; then
     while read -r sym size class; do
       [[ -z "$sym" || "$sym" == \#* ]] && continue

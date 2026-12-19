@@ -64,3 +64,4 @@ nvim-mod-charset = { path = "../mods/charset" }
 nvim-mod-path = { path = "../mods/path" }
 nvim-mod-mbyte = { path = "../mods/mbyte" }
 nvim-mod-strings = { path = "../mods/strings" }
+nvim-mod-memory = { path = "../mods/memory" }

@@ -50,6 +50,7 @@ fn main() {
     // Defines that change behaviour but have no value bindgen can see.
     let exitfree = clang_args.iter().any(|a| a == "-DEXITFREE");
     let gcov = clang_args.iter().any(|a| a == "-DUSE_GCOV");
+    let unit_testing = clang_args.iter().any(|a| a == "-DUNIT_TESTING");
     let gcov_flush = if gcov {
         concat!(
             "/// C's USE_GCOV (coverage builds): flush coverage data, as before fork().\n",
@@ -64,13 +65,31 @@ fn main() {
     } else {
         "/// C's USE_GCOV is off: nothing to flush.\npub fn gcov_flush() {}\n"
     };
+    // C's UNIT_TESTING (every LuaJIT build): items that C compiles only under it
+    // (memory.c's allocator hooks) go inside these macros.
+    let (ut_on, ut_off) = if unit_testing {
+        ("$($i)*", "")
+    } else {
+        ("", "$($i)*")
+    };
+    let unit_testing_macros = format!(
+        "/// C's UNIT_TESTING (every LuaJIT build): unit tests reach nvim through ffi.\n\
+         pub const UNIT_TESTING: bool = {unit_testing};\n\
+         /// Expands the items only when C's UNIT_TESTING is defined.\n\
+         #[macro_export]\n\
+         macro_rules! if_unit_testing {{ ($($i:item)*) => {{ {ut_on} }}; }}\n\
+         /// Expands the items only when C's UNIT_TESTING is not defined.\n\
+         #[macro_export]\n\
+         macro_rules! if_not_unit_testing {{ ($($i:item)*) => {{ {ut_off} }}; }}\n"
+    );
     let config = PathBuf::from(env::var("OUT_DIR").unwrap()).join("config.rs");
     fs::write(
         config,
         format!(
             "/// C's EXITFREE (sanitizer and IWYU builds): free everything at exit.\n\
              pub const EXITFREE: bool = {exitfree};\n\
-             {gcov_flush}"
+             {gcov_flush}\
+             {unit_testing_macros}"
         ),
     )
     .unwrap();

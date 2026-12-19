@@ -1,0 +1,5 @@
+# Functions this crate exports that the original C did not (they were static
+# there). Each needs a plan decision; foundry/bin/abi-check accepts only these
+# beyond the frozen abi.h.
+# arena_free_reuse_blks: called by free_all_mem in memory_exitfree.c (plan wave 3, Q3).
+arena_free_reuse_blks
