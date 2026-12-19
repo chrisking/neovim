@@ -27,7 +27,7 @@ keycodes, cmdhist, map, map_glyph_cache): oracle step**, on `oracle/wave3`
 - Plan draft: foundry/plans/wave3.md (printf C shim, map.c generics, asserts, speed).
 - Gate passed on c03cd6a6d0 (functional 10606/80, unit 840, old 5029/642/0).
 - **Oracle PR #29 open; approval issue #30.** Porting waits for `/approve`.
-- Meanwhile: ASAN pass over the 9 memory-only survivors.
+- ASAN pass over the 9 memory-only survivors: 7 killed (SURVIVORS-wave3.md §5).
 
 ## Open questions for Chris
 - #28 (open): three C bugs found by wave 3 triage — pin current behaviour or fix?

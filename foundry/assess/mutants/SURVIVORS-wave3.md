@@ -98,6 +98,21 @@ instead: kill-check runs functional and unit specs only.
 - strings.c:113: `escape('é', 'é')` gives `é` (multibyte characters are never escaped); the
   test uses the triage's own case.
 
+## 5. Memory-only mutants under ASAN
+**ASAN/UBSan results (2026-12-18, `foundry/bin/mutate --asan --survivors`, base b58be8eb3a,
+functional and old tests, two slots, 20:12-22:05):** 7 of 9 killed.
+- Killed (7): message.c:1283, strings.c:214, memory.c:819, digraph.c:2065, path.c:1204,
+  map.c:75 (`||`), and path.c:2277. path.c:2277 was killed by a timeout, not by a sanitizer
+  report, so it is the weakest of the seven.
+- Survived (2):
+  - profile.c:297 (`xfree(profile_fname)` deleted): the leak needs a second `:profile start`
+    in one session, and no test does that. A two-start test would catch it under ASAN only;
+    proposed as a follow-up.
+  - path.c:854 (`restlen + 2` in the `**N` "ignore" branch, N >= 255): no test reaches that
+    branch. Whether the extra byte crosses the allocation is not checked.
+- Unrelated tests that failed once and passed alone (keymap macro recording, autocmd api,
+  TUI) were not counted as kills.
+
 ## Appendix A: message, cmdhist, keycodes
 
 Source base: /home/deb/projects/neovim-oracle-wave3 at `b58be8eb3a` (RelWithDebInfo, so `NVIM_LOG_DEBUG` is off and `DLOG`/`ILOG` expand to nothing; log.h:32-42, src/nvim/CMakeLists.txt:493). C behavior was checked with /home/deb/projects/neovim-port-w2/build/bin/nvim (same C for these modules). Scratch scripts are in /tmp/triage3-A/.
