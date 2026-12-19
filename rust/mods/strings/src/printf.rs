@@ -1386,13 +1386,15 @@ unsafe fn format_loop(out: &mut Out, mut p: *const c_char, src: &Src, arg_idx: &
 
             let mut j = read_int(arg_idx);
 
-            if j > MAX_ALLOWED_STRING_WIDTH as c_int {
+            // A negative width means left-justify; the same limit applies (#35).
+            const MAX_W: c_int = MAX_ALLOWED_STRING_WIDTH as c_int;
+            if !(-MAX_W..=MAX_W).contains(&j) {
                 if overflow_err {
                     // SAFETY: `digstart` points into the format.
                     unsafe { format_overflow_error(digstart) };
                     return false;
                 }
-                j = MAX_ALLOWED_STRING_WIDTH as c_int;
+                j = if j > 0 { MAX_W } else { -MAX_W };
             }
 
             if j >= 0 {

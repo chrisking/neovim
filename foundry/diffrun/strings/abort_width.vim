@@ -1,6 +1,11 @@
-" strings: a `*` width of INT_MIN gives min_field_width (size_t)-INT_MIN; the
-" second such field overflows str_l and trips the `pn <= SIZE_MAX - str_l`
-" assert (assert! in Rust, plan Q6): both builds end in SIGABRT.
-call writefile(['before'], $DIFFRUN_OUT, 'a')
-call printf('%*d%*d', -2147483648, 1, -2147483648, 1)
-call writefile(['after'], $DIFFRUN_OUT, 'a')
+" strings: negative `*` widths. Before #35 a width of INT_MIN gave
+" min_field_width (size_t)-INT_MIN and the second such field tripped the
+" `pn <= SIZE_MAX - str_l` assert (SIGABRT). Since #35 negative widths get the
+" same 1 MiB limit as positive ones (E1510), so the session now runs to the end.
+execute 'source' expand('<sfile>:p:h:h') .. '/lib.vim'
+for s:f in ["printf('%*d%*d', -2147483648, 1, -2147483648, 1)",
+      \ "printf('%*d', -2147483648, 1)", "printf('%*d', -1048577, 1)",
+      \ "printf('%1$*2$d', 1, -2000000)", "strlen(printf('%*d', -1048576, 1))",
+      \ "printf('%*d|', -3, 1)", "printf('%-*d|', -3, 1)", "printf('%*s|', -2, 'ab')"]
+  call Rec(s:f)
+endfor
