@@ -391,7 +391,7 @@ static int calc_hist_idx(int histype, int num)
     if (i >= 0 && hist[i].hisnum == num && hist[i].hisstr != NULL) {
       return i;
     }
-  } else if (-num <= hislen) {
+  } else if (num >= -hislen) {  // not -num: -INT_MIN overflows
     i += num + 1;
     if (i < 0) {
       i += hislen;
@@ -647,10 +647,10 @@ void ex_history(exarg_T *eap)
     int j = hisidx1;
     int k = hisidx2;
     if (j < 0) {
-      j = (-j > hislen) ? 0 : hist[(hislen + j + idx + 1) % hislen].hisnum;
+      j = (j < -hislen) ? 0 : hist[(hislen + j + idx + 1) % hislen].hisnum;
     }
     if (k < 0) {
-      k = (-k > hislen) ? 0 : hist[(hislen + k + idx + 1) % hislen].hisnum;
+      k = (k < -hislen) ? 0 : hist[(hislen + k + idx + 1) % hislen].hisnum;
     }
     if (idx >= 0 && j <= k) {
       for (int i = idx + 1; !got_int; i++) {
