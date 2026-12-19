@@ -829,11 +829,43 @@ int expand_set_chars_option(optexpand_T *args, int *numMatches, char ***matches)
                                 matches);
 }
 
+/// Check that every number in a 'cinoptions' value fits in an int, so that
+/// parse_cino() can read it.  Walks the value the same way parse_cino() does.
+static bool check_cinoptions(char *val)
+{
+  for (char *p = val; *p != NUL;) {
+    p++;  // skip the option letter
+    if (*p == '-') {
+      p++;
+    }
+    intmax_t n;
+    if (!try_getdigits(&p, &n) || n < INT_MIN || n > INT_MAX) {
+      return false;
+    }
+    if (*p == '.') {
+      p++;
+      while (ascii_isdigit(*p)) {
+        p++;
+      }
+    }
+    if (*p == 's') {
+      p++;
+    }
+    if (*p == ',') {
+      p++;
+    }
+  }
+  return true;
+}
+
 /// The 'cinoptions' option is changed.
 const char *did_set_cinoptions(optset_T *args)
 {
   buf_T *buf = args->os_buf;
   // TODO(vim): recognize errors
+  if (!check_cinoptions(buf->b_p_cino)) {
+    return e_invarg;
+  }
   parse_cino(buf);
 
   return NULL;
