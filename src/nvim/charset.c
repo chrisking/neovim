@@ -33,6 +33,8 @@
 
 #include "charset.c.generated.h"
 
+#ifndef __linux__  // Linux: rust/mods/charset (plan Q15)
+
 // a chartab is an array with 256 bits, each bit representing one of the characters 0-255.
 #define SET_CHARTAB(chartab, c) (chartab)[(unsigned)(c) >> 6] |= (1ull << ((c) & 0x3f))
 #define RESET_CHARTAB(chartab, c) (chartab)[(unsigned)(c) >> 6] &= ~(1ull << ((c) & 0x3f))
@@ -1337,3 +1339,5 @@ char *backslash_halve_save(const char *p)
   *dst = NUL;
   return res;
 }
+
+#endif  // __linux__

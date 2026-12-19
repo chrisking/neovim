@@ -10,6 +10,7 @@ include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 include!(concat!(env!("OUT_DIR"), "/config.rs"));
 
 pub mod abi;
+pub mod ascii;
 pub mod event;
 pub mod intl;
 pub mod log;

@@ -143,6 +143,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-charset"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-cmdhist"
 version = "0.0.0"
 dependencies = [
@@ -465,6 +472,7 @@ dependencies = [
  "nvim-mod-arabic",
  "nvim-mod-base64",
  "nvim-mod-channel",
+ "nvim-mod-charset",
  "nvim-mod-cmdhist",
  "nvim-mod-digraph",
  "nvim-mod-event-libuv-proc",

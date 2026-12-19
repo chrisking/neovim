@@ -29,6 +29,7 @@ typedef enum {
 } ChStr2NrFlags;
 
 #include "charset.h.generated.h"
+#include "charset.rs.h"
 #include "charset.h.inline.generated.h"
 
 /// Check if `c` is one of the characters in 'breakat'.

@@ -292,3 +292,11 @@ typedef enum {
   NVIM_STR2NR_ALL = STR2NR_ALL,
 } nvim_keycodes_consts;
 #include "nvim/map_defs.h"
+#include "nvim/cursor.h"
+#include "nvim/option.h"
+// charset: fields of buf_T, which stays opaque to Rust.
+typedef enum {
+  NVIM_BUF_B_CHARTAB_OFFSET = offsetof(buf_T, b_chartab),
+  NVIM_BUF_B_P_ISK_OFFSET = offsetof(buf_T, b_p_isk),
+  NVIM_BUF_B_P_LISP_OFFSET = offsetof(buf_T, b_p_lisp),
+} nvim_charset_offsets;

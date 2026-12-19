@@ -177,3 +177,7 @@ opaque MTNode|mtnode_s|StlClickDefinition
 type MapHash|MHPutStatus|Set_.*|Map_.*|StcClicks|cstr_t|path_t|ptr_t|String|HlEntry|HlAttrs|HlKind|ColorKey|ColorItem|MTDamage|MTDamagePair|StcClick
 var  MAXPATHL
 fn   mh_.*|map_(ref|put_ref|del)_.*|pmap_del2|path_fold_char|path_cmp|strequal|xcalloc|xrealloc|xfree|abort
+# charset
+type nvim_charset_offsets|OptDyFlags|StringBuilder|garray_T|varnumber_T|uvarnumber_T|intmax_t
+var  curbuf|dy_flags|dy_escape_width|p_isf|p_isi|utf8len_tab|EOL_MAC|ERANGE
+fn   get_fileformat|get_cursor_line_ptr|skip_to_option_part|path_has_wildcard|xstrchrnul|strtoimax|__errno_location|abort|mb_ptr2char_adv|mb_islower|mb_isupper|mb_tolower|utf_class_tab|utf_printable|utf_char2cells|utf_char2len|utf_char2bytes|utf_ptr2char|utf_ptr2len|utfc_ptr2len|ga_init|ga_grow|xmalloc|xrealloc
