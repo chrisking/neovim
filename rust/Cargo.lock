@@ -472,6 +472,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-strings"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-tui-ugrid"
 version = "0.0.0"
 dependencies = [
@@ -530,6 +537,7 @@ dependencies = [
  "nvim-mod-path",
  "nvim-mod-profile",
  "nvim-mod-sha256",
+ "nvim-mod-strings",
  "nvim-mod-tui-ugrid",
 ]
 

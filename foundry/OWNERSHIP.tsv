@@ -50,6 +50,7 @@ cmdhist	3	A	762	95.9	C	assessed	-
 fuzzy	3	A	974	95.7	C	assessed	-	
 profile	3	A	986	91.9	C	assessed	-	
 strings	3	A	3259	90.6	C	assessed	-	
+strings_printf_shim	3	A	299	-	C-boundary	c-boundary	-	5 exported variadics + vim_vsnprintf(_typval) stay C (plan Q1 b): va_arg reads into FmtArg, formatting engine in Rust strings (vim_vsnprintf_arg_types/vim_vsnprintf_args)
 path	3	A	2493	90.2	C	assessed	-	
 digraph	3	A	2227	97.8	C	assessed	-	
 mbyte	3	B	3064	84.8	C	assessed	-	

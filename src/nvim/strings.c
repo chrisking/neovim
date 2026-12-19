@@ -37,6 +37,8 @@
 
 #include "strings.c.generated.h"
 
+#ifndef __linux__  // Linux: rust/mods/strings and strings_printf_shim.c (plan Q1, Q15)
+
 static const char e_cannot_mix_positional_and_non_positional_str[]
   = N_("E1500: Cannot mix positional and non-positional arguments: %s");
 static const char e_fmt_arg_nr_unused_str[]
@@ -3257,3 +3259,5 @@ int cmp_keyvalue_value_ni(const void *a, const void *b)
 
   return STRNICMP(kv1->value, kv2->value, MAX(kv1->length, kv2->length));
 }
+
+#endif  // __linux__

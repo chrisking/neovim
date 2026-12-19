@@ -22,6 +22,7 @@ typedef struct {
 #define KEYVALUE_ENTRY(k, v) { (k), (v), STRLEN_LITERAL(v) }
 
 #include "strings.h.generated.h"
+#include "strings.rs.h"
 #include "strings.h.inline.generated.h"
 
 /// Append string to string and return pointer to the next byte
