@@ -29,6 +29,10 @@ keycodes, cmdhist, map, map_glyph_cache): oracle step**, on `oracle/wave3`
 - **Oracle PR #29 open; approval issue #30.** Porting waits for `/approve`.
 - ASAN pass over the 9 memory-only survivors: 7 killed (SURVIVORS-wave3.md §5).
 
+**Wave 4 (26 core-editor modules, 55k lines): oracle step started.** Mutation pool
+of 1190 mutants on 7 slots at b58be8eb3a, started 2026-12-18 22:16 (est. 15-20 h).
+Slot 7 is kept free for wave 3 follow-up kill-checks.
+
 ## Open questions for Chris
 - #28 (open): three C bugs found by wave 3 triage — pin current behaviour or fix?
 - #30 (open): approve the wave 3 oracle (#29) and plan answers.
