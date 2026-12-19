@@ -240,3 +240,30 @@ typedef enum {
   NVIM_CMOD_KEEPPATTERNS = CMOD_KEEPPATTERNS,
   NVIM_NUMBUFLEN = NUMBUFLEN,
 } nvim_cmdhist_consts;
+#include "nvim/mapping.h"
+#include "nvim/normal.h"
+#include "nvim/ex_docmd.h"
+#include "nvim/drawscreen.h"
+#include "nvim/state_defs.h"
+#include "nvim/mbyte_defs.h"
+// digraph: constants from anonymous enums and #defines, named for bindgen.
+typedef enum {
+  NVIM_MAPTYPE_MAP = MAPTYPE_MAP,
+  NVIM_MAPTYPE_UNMAP = MAPTYPE_UNMAP,
+  NVIM_MODE_LANGMAP = MODE_LANGMAP,
+  NVIM_MB_MAXCHAR = MB_MAXCHAR,
+  NVIM_KEYMAP_INIT = KEYMAP_INIT,
+  NVIM_KEYMAP_LOADED = KEYMAP_LOADED,
+  NVIM_B_IMODE_LMAP = B_IMODE_LMAP,
+} nvim_digraph_consts;
+// digraph: fields of buf_T, win_T and exarg_T, which stay opaque to Rust.
+typedef enum {
+  NVIM_BUF_B_KMAP_STATE_OFFSET = offsetof(buf_T, b_kmap_state),
+  NVIM_BUF_B_KMAP_GA_OFFSET = offsetof(buf_T, b_kmap_ga),
+  NVIM_BUF_B_P_KEYMAP_OFFSET = offsetof(buf_T, b_p_keymap),
+  NVIM_BUF_B_P_IMINSERT_OFFSET = offsetof(buf_T, b_p_iminsert),
+  NVIM_WIN_W_BUFFER_OFFSET = offsetof(win_T, w_buffer),
+  NVIM_EXARG_EA_GETLINE_OFFSET = offsetof(exarg_T, ea_getline),
+  NVIM_EXARG_COOKIE_OFFSET = offsetof(exarg_T, cookie),
+  NVIM_EXARG_SKIP_OFFSET = offsetof(exarg_T, skip),
+} nvim_digraph_offsets;

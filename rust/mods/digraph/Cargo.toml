@@ -1,0 +1,20 @@
+[package]
+name = "nvim-mod-digraph"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "digraph"
+
+[lib]
+name = "nvim_mod_digraph"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
+nvim-mod-os-input = { path = "../os_input" }

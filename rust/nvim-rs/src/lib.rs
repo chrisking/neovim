@@ -12,6 +12,7 @@ use nvim_mod_arabic as _;
 use nvim_mod_base64 as _;
 use nvim_mod_channel as _;
 use nvim_mod_cmdhist as _;
+use nvim_mod_digraph as _;
 use nvim_mod_event_libuv_proc as _;
 use nvim_mod_event_loop as _;
 use nvim_mod_event_multiqueue as _;

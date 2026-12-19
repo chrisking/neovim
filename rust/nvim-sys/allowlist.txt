@@ -163,3 +163,7 @@ type histentry_T|HistoryType|EvalFuncData|regmatch_T|cmdmod_T|nvim_cmdhist_const
 opaque regprog_T|regprog
 var  RE_MAGIC|RE_STRING|cmdmod|maptick|p_hi|Columns|IObuff|IOSIZE|got_int|e_trailing_arg|e_val_too_large
 fn   get_cmdline_firstc|strncasecmp|vim_regcomp|vim_regexec|vim_regfree|check_secure|tv_get_string_chk|tv_get_string_buf|tv_get_number|tv_get_number_chk|msg_ext_set_kind|msg|gettext|semsg|get_list_range|msg_puts_title|message_filtered|msg_putchar|mb_string2cells|trunc_string|xstrlcpy|msg_outtrans|xstrnsave|os_time|xmalloc|xfree
+# digraph
+type nvim_digraph_consts|nvim_digraph_offsets|LineGetter|BoolVarValue|hlf_T|EvalFuncData|listitem_T|typval_T|garray_T
+var  p_dg|p_cpo|p_enc|no_mapping|allow_keys|cmdline_star|emsg_skip|msg_col|Columns|got_int|curbuf|curwin|e_number_exp
+fn   plain_vgetc|char2cells|putcmdline|add_to_showcmd|utf_char2bytes|utf8proc_grapheme_break|semsg|emsg|skipwhite|skiptowhite|getdigits_int|msg_putchar|msg_outtrans|msg_ext_set_kind|msg_advance|vim_snprintf|tv_list_alloc|tv_list_alloc_ret|tv_list_append_list|tv_list_append_string|tv_get_string_buf_chk|tv_get_string_chk|tv_check_for_opt_bool_arg|tv_get_bool|mb_cptr2char_adv|source_runtime|do_cmdline_cmd|getline_equal|getsourceline|ga_init|ga_grow|ga_clear|xmemdupz|xstrdup|xmalloc|xfree|do_map|status_redraw_curbuf|eval_to_string|gettext
