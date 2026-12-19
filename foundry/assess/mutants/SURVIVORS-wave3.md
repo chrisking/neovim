@@ -7,7 +7,7 @@ resource-killed.
 Every survivor was classified by agent triage (Appendices A-D). Each proposed test's expected
 value was observed on the real C nvim unless the row says otherwise; spot checks by hand
 agreed. Tests are written on oracle/wave3 and each is confirmed with `foundry/bin/kill-check`
-(passes on C, fails with the mutant); section 1 will list the results.
+(passes on C, fails with the mutant); section 1 lists the results.
 
 **Totals: REAL GAP 42, EQUIVALENT 40, NOT COMPILED 1, MEMORY-ONLY 9, ASSERT/LOG-ONLY 4,
 UNREACHABLE 3, BOUNDARY 1.**
@@ -24,6 +24,79 @@ All three are in current upstream master too.
    (for 'verbose' function return values with many combining characters). Reproduced.
    Related mutant: message.c:617.
 
+
+## 1. Kill-check results
+40 of the 42 real-gap mutants are killed (some tests kill two). The other 2 wait on #28 (section 3). Every row: the spec passes on C at rust-port, and fails with the mutant applied (`foundry/bin/kill-check`).
+
+| Mutant | Killed by |
+|---|---|
+| message.c:576 | test/functional/ex_cmds/verbose_spec.lua |
+| message.c:730 | test/functional/ex_cmds/source_spec.lua |
+| message.c:1959 | test/functional/ex_cmds/make_spec.lua |
+| message.c:2388 | test/functional/ui/wildmode_spec.lua |
+| cmdhist.c:375 | test/functional/ex_cmds/history_spec.lua (new) |
+| cmdhist.c:667 | test/functional/ex_cmds/history_spec.lua (new) |
+| keycodes.c:751 (`>= 4`) | test/functional/core/keycode_spec.lua |
+| keycodes.c:751 (`> 3`) | test/functional/core/keycode_spec.lua |
+| keycodes.c:801 | test/functional/core/keycode_spec.lua |
+| strings.c:113 | test/functional/vimscript/charset_spec.lua (new) |
+| strings.c:1244 | test/functional/vimscript/printf_spec.lua |
+| strings.c:1601 | test/functional/vimscript/printf_spec.lua |
+| strings.c:2133 | test/functional/vimscript/printf_spec.lua |
+| strings.c:2604 | test/functional/vimscript/charset_spec.lua (new) |
+| charset.c:198 | test/functional/vimscript/charset_spec.lua (new) |
+| charset.c:368 | test/functional/vimscript/charset_spec.lua (new) |
+| charset.c:407 | test/functional/vimscript/charset_spec.lua (new) |
+| charset.c:962 (in-range INT_MIN only) | test/functional/vimscript/charset_spec.lua (new) |
+| charset.c:1127 | test/functional/vimscript/charset_spec.lua (new) |
+| mbyte.c:1665 | test/functional/editor/mbyte_spec.lua (new) |
+| mbyte.c:1825 | test/functional/editor/mbyte_spec.lua (new) |
+| mbyte.c:2117 | test/functional/editor/mbyte_spec.lua (new) |
+| mbyte.c:2377 | test/functional/editor/mbyte_spec.lua (new) |
+| mbyte.c:2454 | test/functional/editor/mbyte_spec.lua (new; skips without a UTF-8 locale) |
+| digraph.c:1547 | test/functional/ex_cmds/digraphs_spec.lua |
+| digraph.c:1707 | test/functional/ex_cmds/digraphs_spec.lua |
+| digraph.c:1740 (`> 0`) | test/functional/ex_cmds/digraphs_spec.lua |
+| digraph.c:1740 (`\|\|`) | test/functional/ex_cmds/digraphs_spec.lua |
+| digraph.c:1905 | test/functional/ex_cmds/digraphs_spec.lua |
+| digraph.c:2043 | test/functional/options/keymap_spec.lua |
+| path.c:443 | test/functional/vimscript/fnamemodify_spec.lua (Linux only) |
+| path.c:1659 | test/functional/vimscript/simplify_spec.lua (new) |
+| path.c:2149 | test/functional/vimscript/simplify_spec.lua (new) |
+| profile.c:420 | test/functional/ex_cmds/profile_spec.lua |
+| profile.c:425 | test/functional/ex_cmds/profile_spec.lua |
+| profile.c:694 | test/functional/ex_cmds/profile_spec.lua |
+| map.c:73 | test/functional/shada/shada_spec.lua |
+| map.c:75 | test/functional/shada/shada_spec.lua |
+| map_glyph_cache.c:68 (`k + 2`) | test/functional/ui/glyph_cache_spec.lua (new) |
+| map_glyph_cache.c:68 (`k - 1`) | test/functional/ui/glyph_cache_spec.lua (new) |
+
+## 2. New oracle tests
+New files: test/functional/editor/mbyte_spec.lua, test/functional/ex_cmds/history_spec.lua,
+test/functional/ui/glyph_cache_spec.lua, test/functional/vimscript/charset_spec.lua,
+test/functional/vimscript/simplify_spec.lua.
+Added cases (nothing removed or changed) in: core/keycode, ex_cmds/digraphs, ex_cmds/make,
+ex_cmds/profile, ex_cmds/source, ex_cmds/verbose, options/keymap, shada/shada, ui/wildmode,
+vimscript/fnamemodify, vimscript/printf (all under test/functional/).
+
+Where the triage proposed an oldtest (test/old/testdir/*.vim), the test is a functional spec
+instead: kill-check runs functional and unit specs only.
+
+## 3. Not yet killed: waiting on #28
+- digraph.c:2162 (keymap_unload buffer) and message.c:617 (trunc_string tail). Their tests
+  follow Chris's pin-or-fix answer.
+- charset.c:962 is killed by an in-range test (offset -2147483648). The out-of-range abort
+  (C bug 1) gets a test only after #28 is answered.
+
+## 4. Corrections to the triage found while writing tests
+- digraph.c:1547 (`add_to_showcmd` in get_digraph): Insert-mode CTRL-K goes through
+  `ins_digraph()` (insert.c), so an Insert-mode test does not kill it. Only Normal mode reaches
+  `get_digraph(false)` (normal.c, e.g. `r<C-k>`); the test uses that.
+- Appendix A says DLOG/ILOG and asserts are compiled out. Logging below WARN is, but C
+  `assert()` is live: CMakeLists.txt turns `-DNDEBUG` into `-DRELDEBUG` for RelWithDebInfo
+  (Appendix B and C bug 1 rely on this).
+- strings.c:113: `escape('é', 'é')` gives `é` (multibyte characters are never escaped); the
+  test uses the triage's own case.
 
 ## Appendix A: message, cmdhist, keycodes
 

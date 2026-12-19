@@ -639,6 +639,26 @@ describe('command line completion', function()
       :tj foo^                                 |
     ]])
   end)
+
+  it("shortens a long tag file name with 'wildoptions' tagfile", function()
+    local tagfile = 'Xtest-functional-tagfile-long-tags'
+    t.write_file(tagfile, 'abcfunc\t' .. ('d'):rep(30) .. ('e'):rep(30) .. '.txt\t1\n')
+    t.finally(function()
+      os.remove(tagfile)
+    end)
+    command('set tags=' .. tagfile .. ' wildoptions=tagfile')
+    screen:add_extra_attr_ids {
+      [101] = { bold = true, foreground = Screen.colors.Magenta1 },
+    }
+    feed(':tag abc<C-D>')
+    screen:expect([[
+      {3:                                        }|
+      :tag abc                                |
+      {101:tagname kind file}                       |
+      {18:abcfunc} f {18:ddddddddddddd...eeeeeeeee.txt} |
+      :tag abc^                                |
+    ]])
+  end)
 end)
 
 describe('ui/ext_wildmenu', function()

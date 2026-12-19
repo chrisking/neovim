@@ -106,6 +106,22 @@ describe('nvim_replace_termcodes', function()
     eq('\\', n.api.nvim_replace_termcodes('<Leader>', true, true, true))
   end)
 
+  it('uses g:mapleader and g:maplocalleader for <Leader> and <LocalLeader>', function()
+    n.command('let g:mapleader = ","')
+    eq(',x', n.api.nvim_replace_termcodes('<Leader>x', true, true, true))
+    -- An empty mapleader falls back to a backslash.
+    n.command('let g:mapleader = ""')
+    eq('\\x', n.api.nvim_replace_termcodes('<Leader>x', true, true, true))
+    n.command('let g:maplocalleader = "ab"')
+    eq('aby', n.api.nvim_replace_termcodes('<LocalLeader>y', true, true, true))
+  end)
+
+  it('converts a keycode that ends the string when do_lt=false', function()
+    eq('\r', n.api.nvim_replace_termcodes('<CR>', true, false, true))
+    eq('x\27', n.api.nvim_replace_termcodes('x<Esc>', true, false, true))
+    eq('<lt>', n.api.nvim_replace_termcodes('<lt>', true, false, true))
+  end)
+
   it('converts <LeftMouse> to K_SPECIAL KS_EXTRA KE_LEFTMOUSE', function()
     -- K_SPECIAL KS_EXTRA KE_LEFTMOUSE
     -- 0x80      0xfd     0x2c

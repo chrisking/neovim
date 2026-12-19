@@ -235,6 +235,23 @@ describe('fnamemodify()', function()
     eq(expected, fnamemodify("hello there! quote ' newline\n", ':S'))
   end)
 
+  it(':p appends a separator to a directory of exactly MAXPATHL - 2 chars', function()
+    -- add_pathsep() must accept a 4094-char path: 4095 chars plus NUL fit in MAXPATHL.
+    t.skip(not is_os('linux'), 'needs PATH_MAX 4096')
+    local top = getcwd() .. '/Xtest-fnamemodify-long'
+    local p = top
+    while 4094 - #p > 201 do
+      p = p .. '/' .. ('d'):rep(100)
+    end
+    p = p .. '/' .. ('e'):rep(4094 - #p - 1)
+    eq(4094, #p)
+    t.finally(function()
+      n.rmdir(top)
+    end)
+    eq(1, n.fn.mkdir(p, 'p'))
+    eq(p .. '/', fnamemodify(p, ':p'))
+  end)
+
   it('can combine :e and :r', function()
     -- simple, single extension filename
     eq('c', fnamemodify('a.c', ':e'))

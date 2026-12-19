@@ -296,6 +296,16 @@ describe(':source', function()
     os.remove(test_file)
   end)
 
+  it('reports a five-digit line number for an error', function()
+    local test_file = 'Xtest_source_line10000.vim'
+    write_file(test_file, ('\n'):rep(9999) .. 'call Nope()\n')
+    finally(function()
+      os.remove(test_file)
+    end)
+    feed(':source ' .. test_file .. '<CR>')
+    matches('\nline 10000:\nE117: Unknown function: Nope', exec_capture('messages'))
+  end)
+
   it('sources Lua/Vimscript codeblocks based on treesitter injection', function()
     insert([[
       *test.txt*  Test help file
