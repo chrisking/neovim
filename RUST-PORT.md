@@ -115,10 +115,18 @@ Each module goes through six steps. The working notes live in [foundry/](foundry
 
 Nothing is scheduled while the port is paused. When it resumes:
 
-- **Finish wave 3's loose ends.** In a few spots the Rust is a little slower than C,
-  because C's link-time optimisation can inline across files but not across the C/Rust
-  boundary. One example is `toupper()`/`tolower()` on long strings, about 9% slower.
-  These will either be fixed in the code or recovered by turning on cross-language LTO.
+- **Finish wave 3: `json_encode()` speed (issue #40).** Wave 3 isn't fully done until
+  this is fixed.
+  - **The numbers:** in timing tests against pure C, 14 of 15 cases are within 5% or
+    faster (startup -6%, fuzzy matching -9%, `gU` -10%). `json_encode()` is about 21%
+    slower.
+  - **The causes:** about two thirds is the Rust printf path scanning each format twice.
+    About one third is `utf_printable()`, which C's link-time optimisation inlines and
+    the C/Rust boundary prevents.
+  - **The plan:** a one-pass format scan, and an ASCII fast path in `utf_printable()`.
+    Both must keep the output byte-for-byte identical.
+
+  The full timing table is in every wave 3 evidence pack.
 - **Wave 4: text and window data structures.** marktree, extmarks, undo, memline,
   buffers and windows: 26 files and 55,000 lines. Its mutation run was about half done
   when the port paused; the partial results are kept.
