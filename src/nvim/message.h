@@ -62,7 +62,8 @@ EXTERN int msg_grid_scroll_discount INIT( = 0);
 
 EXTERN int msg_listdo_overwrite INIT( = 0);
 
-#include "message.h.generated.h"
+#include "message.rs.h"  // message.c is fully ported: rust/mods/message
+#include "message_shim.h.generated.h"  // the C-variadics stay C (Q1)
 
 // Prefer using semsg(), because perror() may send the output to the wrong
 // destination and mess up the screen.

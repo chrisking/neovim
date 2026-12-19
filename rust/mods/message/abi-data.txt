@@ -1,0 +1,5 @@
+# Frozen: data symbols that src/nvim/message.c exported (base da40caf3e4), from
+# `nm -S build/bin/nvim` of the C build: name, size in bytes, nm class.
+# foundry/bin/abi-check checks that the Rust build still exports each one, with the
+# same size, as writable data (class B or D). Never edit.
+msg_hist_last 8 B

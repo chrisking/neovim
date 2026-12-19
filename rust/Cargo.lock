@@ -143,6 +143,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-charset"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-cmdhist"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-digraph"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-input",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-event-libuv-proc"
 version = "0.0.0"
 dependencies = [
@@ -221,6 +243,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-fuzzy"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-garray"
 version = "0.0.0"
 dependencies = [
@@ -229,6 +258,13 @@ dependencies = [
 
 [[package]]
 name = "nvim-mod-hashtab"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-keycodes"
 version = "0.0.0"
 dependencies = [
  "nvim-sys",
@@ -250,7 +286,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-map"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-map-glyph-cache"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-mbyte"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-memory"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-message"
 version = "0.0.0"
 dependencies = [
  "nvim-sys",
@@ -393,7 +464,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-path"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-profile"
+version = "0.0.0"
+dependencies = [
+ "nvim-mod-os-time",
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-sha256"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-strings"
 version = "0.0.0"
 dependencies = [
  "nvim-sys",
@@ -414,6 +507,9 @@ dependencies = [
  "nvim-mod-arabic",
  "nvim-mod-base64",
  "nvim-mod-channel",
+ "nvim-mod-charset",
+ "nvim-mod-cmdhist",
+ "nvim-mod-digraph",
  "nvim-mod-event-libuv-proc",
  "nvim-mod-event-loop",
  "nvim-mod-event-multiqueue",
@@ -424,11 +520,18 @@ dependencies = [
  "nvim-mod-event-stream",
  "nvim-mod-event-time",
  "nvim-mod-event-wstream",
+ "nvim-mod-fuzzy",
  "nvim-mod-garray",
  "nvim-mod-hashtab",
+ "nvim-mod-keycodes",
  "nvim-mod-linematch",
  "nvim-mod-log",
+ "nvim-mod-map",
+ "nvim-mod-map-glyph-cache",
  "nvim-mod-math",
+ "nvim-mod-mbyte",
+ "nvim-mod-memory",
+ "nvim-mod-message",
  "nvim-mod-msgpack-rpc-channel",
  "nvim-mod-msgpack-rpc-packer",
  "nvim-mod-msgpack-rpc-server",
@@ -447,7 +550,10 @@ dependencies = [
  "nvim-mod-os-stdpaths",
  "nvim-mod-os-time",
  "nvim-mod-os-users",
+ "nvim-mod-path",
+ "nvim-mod-profile",
  "nvim-mod-sha256",
+ "nvim-mod-strings",
  "nvim-mod-tui-ugrid",
 ]
 

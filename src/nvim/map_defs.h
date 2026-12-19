@@ -240,3 +240,6 @@ MAP_DECLS(int, StcClicks)
   }
 
 void pmap_del2(PMap(cstr_t) *map, const char *key);
+
+#include "map.rs.h"
+#include "map_glyph_cache.rs.h"

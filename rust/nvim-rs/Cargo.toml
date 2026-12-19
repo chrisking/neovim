@@ -53,3 +53,16 @@ nvim-mod-os-env = { path = "../mods/os_env" }
 nvim-mod-msgpack-rpc-channel = { path = "../mods/msgpack_rpc_channel" }
 nvim-mod-channel = { path = "../mods/channel" }
 nvim-mod-os-shell = { path = "../mods/os_shell" }
+nvim-mod-profile = { path = "../mods/profile" }
+nvim-mod-fuzzy = { path = "../mods/fuzzy" }
+nvim-mod-cmdhist = { path = "../mods/cmdhist" }
+nvim-mod-digraph = { path = "../mods/digraph" }
+nvim-mod-keycodes = { path = "../mods/keycodes" }
+nvim-mod-map = { path = "../mods/map" }
+nvim-mod-map-glyph-cache = { path = "../mods/map_glyph_cache" }
+nvim-mod-charset = { path = "../mods/charset" }
+nvim-mod-path = { path = "../mods/path" }
+nvim-mod-mbyte = { path = "../mods/mbyte" }
+nvim-mod-strings = { path = "../mods/strings" }
+nvim-mod-memory = { path = "../mods/memory" }
+nvim-mod-message = { path = "../mods/message" }

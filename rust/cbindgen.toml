@@ -13,6 +13,9 @@ usize_is_size_t = true
 
 [export]
 item_types = ["functions"]
+# Rust functions only a C boundary calls, declared in a hand-written header and
+# checked by abi-check through nvim_sys::c_abi_entry! (strings: strings_printf.h).
+exclude = ["vim_vsnprintf_parse_types", "vim_vsnprintf_arg_types", "vim_vsnprintf_args"]
 
 [fn]
 args = "horizontal"
@@ -30,6 +33,11 @@ args = "horizontal"
 "ChannelStdinModeT" = "ChannelStdinMode"
 "EventT" = "event_T"
 "SsizeT" = "ssize_t"
+"HistoryTypeT" = "HistoryType"
+"keychord" = "struct keychord"
+"MHPutStatusT" = "MHPutStatus"
+"PathCmpFlagsT" = "PathCmpFlags"
+"TriStateT" = "TriState"
 
 # Platform-gated items (plan Q13: Rust carries the Linux code only; C keeps
 # the rest behind the matching #ifdef).

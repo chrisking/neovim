@@ -5,4 +5,4 @@
 #include "nvim/garray_defs.h"  // IWYU pragma: keep
 #include "nvim/types_defs.h"  // IWYU pragma: keep
 
-#include "digraph.h.generated.h"
+#include "digraph.rs.h"  // digraph.c is fully ported: rust/mods/digraph

@@ -30,4 +30,4 @@ typedef struct {
   AdditionalData *additional_data;  ///< Additional entries from ShaDa file.
 } histentry_T;
 
-#include "cmdhist.h.generated.h"
+#include "cmdhist.rs.h"  // cmdhist.c is fully ported: rust/mods/cmdhist

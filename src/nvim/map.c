@@ -16,6 +16,8 @@
 #include "nvim/memory.h"
 #include "nvim/path.h"
 
+#ifndef __linux__  // Linux: rust/mods/map (plan Q13)
+
 #define equal_simple(x, y) ((x) == (y))
 
 #define hash_uint64_t(key) (uint32_t)((key) >> 33^(key)^(key) << 11)
@@ -252,3 +254,5 @@ void pmap_del2(PMap(cstr_t) *map, const char *key)
   xfree((void *)key_alloc);
   xfree(val);
 }
+
+#endif  // __linux__

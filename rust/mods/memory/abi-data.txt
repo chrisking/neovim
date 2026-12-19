@@ -1,0 +1,9 @@
+# Frozen: data symbols that src/nvim/memory.c exported (base 60329e3b5e), from
+# `nm -S build/bin/nvim` of the C build: name, size in bytes, nm class.
+# The four UNIT_TESTING allocator hooks (plan wave 3, Q2): writable function
+# pointers that unit tests swap. foundry/bin/abi-check checks that the Rust
+# build still exports each one, with the same size, as writable data. Never edit.
+mem_malloc 8 D
+mem_free 8 D
+mem_calloc 8 D
+mem_realloc 8 D

@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
-# Differential run: execute session scripts in a pure-C reference nvim and in the
-# current (hybrid C + Rust) nvim, then diff everything each session records.
+# Differential run: execute session scripts in a reference nvim where the modules
+# under test are still C, and in the current (hybrid C + Rust) nvim, then diff
+# everything each session records.
 #
 #   foundry/bin/diffrun [--ref <commit>] <script.vim|dir>...
 #
 # The reference is built once per commit in build-ref/<sha>/ from a worktree at
 # ../neovim-ref-<sha> (default: the merge base with origin/rust-port, i.e. before
-# this branch's port). Each script runs headless with -u NONE -i NONE and
+# this branch's port). From wave 3 on, every useful reference already contains
+# Rust from earlier waves; such a reference is accepted only with an explicit
+# --ref, and the modules being compared must still be C at that commit. Each script runs headless with -u NONE -i NONE and
 # $DIFFRUN_OUT set; it records results by appending lines to that file (see
 # foundry/diffrun/README.md). Messages (:messages, v:errmsg) and the exit code are
 # recorded automatically. Exit status 1 if any session differs.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
-ref=""
-if [[ "${1:-}" == "--ref" ]]; then ref="$2"; shift 2; fi
+ref="" explicit=0
+if [[ "${1:-}" == "--ref" ]]; then ref="$2" explicit=1; shift 2; fi
 (( $# )) || { echo "usage: $0 [--ref <commit>] <script.vim|dir>..." >&2; exit 2; }
 [[ -n "$ref" ]] || ref="$(git merge-base HEAD origin/rust-port)"
 sha="$(git rev-parse --short=10 "$ref")"
@@ -22,11 +25,15 @@ refsrc="$root/../neovim-ref-$sha"
 refbuild="$root/build-ref/$sha"
 
 if [[ ! -x "$refbuild/bin/nvim" ]]; then
-  echo "diffrun: building pure-C reference nvim at $sha (once)"
+  echo "diffrun: building reference nvim at $sha (once)"
   [[ -d "$refsrc" ]] || git worktree add -q --detach "$refsrc" "$sha"
   if [[ -d "$refsrc/rust" ]]; then
-    echo "diffrun: reference $sha already contains rust/; pick a pre-port commit with --ref" >&2
-    exit 2
+    if (( ! explicit )); then
+      echo "diffrun: reference $sha already contains rust/; name a reference with --ref" >&2
+      exit 2
+    fi
+    echo "diffrun: note: reference $sha contains rust/ (earlier waves);" \
+      "the modules under test must still be C there" >&2
   fi
   mkdir -p "$(dirname "$refbuild")"
   [[ -f "$root/build-ref/.gitignore" ]] || echo "*" > "$root/build-ref/.gitignore"
@@ -46,14 +53,15 @@ run_one() {  # <nvim> <runtime> <script> <outdir>
   local nvim="$1" rt="$2" script="$3" out="$4"
   mkdir -p "$out/cwd"
   : > "$out/results"
+  local rc=0
   ( cd "$out/cwd" && DIFFRUN_OUT="$out/results" VIMRUNTIME="$rt" HOME="$out/cwd" \
       XDG_CONFIG_HOME="$out/cwd" XDG_DATA_HOME="$out/cwd" XDG_STATE_HOME="$out/cwd" \
       timeout 60 "$nvim" --headless -u NONE -i NONE -n \
         --cmd 'set shortmess+=I' \
         -S "$script" \
         +'call writefile(["-- messages --"] + split(execute("messages"), "\n") + ["-- v:errmsg --", v:errmsg], $DIFFRUN_OUT, "a")' \
-        +'qa!' > "$out/stdout" 2> "$out/stderr" ) || true
-  echo "exit=$?" >> "$out/results"
+        +'qa!' > "$out/stdout" 2> "$out/stderr" ) || rc=$?
+  echo "exit=$rc" >> "$out/results"
 }
 
 tmp="$(mktemp -d)"

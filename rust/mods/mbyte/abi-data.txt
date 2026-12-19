@@ -1,0 +1,6 @@
+# Frozen: data symbols that src/nvim/mbyte.c exported (base 5fbbc40264), from
+# `nm -S build/bin/nvim` of the C build: name, size in bytes, nm class.
+# foundry/bin/abi-check checks that the Rust build still exports each one, with the
+# same size, as read-only data (class R: a const table). Never edit.
+utf8len_tab 256 R
+utf8len_tab_zero 256 R
