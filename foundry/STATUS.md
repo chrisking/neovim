@@ -23,12 +23,15 @@ keycodes, cmdhist, map, map_glyph_cache): oracle step**, on `oracle/wave3`
 - Triage (foundry/assess/mutants/SURVIVORS-wave3.md): 42 real gaps, 40 equivalent,
   9 memory-only, 4 assert/log-only, 3 unreachable in tests, 1 boundary, 1 not compiled.
 - Three C bugs found, all present upstream: #28 asks Chris to pin or fix them.
-- In progress: new specs for the 39 gaps not blocked by #28, each checked with
-  kill-check; draft plan foundry/plans/wave3.md.
-- Next: gate oracle/wave3, open the oracle PR and an approval issue.
+- New specs kill 40 of the 42 real gaps (kill-check each); the other 2 wait on #28.
+- Plan draft: foundry/plans/wave3.md (printf C shim, map.c generics, asserts, speed).
+- Gate passed on c03cd6a6d0 (functional 10606/80, unit 840, old 5029/642/0).
+- **Oracle PR #29 open; approval issue #30.** Porting waits for `/approve`.
+- Meanwhile: ASAN pass over the 9 memory-only survivors.
 
 ## Open questions for Chris
 - #28 (open): three C bugs found by wave 3 triage — pin current behaviour or fix?
+- #30 (open): approve the wave 3 oracle (#29) and plan answers.
 - To raise with the oracle PR: test/unit/os/fs_spec.lua `os_readv` tests silently skip
   (FFI lacks `struct iovec`); fixing that means changing an existing test.
 - test/unit/hashtab_spec.lua (wave 1) is not stylua 2.7.0 clean (formatting only).
