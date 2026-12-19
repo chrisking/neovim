@@ -53,14 +53,15 @@ run_one() {  # <nvim> <runtime> <script> <outdir>
   local nvim="$1" rt="$2" script="$3" out="$4"
   mkdir -p "$out/cwd"
   : > "$out/results"
+  local rc=0
   ( cd "$out/cwd" && DIFFRUN_OUT="$out/results" VIMRUNTIME="$rt" HOME="$out/cwd" \
       XDG_CONFIG_HOME="$out/cwd" XDG_DATA_HOME="$out/cwd" XDG_STATE_HOME="$out/cwd" \
       timeout 60 "$nvim" --headless -u NONE -i NONE -n \
         --cmd 'set shortmess+=I' \
         -S "$script" \
         +'call writefile(["-- messages --"] + split(execute("messages"), "\n") + ["-- v:errmsg --", v:errmsg], $DIFFRUN_OUT, "a")' \
-        +'qa!' > "$out/stdout" 2> "$out/stderr" ) || true
-  echo "exit=$?" >> "$out/results"
+        +'qa!' > "$out/stdout" 2> "$out/stderr" ) || rc=$?
+  echo "exit=$rc" >> "$out/results"
 }
 
 tmp="$(mktemp -d)"
