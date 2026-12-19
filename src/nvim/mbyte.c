@@ -79,6 +79,8 @@ struct interval {
 #include "mbyte.c.generated.h"
 // uncrustify:on
 
+#ifndef __linux__  // Linux: rust/mods/mbyte (plan Q15)
+
 static const char e_list_item_nr_is_not_list[]
   = N_("E1109: List item %d is not a List");
 static const char e_list_item_nr_does_not_contain_3_numbers[]
@@ -3062,3 +3064,5 @@ int mb_strcmp_ic(bool ic, const char *s1, const char *s2)
 {
   return (ic ? mb_stricmp(s1, s2) : strcmp(s1, s2));
 }
+
+#endif  // __linux__

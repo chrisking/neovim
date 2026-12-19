@@ -18,6 +18,7 @@
 #define GRAPHEME_STATE_INIT 0
 
 #include "mbyte.h.generated.h"
+#include "mbyte.rs.h"  // Linux: rust/mods/mbyte
 #include "mbyte.h.inline.generated.h"
 
 enum {

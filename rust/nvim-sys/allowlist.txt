@@ -186,3 +186,14 @@ type nvim_path_consts|nvim_path_offsets|PathCmpFlags|ShellOpts|regmatch_T|Direct
 opaque buf_T|regprog_T|regprog
 var  MAXPATHL|NameBuff|RE_MAGIC|RE_STRING|RE_NOBREAK|curbuf|got_int|emsg_silent|emsg_off|p_fic|p_path|p_cdpath|p_su|p_wig
 fn   backslash_halve|backslash_halve_save|concat_str|copy_option_part|eval_to_string|eval_vars|expand_env_esc|expand_env_save_opt|file_pat_to_reg_pat|ga_clear_strings|ga_concat_strings|ga_grow|ga_init|ga_remove_duplicate_strings|get_cmd_output|getdigits|getdigits_int|globpath|match_file_list|mb_isalpha|mb_strcmp_ic|os_breakcheck|os_can_exe|os_closedir|os_dirname|os_expand_wildcards|os_file_is_readable|os_fileid|os_fileid_equal|os_fileinfo|os_fileinfo_id_equal|os_fileinfo_link|os_getenv|os_isdir|os_path_exists|os_realpath|os_scandir|os_scandir_next|qsort|rem_backslash|skipwhite|strcasecmp|strchrsub|strcmp|strncmp|utf_fold|utf_head_off|utf_ptr2char|utfc_ptr2len|vim_env_iter|vim_regcomp|vim_regexec|vim_regfree|vim_snprintf|xcalloc|xfree|xmalloc|xmemcpyz|xmemdupz|xrealloc|xstrdup|xstrlcat|xstrlcpy
+# mbyte
+type CharInfo|StrCharInfo|ClusterInfo|CharBoundsOff|GraphemeState|vimconv_T|ConvFlags|WorkingStatus|iconv_t|pos_T
+opaque utf8proc_property_t|utf8proc_property_struct
+type utf8proc_category_t|utf8proc_boundclass_t|utf8proc_indic_conjunct_break_t|utf8proc_option_t
+type nvim_mbyte_consts|nvim_mbyte_offsets|nvim_field_offsets|nvim_digraph_offsets|nvim_list_offsets
+var  dy_escape_width|p_ambw|p_emoji|p_enc|cmp_flags|curbuf|curwin|fenc_default|IObuff|IOSIZE|K_SPECIAL|KS_SPECIAL|E2BIG|EINVAL|EILSEQ|LC_CTYPE|e_listreq
+fn   utf8proc_get_property|utf8proc_grapheme_break|utf8proc_grapheme_break_stateful|utf8proc_decompose_char|utf8proc_toupper|utf8proc_tolower
+fn   arabic_combine|vim_iswordc_tab|vim_isprintc|towupper|towlower|toupper|tolower|isalnum|msg|get_cursor_pos_ptr|beep_flush|mark_mb_adjustpos|ml_get_buf
+fn   iconv_open|iconv|iconv_close|nl_langinfo|setlocale|os_getenv_noalloc|vim_strchr|strncasecmp|strcmp|qsort|__errno_location
+fn   xstrdup|xmalloc|xfree|emsg|semsg|gettext|check_chars_options|changed_window_setting_all|redraw_all_later
+fn   tv_check_for_string_arg|tv_get_string|tv_get_string_buf|tv_list_alloc|tv_list_alloc_ret|tv_list_append_number|tv_list_append_list

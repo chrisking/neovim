@@ -15,4 +15,5 @@ pub mod event;
 pub mod intl;
 pub mod log;
 pub mod map;
+pub mod mbyte;
 pub mod sig;

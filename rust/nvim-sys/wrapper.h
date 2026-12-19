@@ -331,3 +331,51 @@ typedef enum {
   NVIM_BUF_B_FFNAME_OFFSET = offsetof(buf_T, b_ffname),
   NVIM_BUF_B_P_PATH_OFFSET = offsetof(buf_T, b_p_path),
 } nvim_path_offsets;
+#include <ctype.h>
+#include <iconv.h>
+#include <langinfo.h>
+#include <wctype.h>
+#include "nvim/arabic.h"
+#include "nvim/cursor.h"
+#include "nvim/drawscreen.h"
+#include "nvim/input.h"
+#include "nvim/mark.h"
+#include "nvim/mbyte.h"
+#include "nvim/memline.h"
+#include "nvim/move.h"
+#include "nvim/optionstr.h"
+// mbyte: constants from anonymous enums and #defines, named for bindgen.
+typedef enum {
+  NVIM_ENC_8BIT = ENC_8BIT,
+  NVIM_ENC_DBCS = ENC_DBCS,
+  NVIM_ENC_UNICODE = ENC_UNICODE,
+  NVIM_ENC_ENDIAN_B = ENC_ENDIAN_B,
+  NVIM_ENC_ENDIAN_L = ENC_ENDIAN_L,
+  NVIM_ENC_2BYTE = ENC_2BYTE,
+  NVIM_ENC_4BYTE = ENC_4BYTE,
+  NVIM_ENC_2WORD = ENC_2WORD,
+  NVIM_ENC_LATIN1 = ENC_LATIN1,
+  NVIM_ENC_LATIN9 = ENC_LATIN9,
+  NVIM_ENC_MACROMAN = ENC_MACROMAN,
+  NVIM_MBYTE_KE_FILLER = KE_FILLER,
+  NVIM_MBYTE_MB_MAXCHAR = MB_MAXCHAR,
+  NVIM_MBYTE_MAX_SCHAR_SIZE = MAX_SCHAR_SIZE,
+  NVIM_MBYTE_MAXCOL = MAXCOL,
+  NVIM_MBYTE_NUMBUFLEN = NUMBUFLEN,
+  NVIM_MBYTE_UPD_NOT_VALID = UPD_NOT_VALID,
+  NVIM_MBYTE_CMP_INTERNAL = kOptCmpFlagInternal,
+  NVIM_MBYTE_CMP_KEEPASCII = kOptCmpFlagKeepascii,
+  NVIM_MBYTE_CODESET = CODESET,
+} nvim_mbyte_consts;
+// mbyte: fields of buf_T and win_T, which stay opaque to Rust.
+typedef enum {
+  NVIM_BUF_B_P_BOMB_OFFSET = offsetof(buf_T, b_p_bomb),
+  NVIM_BUF_B_P_FENC_OFFSET = offsetof(buf_T, b_p_fenc),
+  NVIM_MBYTE_BUF_B_CHARTAB_OFFSET = offsetof(buf_T, b_chartab),
+  NVIM_WIN_W_CURSOR_OFFSET = offsetof(win_T, w_cursor),
+  NVIM_WIN_W_SET_CURSWANT_OFFSET = offsetof(win_T, w_set_curswant),
+  // utf8proc_property_t stays opaque (bindgen's bitfield helpers do not pass
+  // clippy); nvim-sys/src/mbyte.rs reads its bitfields from the blob.
+  NVIM_UTF8PROC_PROP_SIZE = sizeof(utf8proc_property_t),
+  NVIM_UTF8PROC_PROP_TITLECASE_OFFSET = offsetof(utf8proc_property_t, titlecase_seqindex),
+} nvim_mbyte_offsets;
