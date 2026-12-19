@@ -221,6 +221,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-fuzzy"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-garray"
 version = "0.0.0"
 dependencies = [
@@ -432,6 +439,7 @@ dependencies = [
  "nvim-mod-event-stream",
  "nvim-mod-event-time",
  "nvim-mod-event-wstream",
+ "nvim-mod-fuzzy",
  "nvim-mod-garray",
  "nvim-mod-hashtab",
  "nvim-mod-linematch",

@@ -20,4 +20,4 @@ typedef struct {
   int score;
 } fuzmatch_str_T;
 
-#include "fuzzy.h.generated.h"
+#include "fuzzy.rs.h"  // fuzzy.c is fully ported: rust/mods/fuzzy

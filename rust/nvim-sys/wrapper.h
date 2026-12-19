@@ -83,6 +83,7 @@ typedef enum {
   NVIM_BUF_B_OP_START_LNUM_OFFSET = offsetof(buf_T, b_op_start.lnum),
   NVIM_BUF_B_OP_END_LNUM_OFFSET = offsetof(buf_T, b_op_end.lnum),
   NVIM_BUF_B_NO_EOL_LNUM_OFFSET = offsetof(buf_T, b_no_eol_lnum),
+  NVIM_BUF_B_ML_LINE_COUNT_OFFSET = offsetof(buf_T, b_ml.ml_line_count),
 } nvim_field_offsets;
 
 typedef enum {
@@ -154,9 +155,13 @@ typedef enum {
 #include "nvim/event/socket.h"
 #include "nvim/eval/vars.h"
 #include <stdio.h>
-// list_T stays opaque to Rust; offset of its refcount (tv_list_ref is inline).
+// list_T stays opaque to Rust; offsets of the fields the typval.h inlines use
+// (tv_list_ref, tv_list_len, tv_list_locked, TV_LIST_ITER).
 typedef enum {
   NVIM_LIST_LV_REFCOUNT_OFFSET = offsetof(list_T, lv_refcount),
+  NVIM_LIST_LV_FIRST_OFFSET = offsetof(list_T, lv_first),
+  NVIM_LIST_LV_LEN_OFFSET = offsetof(list_T, lv_len),
+  NVIM_LIST_LV_LOCK_OFFSET = offsetof(list_T, lv_lock),
 } nvim_list_offsets;
 #include "nvim/ex_cmds.h"
 #include "nvim/fileio.h"
@@ -214,3 +219,14 @@ typedef enum {
   NVIM_EXPAND_USER_FUNC = EXPAND_USER_FUNC,
   NVIM_EXPAND_PROFILE = EXPAND_PROFILE,
 } nvim_expand_context;
+#include "nvim/fuzzy.h"
+// fuzzy.h's constants are anonymous enums; named copy for bindgen.
+typedef enum {
+  NVIM_FUZZY_MATCH_MAX_LEN = FUZZY_MATCH_MAX_LEN,
+  NVIM_FUZZY_SCORE_NONE = FUZZY_SCORE_NONE,
+} nvim_fuzzy_consts;
+// dict_T and dictitem_T stay opaque to Rust (fuzzy: the dict refcount, an item's value).
+typedef enum {
+  NVIM_DICT_DV_REFCOUNT_OFFSET = offsetof(dict_T, dv_refcount),
+  NVIM_DICTITEM_DI_TV_OFFSET = offsetof(dictitem_T, di_tv),
+} nvim_dict_offsets;

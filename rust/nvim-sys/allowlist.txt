@@ -154,3 +154,7 @@ type scriptitem_T|sctx_T|estack_T|hashtab_T|hashitem_T|proftime_T|garray_T|nvim_
 opaque scriptvar_T|AutoPatCmd|AutoPatCmd_S|except_T|vim_exception|funccall_T|funccall_S|ufunc_T|ufunc_S|expand_T|exarg_T|FILE|_IO_FILE
 var  script_items|current_sctx|exestack|hash_removed|do_profiling|time_fd|IObuff|IOSIZE|e_notopen|stderr|PROF_(NONE|YES|PAUSED)|K_SPECIAL|_IOFBF|NS_PER_SEC
 fn   os_fopen|fopen|fclose|fprintf|snprintf|setvbuf|qsort|vim_fgets|func_tbl_get|get_current_funccal|get_scriptname|ex_breakadd|expand_env_save_opt|set_vim_var_nr|skiptowhite|skipwhite|strncmp|strcmp|emsg|semsg|gettext|ga_clear|ga_init|ga_grow|xcalloc|xmalloc|xfree|uv_err_name
+# fuzzy
+type listitem_T|listitem_S|pos_T|colnr_T|fuzmatch_str_T|EvalFuncData|Direction|ListLenSpecials|nvim_dict_offsets|nvim_fuzzy_consts
+var  p_ws|curbuf|e_listarg|e_invarg2|e_invargval|e_invargNval
+fn   callback_call|callback_free|ctrl_x_mode_whole_line|find_line_end|find_word_end|find_word_start|ga_clear|ga_grow|ga_init|gettext|mb_charlen|mb_islower|mb_isupper|mb_tolower|mb_toupper|ml_get_buf|ml_get_buf_len|qsort|semsg|skipwhite|strncmp|tv_check_for_nonnull_dict_arg|tv_clear|tv_dict_find|tv_dict_get_callback|tv_dict_get_string|tv_dict_has_key|tv_dict_unref|tv_get_number_chk|tv_get_string|tv_list_alloc|tv_list_alloc_ret|tv_list_append_list|tv_list_append_number|tv_list_append_tv|tv_list_find|utf_ptr2char|utfc_ptr2len|vim_iswordc|vim_iswordp|xcalloc|xfree|xmalloc|xstrdup
