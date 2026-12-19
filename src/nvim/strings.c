@@ -1621,12 +1621,13 @@ int vim_vsnprintf_typval(char *str, size_t str_m, const char *fmt, va_list ap_st
                                 &arg_cur, fmt),
                     va_arg(ap, int)));
 
-        if (j > MAX_ALLOWED_STRING_WIDTH) {
+        // A negative width means left-justify; the same limit applies.
+        if (j > MAX_ALLOWED_STRING_WIDTH || j < -MAX_ALLOWED_STRING_WIDTH) {
           if (tvs != NULL) {
             format_overflow_error(digstart);
             goto error;
           } else {
-            j = MAX_ALLOWED_STRING_WIDTH;
+            j = j > 0 ? MAX_ALLOWED_STRING_WIDTH : -MAX_ALLOWED_STRING_WIDTH;
           }
         }
 
