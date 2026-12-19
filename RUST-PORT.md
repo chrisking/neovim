@@ -32,7 +32,7 @@ after wave 3.**
 | 0 | Build plumbing + pilot (`math`) | 1 | 112 | Merged (#8, #9) |
 | 1 | Self-contained helpers: sha256, base64, hashtab, garray, arabic, linematch, ugrid, multiqueue, API validation | 10 | 2,524 | Merged (#21) |
 | 2 | Event loop, OS layer, RPC: `event/*`, `os/*`, `msgpack_rpc/*`, channel, log | 29 | 13,070 | Merged (#26) |
-| 3 | Core utilities everything else calls: memory, strings, charset, mbyte, path, keycodes, map, message, digraph, cmdhist, fuzzy, profile | 13 | 21,227 | Port PR (see below) |
+| 3 | Core utilities everything else calls: memory, strings, charset, mbyte, path, keycodes, map, message, digraph, cmdhist, fuzzy, profile | 13 | 21,227 | Ported; in review (PR into `rust-port`) |
 | 4 | Text and window data structures: marktree, extmark, undo, memline, buffer, window… | 26 | 55,494 | Not started (paused) |
 | 5 | Vimscript engine: typval, eval, userfunc, funcs… | 18 | 39,502 | Not started |
 | 6 | Editor core: regexp, ex_docmd, option, normal, insert, search, syntax, spell, diff… | 34 | 144,095 | Not started |
@@ -42,7 +42,19 @@ That is 177 C files and about 337,000 lines in total. Through wave 3, 53 files
 (about 37,000 lines, 11% of the C) are in Rust, and those files are called from almost
 everywhere in the editor.
 
-<!-- WAVE3-NUMBERS: filled in when the wave 3 port PR is complete -->
+In numbers, with wave 3 included:
+
+| | Count |
+|---|---|
+| C functions now implemented in Rust, same name and signature | 948 (576 of them in wave 3) |
+| Rust code in `rust/mods/` (one crate per ported C file) | about 53,000 lines (31,000 in wave 3) |
+| `unsafe` blocks / `unsafe fn`, each with a `// SAFETY:` comment | 6,447 / 1,070 |
+| Neovim tests passing, unchanged from pure C | about 10,600 functional, 840 unit, 5,029 legacy |
+| Scripted sessions comparing Rust against pure C | 53 sessions, all identical |
+| Upstream bugs found and fixed along the way | 11 (see below) |
+
+Most of the `unsafe` code is the boundary with the C that remains. Rust has to work with
+C's raw pointers and global variables until the code around them is ported too.
 
 Some things stay in C on purpose:
 - **Non-Linux code.** Only Linux x86_64 with the CMake build is supported on this
@@ -160,7 +172,7 @@ readelf -p .comment build/bin/nvim | grep -E 'GCC|rustc'
 
 # Where does a given function come from? Rust functions are defined in the
 # Rust static library that gets linked in:
-for f in utf_ptr2char vim_isIDc path_tail xmalloc msg; do
+for f in utf_ptr2char xmalloc msg path_tail do_cmdline ml_get; do
   if nm --defined-only build/rust/release/libnvim_rs.a | grep -qE " T $f\$"
   then echo "$f: Rust"; else echo "$f: C"; fi
 done
@@ -169,8 +181,9 @@ done
 foundry/bin/abi-check
 ```
 
-`utf_ptr2char`, `vim_isIDc` and `path_tail` should come out as Rust. `xmalloc` and
-`msg` stay C until memory.c and message.c are merged.
+The first four should come out as Rust: UTF-8 decoding, the memory allocator, message
+output and path handling. `do_cmdline` (the Ex command loop) and `ml_get` (reading a
+buffer line) are still C; they belong to waves 6 and 4.
 
 ### 4. Use it side by side with a normal Neovim
 

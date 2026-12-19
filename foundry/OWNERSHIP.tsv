@@ -1,61 +1,61 @@
 module	wave	tier	loc	line_pct	side	status	branch	notes
 math	0	B	112	86.2	Rust	graduated	-	PR #9 merged 2026-12-17; evidence foundry/evidence/math.md
-api/private/validate	1	A	100	100.0	C	ported	port/validate	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-sha256	1	A	346	97.8	C	ported	port/sha256	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-tui/ugrid	1	A	90	93.9	C	ported	port/ugrid	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-base64	1	A	203	100.0	C	ported	port/base64	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-arabic	1	A	344	95.5	C	ported	port/arabic	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-event/multiqueue	1	A	291	95.5	C	ported	port/multiqueue	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
+api/private/validate	1	A	100	100.0	Rust	graduated	-	merged in #21; evidence foundry/evidence/api_private_validate.md
+sha256	1	A	346	97.8	Rust	graduated	-	merged in #21; evidence foundry/evidence/sha256.md
+tui/ugrid	1	A	90	93.9	Rust	graduated	-	merged in #21; evidence foundry/evidence/tui_ugrid.md
+base64	1	A	203	100.0	Rust	graduated	-	merged in #21; evidence foundry/evidence/base64.md
+arabic	1	A	344	95.5	Rust	graduated	-	merged in #21; evidence foundry/evidence/arabic.md
+event/multiqueue	1	A	291	95.5	Rust	graduated	-	merged in #21; evidence foundry/evidence/event_multiqueue.md
 lua/base64	1	A	69	100.0	C-boundary	c-boundary	-	Lua glue stays C (#19); calls Rust base64
-linematch	1	A	404	99.4	C	ported	port/linematch	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-hashtab	1	A	457	96.6	C	ported	port/hashtab	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-garray	1	A	220	94.0	C	ported	port/garray	gate passed on port/wave1; evidence foundry/evidence/<crate>.md
-os/mem	2	D	13	0.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/stream	2	A	150	93.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/signal	2	A	60	96.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/time	2	A	75	100.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/dl	2	A	86	95.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/proc	2	A	287	90.3	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/wstream	2	B	183	82.9	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/libuv_proc	2	A	196	100.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/rstream	2	A	248	92.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/fileio	2	B	398	89.2	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/users	2	B	234	82.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-msgpack_rpc/packer	2	A	327	92.0	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/loop	2	A	236	90.8	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/pty_proc_unix	2	B	464	80.6	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/time	2	B	216	81.2	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/stdpaths	2	A	290	94.4	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/signal	2	B	273	86.4	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/socket	2	A	368	94.3	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-log	2	C	382	67.1	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
+linematch	1	A	404	99.4	Rust	graduated	-	merged in #21; evidence foundry/evidence/linematch.md
+hashtab	1	A	457	96.6	Rust	graduated	-	merged in #21; evidence foundry/evidence/hashtab.md
+garray	1	A	220	94.0	Rust	graduated	-	merged in #21; evidence foundry/evidence/garray.md
+os/mem	2	D	13	0.0	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_mem.md
+event/stream	2	A	150	93.8	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_stream.md
+event/signal	2	A	60	96.8	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_signal.md
+event/time	2	A	75	100.0	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_time.md
+os/dl	2	A	86	95.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_dl.md
+os/proc	2	A	287	90.3	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_proc.md
+event/wstream	2	B	183	82.9	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_wstream.md
+event/libuv_proc	2	A	196	100.0	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_libuv_proc.md
+event/rstream	2	A	248	92.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_rstream.md
+os/fileio	2	B	398	89.2	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_fileio.md
+os/users	2	B	234	82.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_users.md
+msgpack_rpc/packer	2	A	327	92.0	Rust	graduated	-	merged in #26; evidence foundry/evidence/msgpack_rpc_packer.md
+event/loop	2	A	236	90.8	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_loop.md
+os/pty_proc_unix	2	B	464	80.6	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_pty_proc_unix.md
+os/time	2	B	216	81.2	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_time.md
+os/stdpaths	2	A	290	94.4	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_stdpaths.md
+os/signal	2	B	273	86.4	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_signal.md
+event/socket	2	A	368	94.3	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_socket.md
+log	2	C	382	67.1	Rust	graduated	-	merged in #26; evidence foundry/evidence/log.md
 log_shim	2	C	204	-	C-boundary	c-boundary	-	logmsg + formatting core stay C (plan Q1); calls Rust log (path, lock, file)
-msgpack_rpc/server	2	A	287	92.6	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/lang	2	A	376	96.7	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-msgpack_rpc/unpacker	2	A	754	90.6	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-event/proc	2	A	467	95.5	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/fs	2	B	1564	75.9	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/env	2	B	1304	80.4	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-msgpack_rpc/channel	2	A	769	93.5	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/input	2	A	622	94.1	C	ported	port/wave2	gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-channel	2	A	1092	93.5	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-os/shell	2	B	1349	79.6	C	ported	port/wave2	Linux code in Rust, other platforms C (Q13); gate passed on port/wave2 (4767ef5a9e); evidence foundry/evidence/<crate>.md
-map	3	B	254	85.5	C	assessed	-	
-map_glyph_cache	3	B	109	84.5	C	assessed	-	
-memory	3	B	1036	80.9	C	assessed	-	
+msgpack_rpc/server	2	A	287	92.6	Rust	graduated	-	merged in #26; evidence foundry/evidence/msgpack_rpc_server.md
+os/lang	2	A	376	96.7	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_lang.md
+msgpack_rpc/unpacker	2	A	754	90.6	Rust	graduated	-	merged in #26; evidence foundry/evidence/msgpack_rpc_unpacker.md
+event/proc	2	A	467	95.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/event_proc.md
+os/fs	2	B	1564	75.9	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_fs.md
+os/env	2	B	1304	80.4	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_env.md
+msgpack_rpc/channel	2	A	769	93.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/msgpack_rpc_channel.md
+os/input	2	A	622	94.1	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_input.md
+channel	2	A	1092	93.5	Rust	graduated	-	merged in #26; evidence foundry/evidence/channel.md
+os/shell	2	B	1349	79.6	Rust	graduated	-	merged in #26; evidence foundry/evidence/os_shell.md
+map	3	B	254	85.5	Rust	ported	port/wave3	evidence foundry/evidence/map.md; map.c keeps non-Linux code behind #ifndef __linux__
+map_glyph_cache	3	B	109	84.5	Rust	ported	port/wave3	evidence foundry/evidence/map_glyph_cache.md
+memory	3	B	1036	80.9	Rust	ported	port/wave3	evidence foundry/evidence/memory.md
 memory_exitfree	3	B	247	-	C-boundary	c-boundary	-	free_all_mem + entered_free_all_mem (EXITFREE only) moved unchanged from memory.c (plan Q3): calls ~60 functions in ~30 modules and runs Ex commands; calls Rust arena_free_reuse_blks
-keycodes	3	A	925	94.2	C	assessed	-	
+keycodes	3	A	925	94.2	Rust	ported	port/wave3	evidence foundry/evidence/keycodes.md
 keycodes_table	3	A	56	-	C-boundary	c-boundary	-	generated key_names_table + perfect hash (keycode_names.generated.h) stay C until wave 7 (plan Q5); exports get_special_key_code_hash, keycode_names_count, keycode_names_entry to Rust keycodes
-charset	3	A	1339	92.5	C	assessed	-	
-cmdhist	3	A	762	95.9	C	assessed	-	
-fuzzy	3	A	974	95.7	C	assessed	-	
-profile	3	A	986	91.9	C	assessed	-	
-strings	3	A	3259	90.6	C	assessed	-	
-strings_printf_shim	3	A	299	-	C-boundary	c-boundary	-	5 exported variadics + vim_vsnprintf(_typval) stay C (plan Q1 b): va_arg reads into FmtArg, formatting engine in Rust strings (vim_vsnprintf_arg_types/vim_vsnprintf_args)
-path	3	A	2493	90.2	C	assessed	-	
-digraph	3	A	2227	97.8	C	assessed	-	
-mbyte	3	B	3064	84.8	C	assessed	-	
-message	3	A	3799	94.7	C	assessed	-	
+charset	3	A	1339	92.5	Rust	ported	port/wave3	evidence foundry/evidence/charset.md
+cmdhist	3	A	762	95.9	Rust	ported	port/wave3	evidence foundry/evidence/cmdhist.md
+fuzzy	3	A	974	95.7	Rust	ported	port/wave3	evidence foundry/evidence/fuzzy.md
+profile	3	A	986	91.9	Rust	ported	port/wave3	evidence foundry/evidence/profile.md
+strings	3	A	3259	90.6	Rust	ported	port/wave3	evidence foundry/evidence/strings.md
+strings_printf_shim	3	A	299	-	C-boundary	c-boundary	-	the 5 exported variadics + vim_vsnprintf(_typval) stay C (plan Q1 b): one format parse in Rust (vim_vsnprintf_parse_types), va_arg reads into FmtArg, formatting in Rust (vim_vsnprintf_arg_types/vim_vsnprintf_args)
+path	3	A	2493	90.2	Rust	ported	port/wave3	evidence foundry/evidence/path.md
+digraph	3	A	2227	97.8	Rust	ported	port/wave3	evidence foundry/evidence/digraph.md
+mbyte	3	B	3064	84.8	Rust	ported	port/wave3	evidence foundry/evidence/mbyte.md
+message	3	A	3799	94.7	Rust	ported	port/wave3	evidence foundry/evidence/message.md
 message_shim	3	A	183	-	C-boundary	c-boundary	-	the 8 exported C-variadics (smsg, smsg_keep, semsg, semsg_multiline, siemsg, msg_schedule_semsg, msg_schedule_semsg_multiline, swmsg) + static semsgv and their buffers stay C (plan Q1); format, then call Rust message
 buffer_updates	4	A	419	97.0	C	assessed	-	
 extmark	4	A	798	99.5	C	assessed	-	
