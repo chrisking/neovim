@@ -58,3 +58,5 @@ nvim-mod-fuzzy = { path = "../mods/fuzzy" }
 nvim-mod-cmdhist = { path = "../mods/cmdhist" }
 nvim-mod-digraph = { path = "../mods/digraph" }
 nvim-mod-keycodes = { path = "../mods/keycodes" }
+nvim-mod-map = { path = "../mods/map" }
+nvim-mod-map-glyph-cache = { path = "../mods/map_glyph_cache" }

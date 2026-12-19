@@ -29,6 +29,8 @@ use nvim_mod_hashtab as _;
 use nvim_mod_keycodes as _;
 use nvim_mod_linematch as _;
 use nvim_mod_log as _;
+use nvim_mod_map as _;
+use nvim_mod_map_glyph_cache as _;
 use nvim_mod_math as _;
 use nvim_mod_msgpack_rpc_channel as _;
 use nvim_mod_msgpack_rpc_packer as _;

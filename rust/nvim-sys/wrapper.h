@@ -291,3 +291,4 @@ typedef enum {
   NVIM_CPO_BSLASH = kCpoBslash,
   NVIM_STR2NR_ALL = STR2NR_ALL,
 } nvim_keycodes_consts;
+#include "nvim/map_defs.h"

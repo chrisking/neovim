@@ -171,3 +171,9 @@ fn   plain_vgetc|char2cells|putcmdline|add_to_showcmd|utf_char2bytes|utf8proc_gr
 type keychord|modmasktable|key_extra|sctx_T|nvim_keycodes_consts
 var  K_SPECIAL|KS_ZERO|KS_SPECIAL|KS_EXTRA|KS_MODIFIER|KS_KEY|MOD_MASK_.*|MAX_KEY_NAME_LEN|current_sctx|e_invarg|e_usingsid
 fn   get_special_key_code_hash|keycode_names_count|keycode_names_entry|utf_char2len|utf_char2bytes|utfc_ptr2len_len|utfc_ptr2len|utf_ptr2char|utf_ptr2len|vim_isprintc|transchar|vim_str2nr|emsg|gettext|get_var_value|vim_strchr|strncasecmp|snprintf|xmalloc|xrealloc
+# map, map_glyph_cache (the map_defs.h prototypes are bound so the shims are
+# type-checked against them at compile time)
+opaque MTNode|mtnode_s|StlClickDefinition
+type MapHash|MHPutStatus|Set_.*|Map_.*|StcClicks|cstr_t|path_t|ptr_t|String|HlEntry|HlAttrs|HlKind|ColorKey|ColorItem|MTDamage|MTDamagePair|StcClick
+var  MAXPATHL
+fn   mh_.*|map_(ref|put_ref|del)_.*|pmap_del2|path_fold_char|path_cmp|strequal|xcalloc|xrealloc|xfree|abort

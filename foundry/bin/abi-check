@@ -8,6 +8,15 @@
 #  3. if the crate has abi-data.txt (data symbols the C file exported), each one must
 #     still be in build/bin/nvim with the same size, as writable data (frozen class
 #     B or D) or as read-only data (frozen class R, e.g. a const table).
+# Then, for functions that a Rust macro defines (cbindgen can't expand macros, so they
+# are in no .rs.h; e.g. map.c's per-type shims, whose C prototypes come from the
+# MH_DECLS/KEY_DECLS/MAP_DECLS macros in map_defs.h):
+#  4. each crate records "<header>|<C prototype>" with nvim_sys::c_abi_entry! in the
+#     .nvim_abi section of libnvim_rs.a. For each such header, the functions it declares
+#     (gcc -aux-info of the preprocessed header with the real C flags, non-static only)
+#     must be exactly the functions in the table, the header plus the table prototypes
+#     must compile without a conflicting redeclaration, and each function must be
+#     defined in build/bin/nvim.
 # Run from the repo root after a build.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
@@ -71,5 +80,42 @@ for manifest in "${mods[@]}"; do
       esac
     done < "$dir/abi-data.txt"
   fi
+done
+
+lib=""
+for l in build/rust/release/libnvim_rs.a build/rust/debug/libnvim_rs.a; do
+  [[ -f "$l" && ( -z "$lib" || "$l" -nt "$lib" ) ]] && lib="$l"
+done
+[[ -n "$lib" ]] || { echo "FAIL libnvim_rs.a missing (build first)"; exit 1; }
+mapfile -t entries < <(readelf -p .nvim_abi "$lib" 2>/dev/null | sed -n 's/^ *\[ *[0-9a-f]*\]  //p')
+defined="$(nm build/bin/nvim | awk '$2 == "T" { print $3 }' | sort -u)"
+for hdr in $(printf '%s\n' "${entries[@]}" | cut -d'|' -f1 | sort -u); do
+  table="$(printf '%s\n' "${entries[@]}" | awk -F'|' -v h="$hdr" '$1 == h { print $2 }')"
+  tnames="$(sed -E 's/^([^(]*[ *])?([A-Za-z_][A-Za-z0-9_]*)\(.*/\2/' <<<"$table" | sort)"
+  tu="$(mktemp --suffix=.c)"; aux="$(mktemp)"
+  printf '#include "%s"\n' "$hdr" > "$tu"
+  if ! out="$(cc -fsyntax-only -aux-info "$aux" "${cflags[@]}" "$tu" 2>&1)"; then
+    echo "FAIL $hdr: does not compile"; echo "$out" | sed 's/^/     /'; fail=1
+    rm -f "$tu" "$aux"; continue
+  fi
+  rnames="$(grep -F "/$hdr:" "$aux" | grep -v ' static ' \
+              | sed -E 's|^/\* [^ ]* \*/ ||; s/^([^(]*[ *])?([A-Za-z_][A-Za-z0-9_]*) \(.*/\2/' | sort -u)"
+  dups="$(uniq -d <<<"$tnames")"
+  missing="$(comm -23 <(echo "$rnames") <(echo "$tnames" | sort -u))"
+  extra="$(comm -13 <(echo "$rnames") <(echo "$tnames" | sort -u))"
+  [[ -n "$dups" ]] && { echo "FAIL $hdr: table lists twice: $dups"; fail=1; }
+  [[ -n "$missing" ]] && { echo "FAIL $hdr: declared but not in the Rust table:" $missing; fail=1; }
+  [[ -n "$extra" ]] && { echo "FAIL $hdr: in the Rust table but not declared:" $extra; fail=1; }
+  { printf '#include "%s"\n' "$hdr"; sed 's/$/;/' <<<"$table"; } > "$tu"
+  bad=""
+  if ! out="$(cc -fsyntax-only -Werror=incompatible-pointer-types "${cflags[@]}" "$tu" 2>&1)"; then
+    echo "FAIL $hdr: Rust table prototypes differ from the header"; echo "$out" | sed 's/^/     /'; fail=1
+    bad=1
+  fi
+  undef="$(comm -23 <(echo "$tnames" | sort -u) <(echo "$defined"))"
+  [[ -n "$undef" ]] && { echo "FAIL $hdr: not defined in build/bin/nvim:" $undef; fail=1; }
+  [[ -z "$dups$missing$extra$undef$bad" ]] && [[ -n "$tnames" ]] \
+    && echo "ok   $hdr: $(wc -l <<<"$tnames") macro-declared function(s) checked (table, header, nvim)"
+  rm -f "$tu" "$aux"
 done
 exit "$fail"

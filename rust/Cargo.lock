@@ -279,6 +279,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "nvim-mod-map"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
+name = "nvim-mod-map-glyph-cache"
+version = "0.0.0"
+dependencies = [
+ "nvim-sys",
+]
+
+[[package]]
 name = "nvim-mod-math"
 version = "0.0.0"
 dependencies = [
@@ -469,6 +483,8 @@ dependencies = [
  "nvim-mod-keycodes",
  "nvim-mod-linematch",
  "nvim-mod-log",
+ "nvim-mod-map",
+ "nvim-mod-map-glyph-cache",
  "nvim-mod-math",
  "nvim-mod-msgpack-rpc-channel",
  "nvim-mod-msgpack-rpc-packer",

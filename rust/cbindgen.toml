@@ -32,6 +32,7 @@ args = "horizontal"
 "SsizeT" = "ssize_t"
 "HistoryTypeT" = "HistoryType"
 "keychord" = "struct keychord"
+"MHPutStatusT" = "MHPutStatus"
 
 # Platform-gated items (plan Q13: Rust carries the Linux code only; C keeps
 # the rest behind the matching #ifdef).

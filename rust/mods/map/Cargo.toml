@@ -1,0 +1,21 @@
+[package]
+name = "nvim-mod-map"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.nvim]
+c_module = "map"
+# Declared for C callers through map_defs.h (there is no map.h).
+c_header = "nvim/map_defs.h"
+
+[lib]
+name = "nvim_mod_map"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+nvim-sys = { path = "../../nvim-sys" }
