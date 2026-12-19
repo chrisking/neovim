@@ -15,7 +15,7 @@ usize_is_size_t = true
 item_types = ["functions"]
 # Rust functions only a C boundary calls, declared in a hand-written header and
 # checked by abi-check through nvim_sys::c_abi_entry! (strings: strings_printf.h).
-exclude = ["vim_vsnprintf_arg_types", "vim_vsnprintf_args"]
+exclude = ["vim_vsnprintf_parse_types", "vim_vsnprintf_arg_types", "vim_vsnprintf_args"]
 
 [fn]
 args = "horizontal"

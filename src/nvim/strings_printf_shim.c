@@ -4,11 +4,12 @@
 // the exported variadics (vim_snprintf, vim_snprintf_add,
 // vim_snprintf_safelen, kv_do_printf, arena_printf) and the va_list takers
 // (vim_vsnprintf, vim_vsnprintf_typval) are here. The engine itself is in
-// rust/mods/strings (src/printf.rs): vim_vsnprintf_typval() asks it which
-// arguments the format reads (vim_vsnprintf_arg_types, which also gives the
-// positional-argument errors), reads exactly those with va_arg into a FmtArg
-// array and has it format them (vim_vsnprintf_args). printf() arguments
-// (typval_T) go to the engine directly. kv_do_printf and arena_printf use libc
+// rust/mods/strings (src/printf.rs): vim_vsnprintf_typval() has it check the
+// format (vim_vsnprintf_parse_types, which gives the positional-argument
+// errors), asks it which arguments the format reads (vim_vsnprintf_arg_types),
+// reads exactly those with va_arg into a FmtArg array and has it format them
+// (vim_vsnprintf_args). printf() arguments (typval_T) go to the formatter
+// directly. ap_types is allocated and freed as in C. kv_do_printf and arena_printf use libc
 // vsnprintf, as before. This file is a C boundary, listed in
 // foundry/OWNERSHIP.tsv. Other systems still use the C engine in strings.c
 // (plan Q15), so everything here is Linux only.
@@ -33,6 +34,7 @@
 #include "nvim/memory_defs.h"
 #include "nvim/strings.h"
 #include "nvim/strings_printf.h"
+#include "nvim/vim_defs.h"
 
 #ifdef ENABLE_ASAN_UBSAN
 # include <sanitizer/asan_interface.h>
@@ -146,8 +148,19 @@ int vim_vsnprintf(char *str, size_t str_m, const char *fmt, va_list ap)
 int vim_vsnprintf_typval(char *str, size_t str_m, const char *fmt, va_list ap_start,
                          typval_T *const tvs)
 {
+  // As in strings.c: ap_types is allocated by parse_fmt_types() (xcalloc and
+  // xrealloc, freed by it on error) and freed once at the end of every call,
+  // even when it is NULL. Unit tests log these allocator calls.
+  const char **ap_types = NULL;
+  int num_posarg = 0;
+  if (vim_vsnprintf_parse_types(fmt, tvs, &ap_types, &num_posarg) == FAIL) {
+    return 0;
+  }
+
   if (tvs != NULL) {
-    return vim_vsnprintf_args(str, str_m, fmt, NULL, NULL, 0, tvs);
+    const int str_l = vim_vsnprintf_args(str, str_m, fmt, num_posarg, NULL, NULL, 0, tvs);
+    xfree(ap_types);
+    return str_l;
   }
 
   uint8_t types_buf[FMT_ARGS_STACK];
@@ -155,14 +168,14 @@ int vim_vsnprintf_typval(char *str, size_t str_m, const char *fmt, va_list ap_st
   uint8_t *types = types_buf;
   FmtArg *args = args_buf;
 
-  const int nargs = vim_vsnprintf_arg_types(fmt, types_buf, FMT_ARGS_STACK);
-  if (nargs < 0) {
-    return 0;  // invalid positional arguments: the error was given
-  }
+  const int nargs = vim_vsnprintf_arg_types(fmt, ap_types, num_posarg, types_buf,
+                                            FMT_ARGS_STACK);
   if (nargs > FMT_ARGS_STACK) {
+    // Only for a format that reads more than FMT_ARGS_STACK va arguments:
+    // these two allocations (and their frees) have no counterpart in C.
     types = xmalloc((size_t)nargs);
     args = xmalloc((size_t)nargs * sizeof(FmtArg));
-    vim_vsnprintf_arg_types(fmt, types, nargs);
+    vim_vsnprintf_arg_types(fmt, ap_types, num_posarg, types, nargs);
   }
 
   va_list ap;
@@ -216,7 +229,8 @@ int vim_vsnprintf_typval(char *str, size_t str_m, const char *fmt, va_list ap_st
   }
   va_end(ap);
 
-  const int str_l = vim_vsnprintf_args(str, str_m, fmt, args, types, nargs, NULL);
+  const int str_l = vim_vsnprintf_args(str, str_m, fmt, num_posarg, args, types, nargs, NULL);
+  xfree(ap_types);
 
   if (types != types_buf) {
     xfree(types);

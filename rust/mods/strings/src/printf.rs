@@ -3,12 +3,15 @@
 //!
 //! Stable Rust can neither define a C-variadic function nor read a `va_list`,
 //! so the five exported variadics, `vim_vsnprintf` and `vim_vsnprintf_typval`
-//! stay in the C boundary src/nvim/strings_printf_shim.c. For a C `va_list` the
-//! shim first asks [`vim_vsnprintf_arg_types`] which arguments the format
-//! reads (this runs `parse_fmt_types`, so the positional errors E1500-E1505 are
-//! given here, once), reads exactly those with `va_arg` into a [`FmtArg`]
-//! array, and calls [`vim_vsnprintf_args`] to format. For `printf()` it calls
-//! [`vim_vsnprintf_args`] with the `typval_T` list.
+//! stay in the C boundary src/nvim/strings_printf_shim.c. The shim runs
+//! `parse_fmt_types` once through [`vim_vsnprintf_parse_types`] (the
+//! positional errors E1500-E1505 are given there). For a C `va_list` it then
+//! asks [`vim_vsnprintf_arg_types`] which arguments the format reads, reads
+//! exactly those with `va_arg` into a [`FmtArg`] array, and calls
+//! [`vim_vsnprintf_args`] to format; for `printf()` it calls
+//! [`vim_vsnprintf_args`] with the `typval_T` list. As in C, `ap_types` is a C
+//! array grown with xcalloc()/xrealloc() and freed with one xfree() at the end
+//! of every call, even when NULL: the unit tests log every allocator call.
 //!
 //! Which `va_arg`s C reads: without positional arguments the engine reads one
 //! argument per `*` and per converting specifier, in order. With positional
@@ -31,8 +34,8 @@ use core::ptr::null_mut;
 use nvim_sys::ascii::ascii_isdigit;
 use nvim_sys::{
     VarType, emsg, encode_tv2echo, float_T, gettext, log10, semsg, snprintf, tv_get_number_chk,
-    tv_get_string_chk, typval_T, utf_ptr2cells, utfc_ptr2len, varnumber_T, xfree, xmemscan,
-    xstrchrnul,
+    tv_get_string_chk, typval_T, utf_ptr2cells, utfc_ptr2len, varnumber_T, xcalloc, xfree,
+    xmemscan, xrealloc, xstrchrnul,
 };
 
 // --- types of format arguments (strings.c enum) ---
@@ -81,11 +84,15 @@ const _: () = assert!(size_of::<FmtArg>() == 8 && align_of::<FmtArg>() == 8);
 // declares them, and abi-check compares that header with these prototypes.
 nvim_sys::c_abi_entry!(
     "nvim/strings_printf.h",
-    "int vim_vsnprintf_arg_types(const char *fmt, uint8_t *types, int cap)"
+    "int vim_vsnprintf_parse_types(const char *fmt, typval_T *tvs, const char ***ap_types, int *num_posarg)"
 );
 nvim_sys::c_abi_entry!(
     "nvim/strings_printf.h",
-    "int vim_vsnprintf_args(char *str, size_t str_m, const char *fmt, const FmtArg *args, const uint8_t *types, int nargs, typval_T *tvs)"
+    "int vim_vsnprintf_arg_types(const char *fmt, const char **ap_types, int num_posarg, uint8_t *types, int cap)"
+);
+nvim_sys::c_abi_entry!(
+    "nvim/strings_printf.h",
+    "int vim_vsnprintf_args(char *str, size_t str_m, const char *fmt, int num_posarg, const FmtArg *args, const uint8_t *types, int nargs, typval_T *tvs)"
 );
 
 static E_CANNOT_MIX: &CStr = c"E1500: Cannot mix positional and non-positional arguments: %s";
@@ -219,15 +226,39 @@ unsafe fn format_typename(type_: *const c_char) -> *const c_char {
     }
 }
 
+/// strings.c's `ap_types`/`num_posarg` pair: the type of each positional
+/// argument, in a C array allocated and grown with xcalloc()/xrealloc() as
+/// `adjust_types` does (the unit tests log every allocator call), NULL while
+/// there are none. Whoever ends the format call frees it with xfree(), as C.
+struct ApTypes {
+    ptr: *mut *const c_char,
+    n: usize,
+}
+
+impl ApTypes {
+    /// The recorded types (empty while `ptr` is NULL).
+    fn as_slice(&self) -> &[*const c_char] {
+        if self.ptr.is_null() {
+            &[]
+        } else {
+            // SAFETY: `ptr` holds `n` initialized entries (adjust_types).
+            unsafe { core::slice::from_raw_parts(self.ptr, self.n) }
+        }
+    }
+
+    /// Like C `(*ap_types)[i] = t`; `i < n`.
+    fn set(&mut self, i: usize, t: *const c_char) {
+        assert!(i < self.n);
+        // SAFETY: `ptr` holds `n > i` entries.
+        unsafe { *self.ptr.wrapping_add(i) = t };
+    }
+}
+
 /// Record that positional argument `arg` is used with `type_`.
 ///
 /// # Safety
 /// `type_` and the recorded types point into the NUL-terminated format.
-unsafe fn adjust_types(
-    ap_types: &mut Vec<*const c_char>,
-    arg: c_int,
-    type_: *const c_char,
-) -> c_int {
+unsafe fn adjust_types(ap_types: &mut ApTypes, arg: c_int, type_: *const c_char) -> c_int {
     if arg <= 0 {
         // SAFETY: the message takes one string; `type_` is NUL-terminated.
         unsafe { semsg(tr(E_INVALID_FORMAT_SPECIFIER), type_) };
@@ -235,11 +266,24 @@ unsafe fn adjust_types(
     }
     let arg = arg as usize;
 
-    if ap_types.len() < arg {
-        ap_types.resize(arg, core::ptr::null());
+    if ap_types.ptr.is_null() || ap_types.n < arg {
+        let size = size_of::<*const c_char>();
+        let new_types: *mut *const c_char = if ap_types.ptr.is_null() {
+            // SAFETY: xcalloc never returns NULL.
+            unsafe { xcalloc(arg, size) }.cast()
+        } else {
+            // SAFETY: `ptr` came from xcalloc/xrealloc.
+            unsafe { xrealloc(ap_types.ptr.cast(), arg * size) }.cast()
+        };
+        for idx in ap_types.n..arg {
+            // SAFETY: `new_types` has room for `arg` entries.
+            unsafe { *new_types.wrapping_add(idx) = core::ptr::null() };
+        }
+        ap_types.ptr = new_types;
+        ap_types.n = arg;
     }
 
-    let old = ap_types[arg - 1];
+    let old = ap_types.as_slice()[arg - 1];
     if !old.is_null() {
         // SAFETY: caller contract.
         let old0 = unsafe { byte(old) };
@@ -277,7 +321,7 @@ unsafe fn adjust_types(
         }
     }
 
-    ap_types[arg - 1] = type_;
+    ap_types.set(arg - 1, type_);
     OK
 }
 
@@ -344,13 +388,14 @@ unsafe fn tv_is_unknown(tvs: *const typval_T, idx: usize) -> bool {
 
 /// Check positional arguments of `fmt` and record their types.
 ///
-/// On error gives the message, clears `ap_types` and returns FAIL.
+/// On error gives the message, frees `ap_types` (xfree, even when NULL, as C)
+/// and returns FAIL.
 ///
 /// # Safety
 /// `fmt` is NULL or NUL-terminated; `tvs` is NULL or a list ended by
 /// VAR_UNKNOWN.
 unsafe fn parse_fmt_types(
-    ap_types: &mut Vec<*const c_char>,
+    ap_types: &mut ApTypes,
     fmt: *const c_char,
     tvs: *const typval_T,
 ) -> c_int {
@@ -360,7 +405,10 @@ unsafe fn parse_fmt_types(
     // SAFETY: caller contract.
     let r = unsafe { parse_fmt_types_inner(ap_types, fmt, tvs) };
     if r == FAIL {
-        ap_types.clear();
+        // SAFETY: NULL or allocated by adjust_types.
+        unsafe { xfree(ap_types.ptr.cast()) };
+        ap_types.ptr = null_mut();
+        ap_types.n = 0;
     }
     r
 }
@@ -370,7 +418,7 @@ unsafe fn parse_fmt_types(
 /// # Safety
 /// As for `parse_fmt_types`, with a non-NULL `fmt`.
 unsafe fn parse_fmt_types_inner(
-    ap_types: &mut Vec<*const c_char>,
+    ap_types: &mut ApTypes,
     fmt: *const c_char,
     tvs: *const typval_T,
 ) -> c_int {
@@ -608,7 +656,7 @@ unsafe fn parse_fmt_types_inner(
         }
     }
 
-    for (arg_idx, t) in ap_types.iter().enumerate() {
+    for (arg_idx, t) in ap_types.as_slice().iter().enumerate() {
         if t.is_null() {
             let m = tr(E_FMT_ARG_NR_UNUSED);
             // SAFETY: the message takes a number and a string.
@@ -791,29 +839,64 @@ unsafe fn walk_reads(fmt: *const c_char, mut read: impl FnMut(c_int, c_int)) {
     }
 }
 
-/// The argument types `vim_vsnprintf_typval` reads from a C `va_list` for
-/// `fmt`, in `va_list` order: TYPE_INT (0) ... TYPE_FLOAT (12) as in strings.c.
-///
-/// Writes at most `cap` types to `types` and returns how many there are, or
-/// -1 when `parse_fmt_types` rejects `fmt` (the error is given; C then returns
-/// 0 without writing anything). Called by strings_printf_shim.c.
+/// strings.c `parse_fmt_types`: check the positional arguments of `fmt` and
+/// record their types in `*ap_types` (`*num_posarg` of them), allocated with
+/// xcalloc()/xrealloc() as in C. Returns OK, or FAIL after giving the error
+/// and freeing `*ap_types` (C then returns 0). After OK the caller passes the
+/// array on and frees it with xfree() when the format call ends, even when it
+/// is NULL, as C's `error:` label does. Called by strings_printf_shim.c.
 ///
 /// # Safety
-/// `fmt` is NULL or NUL-terminated; `types` has room for `cap` bytes.
+/// `fmt` is NULL or NUL-terminated; `tvs` is NULL or a list ended by
+/// VAR_UNKNOWN; `*ap_types` is NULL and `*num_posarg` 0.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vim_vsnprintf_parse_types(
+    fmt: *const c_char,
+    tvs: *mut typval_T,
+    ap_types: *mut *mut *const c_char,
+    num_posarg: *mut c_int,
+) -> c_int {
+    let mut ap = ApTypes {
+        ptr: null_mut(),
+        n: 0,
+    };
+    // SAFETY: caller contract.
+    let r = unsafe { parse_fmt_types(&mut ap, fmt, tvs) };
+    // SAFETY: caller contract: both are writable.
+    unsafe { *ap_types = ap.ptr };
+    // SAFETY: as above.
+    unsafe { *num_posarg = ap.n as c_int };
+    r
+}
+
+/// The argument types `vim_vsnprintf_typval` reads from a C `va_list` for
+/// `fmt`, in `va_list` order: TYPE_INT (0) ... TYPE_FLOAT (12) as in strings.c.
+/// `ap_types` and `num_posarg` are what [`vim_vsnprintf_parse_types`] gave
+/// for `fmt`. Allocates nothing through the nvim allocator.
+///
+/// Writes at most `cap` types to `types` and returns how many there are.
+/// Called by strings_printf_shim.c.
+///
+/// # Safety
+/// `fmt` is NULL or NUL-terminated and accepted by
+/// `vim_vsnprintf_parse_types`, which gave `ap_types` and `num_posarg`;
+/// `types` has room for `cap` bytes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vim_vsnprintf_arg_types(
     fmt: *const c_char,
+    ap_types: *mut *const c_char,
+    num_posarg: c_int,
     types: *mut u8,
     cap: c_int,
 ) -> c_int {
-    let mut ap_types: Vec<*const c_char> = Vec::new();
-    // SAFETY: caller contract.
-    if unsafe { parse_fmt_types(&mut ap_types, fmt, core::ptr::null()) } == FAIL {
-        return -1;
-    }
     if fmt.is_null() {
         return 0;
     }
+    let ap = ApTypes {
+        ptr: ap_types,
+        n: num_posarg.max(0) as usize,
+    };
+    let ap_types = ap.as_slice();
     let mut out: Vec<u8> = Vec::new();
     if ap_types.is_empty() {
         // Sequential: one argument per read, in order.
@@ -1103,20 +1186,19 @@ fn fmt_int(buf: &mut [u8], spec: u8, arg: i64, uarg: u64) -> usize {
 /// `str_` has `str_m` writable bytes (may be NULL when `str_m` is 0); `fmt`
 /// is NULL or NUL-terminated; for `Src::Tv` the list ends with VAR_UNKNOWN;
 /// for `Src::Va` the arguments are those `vim_vsnprintf_arg_types` asked
-/// for.
-unsafe fn vsnprintf_impl(str_: *mut c_char, str_m: usize, fmt: *const c_char, src: Src) -> c_int {
+/// for; `parse_fmt_types` accepted `fmt` and found `num_posarg` positional
+/// arguments.
+unsafe fn vsnprintf_impl(
+    str_: *mut c_char,
+    str_m: usize,
+    fmt: *const c_char,
+    num_posarg: usize,
+    src: Src,
+) -> c_int {
     let tvs: *mut typval_T = match src {
         Src::Tv(t) => t,
         Src::Va(..) => null_mut(),
     };
-    let mut ap_types: Vec<*const c_char> = Vec::new();
-    if !tvs.is_null() {
-        // SAFETY: caller contract.
-        if unsafe { parse_fmt_types(&mut ap_types, fmt, tvs) } == FAIL {
-            return 0;
-        }
-    }
-    let num_posarg = ap_types.len();
 
     let mut out = Out {
         str_,
@@ -1984,29 +2066,34 @@ unsafe fn format_loop(out: &mut Out, mut p: *const c_char, src: &Src, arg_idx: &
 }
 
 /// Format `fmt` into `str` (at most `str_m` bytes with the NUL), as
-/// `vim_vsnprintf_typval`: with `tvs` (printf()) when it is not NULL, else
-/// with the `nargs` arguments in `args` that strings_printf_shim.c read for
-/// `vim_vsnprintf_arg_types(fmt)`, whose types are in `types`.
+/// `vim_vsnprintf_typval` after `parse_fmt_types`: with `tvs` (printf()) when
+/// it is not NULL, else with the `nargs` arguments in `args` that
+/// strings_printf_shim.c read for `vim_vsnprintf_arg_types(fmt)`, whose types
+/// are in `types`. `num_posarg` is what `vim_vsnprintf_parse_types` gave; the
+/// caller frees its `ap_types` afterwards.
 ///
 /// @return the number of bytes, excluding the NUL, that the full result has.
 ///
 /// # Safety
 /// `str` has `str_m` writable bytes (it may be NULL when `str_m` is 0); `fmt`
-/// is NULL or NUL-terminated; `tvs` is NULL or a list ended by VAR_UNKNOWN;
-/// otherwise `args` and `types` have `nargs` entries as described.
+/// is NULL or NUL-terminated and accepted by `vim_vsnprintf_parse_types`;
+/// `tvs` is NULL or a list ended by VAR_UNKNOWN; otherwise `args` and
+/// `types` have `nargs` entries as described.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vim_vsnprintf_args(
     str_: *mut c_char,
     str_m: usize,
     fmt: *const c_char,
+    num_posarg: c_int,
     args: *const FmtArg,
     types: *const u8,
     nargs: c_int,
     tvs: *mut typval_T,
 ) -> c_int {
+    let num_posarg = num_posarg.max(0) as usize;
     if !tvs.is_null() {
         // SAFETY: caller contract.
-        return unsafe { vsnprintf_impl(str_, str_m, fmt, Src::Tv(tvs)) };
+        return unsafe { vsnprintf_impl(str_, str_m, fmt, num_posarg, Src::Tv(tvs)) };
     }
     let n = nargs.max(0) as usize;
     let (a, t): (&[FmtArg], &[u8]) = if n == 0 {
@@ -2019,5 +2106,5 @@ pub unsafe extern "C" fn vim_vsnprintf_args(
         (a, t)
     };
     // SAFETY: caller contract.
-    unsafe { vsnprintf_impl(str_, str_m, fmt, Src::Va(a, t)) }
+    unsafe { vsnprintf_impl(str_, str_m, fmt, num_posarg, Src::Va(a, t)) }
 }
